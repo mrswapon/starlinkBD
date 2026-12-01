@@ -1,5 +1,6 @@
 import Navbar from '@/user/components/Navbar';
 import Footer from '@/user/components/Footer';
+import CartDrawer from '@/user/components/cart/CartDrawer';
 
 export default function UserLayout({ children }) {
   return (
@@ -7,6 +8,7 @@ export default function UserLayout({ children }) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
+      <CartDrawer />
     </>
   );
 }

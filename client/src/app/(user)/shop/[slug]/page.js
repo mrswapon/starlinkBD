@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Section from '@/user/components/ui/Section';
 import ProductImage from '@/user/components/shop/ProductImage';
 import ProductCard from '@/user/components/shop/ProductCard';
+import AddToCart from '@/user/components/shop/AddToCart';
 import { products, getProduct, formatPrice, categoryLabel } from '@/user/config/shop';
 
 export async function generateStaticParams() {
@@ -56,19 +57,7 @@ export default async function ProductPage({ params }) {
               </ul>
             )}
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              {product.inStock ? (
-                // TODO: cart / checkout. For now orders go through the support team.
-                <Link href="/#support" className="rounded-lg bg-acc px-8 py-4 text-center text-[1.05rem] font-bold text-accink hover:brightness-[.94]">
-                  Order now
-                </Link>
-              ) : (
-                <span className="cursor-not-allowed rounded-lg bg-white/10 px-8 py-4 text-center font-bold text-mute">Out of stock</span>
-              )}
-              <Link href="/#support" className="rounded-lg border border-line px-8 py-4 text-center font-semibold hover:border-white/30">
-                Ask a question
-              </Link>
-            </div>
+            <AddToCart product={product} />
 
             <div className="mt-8 grid grid-cols-2 gap-3 border-t border-line pt-6 text-sm text-mute">
               {['Delivery across Bangladesh', 'Installation available', '1-year local warranty', 'Bangla & English support'].map((t) => (

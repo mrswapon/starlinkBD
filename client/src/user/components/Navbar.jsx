@@ -7,6 +7,7 @@ import { userNav } from '@/user/config/nav';
 import { useAuth } from '@/user/auth/useAuth';
 import Avatar from '@/user/components/ui/Avatar';
 import UserMenu from '@/user/components/UserMenu';
+import CartButton from '@/user/components/cart/CartButton';
 import { cn } from '@/shared/utils/cn';
 
 // Fixed "floating" header with a frosted-glass background.
@@ -65,7 +66,8 @@ export default function Navbar() {
           </nav>
 
           {/* Desktop account area */}
-          <div className="ml-auto hidden items-center min-[861px]:flex">
+          <div className="ml-auto hidden items-center gap-2 min-[861px]:flex">
+            <CartButton />
             {status === 'loading' && <span className="h-10 w-28 animate-pulse rounded-full bg-white/10" aria-hidden="true" />}
             {status === 'guest' && (
               <Link href={signInHref} className="rounded-lg bg-acc px-5 py-2 font-semibold whitespace-nowrap text-accink hover:brightness-[.94]">
@@ -77,6 +79,7 @@ export default function Navbar() {
 
           {/* Mobile: avatar shortcut + hamburger */}
           <div className="ml-auto flex items-center gap-1 min-[861px]:hidden">
+            <CartButton />
             {status === 'authenticated' && (
               <Link href="/profile" aria-label="My profile" className="inline-flex h-11 w-11 items-center justify-center rounded-full">
                 <Avatar name={user.name} size={32} />
