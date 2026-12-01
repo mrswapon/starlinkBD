@@ -9,7 +9,7 @@ export default function AdminShell({ children }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 text-gray-900">
       <Sidebar open={open} onClose={() => setOpen(false)} />
       <div className="lg:pl-64">
         <Topbar onMenuClick={() => setOpen(true)} />

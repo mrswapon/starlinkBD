@@ -1,6 +1,36 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Design tokens from reference.md */
+@theme {
+  --color-bg: #0a1019;
+  --color-ink: #eef2f8;
+  --color-mute: #9aa8bd;
+  --color-card: #101926;
+  --color-line: #223249;
+  --color-acc: #f5b94a;
+  --color-accink: #1a1204;
+  --color-band: #0d1522;
+
+  --font-sans: var(--font-barlow), "Segoe UI", Roboto, Arial, sans-serif;
+  --font-bn: var(--font-bengali), sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-acc);
+  outline-offset: 2px;
 }

@@ -1,12 +1,13 @@
-import Container from '@/shared/components/Container';
+import { footer } from '@/user/config/home';
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-gray-200 py-6">
-      <Container className="flex flex-col items-center justify-between gap-2 text-sm text-gray-500 sm:flex-row">
-        <p>© StarlinkBD. All rights reserved.</p>
-        <p>Footer placeholder</p>
-      </Container>
+    <footer
+      id="company"
+      className="mt-auto flex flex-wrap justify-between gap-x-9 gap-y-3.5 px-[clamp(18px,8vw,160px)] py-9 text-[.9rem] text-mute"
+    >
+      <span>{footer.copyright}</span>
+      <span>{footer.note}</span>
     </footer>
   );
 }

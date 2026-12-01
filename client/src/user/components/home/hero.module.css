@@ -1,0 +1,113 @@
+/* Ported 1:1 from the reference hero (layers, mask, dusk fade-in). */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 clamp(18px, 6vw, 120px) 11vh;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+}
+
+/* Layer 1: day sky + landscape SVG */
+.day {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background: linear-gradient(180deg, #6e8196 0%, #8aa8c6 38%, #a9cdf2 100%);
+}
+.day svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(78vw, 1100px);
+  height: auto;
+}
+
+/* Layer 2: night photo, fades in */
+.night {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 72%;
+  z-index: -2;
+  background: #060912;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 58%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 58%, transparent 100%);
+  opacity: 0;
+  animation: dusk 2.8s ease-out 0.3s forwards;
+}
+.nightImg {
+  object-fit: cover;
+  object-position: 0% 40%;
+}
+
+/* Layer 3: dark overlay blending into the page */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(6, 9, 18, 0.35), rgba(6, 9, 18, 0) 20%, rgba(6, 9, 18, 0) 62%, var(--color-bg) 100%);
+}
+
+@keyframes dusk {
+  to {
+    opacity: 1;
+  }
+}
+
+.inner {
+  width: min(100%, 560px);
+  margin-left: max(0px, calc(40% - 60px));
+}
+
+.title {
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  line-height: 1.04;
+  margin: 0 0 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+}
+
+.sub {
+  font-size: 1.2rem;
+  margin: 0 0 28px;
+  opacity: 0.9;
+}
+
+@media (max-width: 860px) {
+  .inner {
+    margin-left: 0;
+    width: 100%;
+  }
+  .day svg {
+    width: 130vw;
+    opacity: 0.6;
+  }
+  .night {
+    width: 100%;
+    height: 62%;
+    bottom: auto;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 50%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0, #000 50%, transparent 100%);
+  }
+  .nightImg {
+    object-position: 60% 40%;
+  }
+  .hero::after {
+    background: linear-gradient(180deg, rgba(6, 9, 18, 0.35), rgba(6, 9, 18, 0) 20%, rgba(6, 9, 18, 0.35) 62%, var(--color-bg) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night {
+    animation: none;
+    opacity: 1;
+  }
+}
