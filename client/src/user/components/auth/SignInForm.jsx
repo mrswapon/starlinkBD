@@ -4,9 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Field, PasswordInput, inputClass } from '@/user/components/ui/Field';
-import { useAuth, safeNext } from '@/user/auth/useAuth';
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { useAuth, safeNext, withNext } from '@/user/auth/useAuth';
+import { emailError } from '@/user/auth/validation';
 
 export default function SignInForm() {
   const router = useRouter();
@@ -28,7 +27,7 @@ export default function SignInForm() {
   async function handleSubmit(e) {
     e.preventDefault();
     const errs = {};
-    if (!EMAIL.test(form.email.trim())) errs.email = 'Enter a valid email address.';
+    if (emailError(form.email)) errs.email = emailError(form.email);
     if (!form.password) errs.password = 'Enter your password.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -37,6 +36,11 @@ export default function SignInForm() {
       await login(form);
       router.replace(safeNext('/'));
     } catch (err) {
+      if (err.code === 'EMAIL_NOT_VERIFIED') {
+        // Account exists but email not confirmed yet -> verify first
+        router.push(withNext(`/verify-email?email=${encodeURIComponent(form.email.trim().toLowerCase())}`));
+        return;
+      }
       setErrors({ form: err.message || 'Sign in failed. Please try again.' });
       setSubmitting(false);
     }
@@ -61,7 +65,7 @@ export default function SignInForm() {
 
         <Field
           id="password" label="Password" error={errors.password}
-          aside={<span className="text-sm text-mute">Forgot password? <span className="opacity-60">(soon)</span></span>}
+          aside={<Link href="/forgot-password" className="text-sm font-medium text-acc hover:underline">Forgot password?</Link>}
         >
           <PasswordInput id="password" autoComplete="current-password" value={form.password} onChange={set('password')} error={errors.password} placeholder="Your password" />
         </Field>

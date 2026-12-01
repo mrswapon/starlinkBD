@@ -30,7 +30,9 @@ export function useAuth() {
   return {
     ...snapshot,
     login: async (credentials) => setState(await authService.login(credentials)),
-    register: async (data) => setState(await authService.register(data)),
+    // register does NOT sign in — the email must be verified first
+    register: (data) => authService.register(data),
+    verifyEmail: async (data) => setState(await authService.verifyEmail(data)),
     logout: async () => {
       await authService.logout();
       setState(null);
@@ -43,4 +45,12 @@ export function safeNext(fallback = '/') {
   if (typeof window === 'undefined') return fallback;
   const next = new URLSearchParams(window.location.search).get('next');
   return next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+}
+
+// Keep ?next= when moving between auth pages
+export function withNext(path) {
+  if (typeof window === 'undefined') return path;
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (!next) return path;
+  return `${path}${path.includes('?') ? '&' : '?'}next=${encodeURIComponent(next)}`;
 }

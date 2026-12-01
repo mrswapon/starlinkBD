@@ -4,10 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Field, PasswordInput, inputClass } from '@/user/components/ui/Field';
-import { useAuth, safeNext } from '@/user/auth/useAuth';
+import { useAuth, safeNext, withNext } from '@/user/auth/useAuth';
+import { emailError, phoneError, passwordError } from '@/user/auth/validation';
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const BD_PHONE = /^(?:\+?880|0)1[3-9]\d{8}$/;
 const empty = { name: '', email: '', phone: '', password: '', confirm: '' };
 
 export default function RegisterForm() {
@@ -29,12 +28,11 @@ export default function RegisterForm() {
   function validate() {
     const errs = {};
     if (form.name.trim().length < 2) errs.name = 'Enter your full name.';
-    if (!EMAIL.test(form.email.trim())) errs.email = 'Enter a valid email address.';
-    if (!BD_PHONE.test(form.phone.replace(/[\s-]/g, ''))) errs.phone = 'Enter a valid Bangladeshi number, e.g. 01712 345678.';
-    if (form.password.length < 8) errs.password = 'Use at least 8 characters.';
-    else if (!/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) errs.password = 'Use letters and at least one number.';
+    errs.email = emailError(form.email);
+    errs.phone = phoneError(form.phone);
+    errs.password = passwordError(form.password);
     if (form.confirm !== form.password) errs.confirm = 'Passwords do not match.';
-    return errs;
+    return Object.fromEntries(Object.entries(errs).filter(([, v]) => v));
   }
 
   async function handleSubmit(e) {
@@ -44,8 +42,9 @@ export default function RegisterForm() {
     if (Object.keys(errs).length) return;
     setSubmitting(true);
     try {
-      await register(form);
-      router.replace(safeNext('/'));
+      const { email } = await register(form);
+      // Next: enter the code we emailed
+      router.push(withNext(`/verify-email?email=${encodeURIComponent(email)}`));
     } catch (err) {
       setErrors({ form: err.message || 'Registration failed. Please try again.' });
       setSubmitting(false);
