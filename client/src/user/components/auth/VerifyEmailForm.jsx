@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import OtpInput from '@/user/components/ui/OtpInput';
-import ResendCode from './ResendCode';
-import DemoCodeNotice from './DemoCodeNotice';
+import OtpInput from '@/shared/components/OtpInput';
+import ResendCode from '@/shared/components/ResendCode';
+import DemoCodeNotice from '@/shared/components/DemoCodeNotice';
 import AuthBadge from './AuthBadge';
 import { useAuth, safeNext } from '@/user/auth/useAuth';
 import { OTP_LENGTH, resendVerification } from '@/user/auth/authService';

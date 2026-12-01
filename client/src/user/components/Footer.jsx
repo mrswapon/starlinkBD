@@ -1,13 +1,17 @@
-import { footer } from '@/user/config/home';
+'use client';
 
+import { useSettings } from '@/shared/services/contentService';
+
+// Footer text (editable in Admin → Site settings)
 export default function Footer() {
+  const { settings } = useSettings();
   return (
     <footer
       id="company"
       className="mt-auto flex flex-wrap justify-between gap-x-9 gap-y-3.5 px-[clamp(18px,8vw,160px)] py-9 text-[.9rem] text-mute"
     >
-      <span>{footer.copyright}</span>
-      <span>{footer.note}</span>
+      <span>{settings.footerCopyright}</span>
+      <span>{settings.footerNote}</span>
     </footer>
   );
 }

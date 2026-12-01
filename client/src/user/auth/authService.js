@@ -16,66 +16,16 @@
 // Server side: hash OTPs, expire in 10 min, limit attempts, rate-limit resend.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const OTP_LENGTH = 6;
-export const RESEND_SECONDS = 60;
-const OTP_TTL_MS = 10 * 60 * 1000;
-const MAX_ATTEMPTS = 5;
+import {
+  OTP_LENGTH, RESEND_SECONDS, DEMO_CODE_EVENT, delay, normEmail as norm, fail,
+  readStore as read, writeStore as write, issueOtp, checkOtp, issueToken, consumeToken, demoCode,
+} from '@/shared/lib/demoOtp';
 
-const K = { session: 'sb_demo_session', accounts: 'sb_demo_accounts', otp: 'sb_demo_otp' };
-const delay = (ms = 450) => new Promise((r) => setTimeout(r, ms));
-const norm = (email) => email.trim().toLowerCase();
+export { OTP_LENGTH, RESEND_SECONDS, DEMO_CODE_EVENT, demoCode };
+import { customerByEmail, upsertCustomer } from '@/shared/services/opsService';
+
+const K = { session: 'sb_demo_session', accounts: 'sb_demo_accounts' };
 const publicUser = ({ name, email, phone }) => ({ name, email, phone });
-
-function fail(message, code) {
-  const e = new Error(message);
-  e.code = code;
-  return e;
-}
-function read(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-function write(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage blocked */
-  }
-}
-
-// ── demo OTP helpers ─────────────────────────────────────────────────────────
-export const DEMO_CODE_EVENT = 'sb-demo-code';
-
-function issueOtp(purpose, email) {
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  write(K.otp, { ...read(K.otp, {}), [`${purpose}:${email}`]: { code, expires: Date.now() + OTP_TTL_MS, attempts: 0 } });
-  window.dispatchEvent(new Event(DEMO_CODE_EVENT));
-}
-
-function checkOtp(purpose, email, code) {
-  const otps = read(K.otp, {});
-  const key = `${purpose}:${email}`;
-  const otp = otps[key];
-  if (!otp || otp.expires < Date.now()) throw fail('This code has expired. Please request a new one.', 'OTP_EXPIRED');
-  if (otp.attempts >= MAX_ATTEMPTS) throw fail('Too many wrong attempts. Please request a new code.', 'OTP_LOCKED');
-  if (otp.code !== code) {
-    otps[key] = { ...otp, attempts: otp.attempts + 1 };
-    write(K.otp, otps);
-    throw fail('That code is not correct. Check your email and try again.', 'OTP_INVALID');
-  }
-  delete otps[key];
-  write(K.otp, otps);
-  window.dispatchEvent(new Event(DEMO_CODE_EVENT));
-}
-
-// Demo only: lets the UI show the code because no email is sent. Real API -> always null.
-export function demoCode(purpose, email) {
-  if (!email) return null;
-  return read(K.otp, {})[`${purpose}:${norm(email)}`]?.code ?? null;
-}
 
 // ── session ──────────────────────────────────────────────────────────────────
 export async function me() {
@@ -91,12 +41,14 @@ export async function logout() {
 export async function login({ email }) {
   await delay();
   const key = norm(email);
+  if (customerByEmail(key)?.status === 'blocked') throw fail('This account has been blocked. Please contact support.', 'BLOCKED');
   const account = read(K.accounts, {})[key];
   if (account && !account.verified) {
     issueOtp('verify', key);
     throw fail('Please verify your email first. We sent you a new code.', 'EMAIL_NOT_VERIFIED');
   }
   const user = account ? publicUser(account) : { name: key.split('@')[0], email: key, phone: '' };
+  upsertCustomer({ ...user, lastLoginAt: new Date().toISOString() });
   write(K.session, user);
   return user;
 }
@@ -108,6 +60,7 @@ export async function register({ name, email, phone }) {
   const accounts = read(K.accounts, {});
   if (accounts[key]?.verified) throw fail('An account with this email already exists. Please sign in.', 'EMAIL_TAKEN');
   write(K.accounts, { ...accounts, [key]: { name: name.trim(), email: key, phone: phone.trim(), verified: false } });
+  upsertCustomer({ email: key, name: name.trim(), phone: phone.trim(), emailVerified: false });
   issueOtp('verify', key);
   return { email: key };
 }
@@ -128,6 +81,7 @@ export async function verifyEmail({ email, code }) {
   accounts[key].verified = true;
   write(K.accounts, accounts);
   const user = publicUser(accounts[key]);
+  upsertCustomer({ ...user, emailVerified: true, lastLoginAt: new Date().toISOString() });
   write(K.session, user);
   return user;
 }
@@ -142,22 +96,12 @@ export async function requestPasswordReset(email) {
 
 export async function verifyResetCode({ email, code }) {
   await delay();
-  const key = norm(email);
-  checkOtp('reset', key, code);
-  const resetToken = crypto.randomUUID();
-  write(K.otp, { ...read(K.otp, {}), [`token:${key}`]: { code: resetToken, expires: Date.now() + OTP_TTL_MS, attempts: 0 } });
-  return { resetToken };
+  checkOtp('reset', norm(email), code);
+  return { resetToken: issueToken('reset', norm(email)) };
 }
 
 export async function resetPassword({ email, resetToken }) {
   await delay();
-  const key = norm(email);
-  const otps = read(K.otp, {});
-  const token = otps[`token:${key}`];
-  if (!token || token.code !== resetToken || token.expires < Date.now()) {
-    throw fail('This reset link has expired. Please start again.', 'TOKEN_EXPIRED');
-  }
-  delete otps[`token:${key}`];
-  write(K.otp, otps);
+  consumeToken('reset', norm(email), resetToken);
   // Real API: hash + save the new password, sign out other sessions.
 }

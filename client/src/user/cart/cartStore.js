@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
-import { getProduct } from '@/user/config/shop';
+import { getPublishedProduct as getProduct, useProducts } from '@/shared/services/contentService';
 
 // Global cart store, saved in localStorage (works for guests, syncs across tabs).
 // Only { slug, qty } is stored — names and PRICES always come from the catalog,
@@ -97,17 +97,18 @@ export function closeCart() {
 // ── hook ─────────────────────────────────────────────────────────────────────
 export function useCart() {
   const snap = useSyncExternalStore(subscribe, () => state, () => SERVER);
+  const { products } = useProducts(); // re-derive when admin changes products/prices
 
   const derived = useMemo(() => {
     const lines = snap.items
-      .map((i) => ({ ...i, product: getProduct(i.slug) }))
-      .filter((l) => l.product); // drop products that no longer exist
+      .map((i) => ({ ...i, product: products.find((p) => p.slug === i.slug) }))
+      .filter((l) => l.product); // drop products that no longer exist or are hidden
     return {
       lines,
       count: lines.reduce((n, l) => n + l.qty, 0),
       subtotal: lines.reduce((sum, l) => sum + l.qty * l.product.price, 0),
     };
-  }, [snap.items]);
+  }, [snap.items, products]);
 
   return { ready: snap.ready, open: snap.open, ...derived };
 }

@@ -1,7 +1,7 @@
-import Placeholder from '@/shared/components/Placeholder';
+import SettingsForm from '@/admin/components/content/SettingsForm';
 
-export const metadata = { title: 'Settings | StarlinkBD' };
+export const metadata = { title: 'Site settings' };
 
 export default function Page() {
-  return <Placeholder title="Settings" description="Admin settings placeholder." />;
+  return <SettingsForm />;
 }

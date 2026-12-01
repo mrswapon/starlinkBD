@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Field, PasswordInput, inputClass } from '@/user/components/ui/Field';
 import { useAuth, safeNext, withNext } from '@/user/auth/useAuth';
-import { emailError } from '@/user/auth/validation';
+import { emailError } from '@/shared/utils/validation';
 
 export default function SignInForm() {
   const router = useRouter();

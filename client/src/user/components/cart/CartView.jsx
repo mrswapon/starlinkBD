@@ -4,7 +4,7 @@ import Link from 'next/link';
 import CartLines from './CartLines';
 import CartEmpty from './CartEmpty';
 import { useCart, clearCart } from '@/user/cart/cartStore';
-import { formatPrice } from '@/user/config/shop';
+import { formatPrice } from '@/shared/utils/format';
 
 // Full cart page: items + order summary
 export default function CartView() {

@@ -1,7 +1,7 @@
-import Placeholder from '@/shared/components/Placeholder';
+import DashboardPreview from '@/admin/components/DashboardPreview';
 
-export const metadata = { title: 'Dashboard | StarlinkBD' };
+export const metadata = { title: 'Dashboard' };
 
-export default function Page() {
-  return <Placeholder title="Dashboard" description="Admin dashboard placeholder (stats cards, charts)." />;
+export default function AdminDashboardPage() {
+  return <DashboardPreview />;
 }

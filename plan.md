@@ -1,0 +1,254 @@
+# StarlinkBD — Project Plan
+
+The roadmap for the whole project. Update the checkboxes as work is finished, and add decisions to [§9](#9-decisions-log) when they are made.
+Design reference for the user site: [reference.md](reference.md).
+
+**Status (2026-12-01):** Phases 0–3 are done — the whole frontend (user website + full admin panel) runs on demo data. Next up: **Phase 4, the backend**.
+
+---
+
+## 1. Goal
+
+One website on one domain with two sides:
+
+| Side | URL | Who | Purpose |
+|---|---|---|---|
+| **User website** | `https://<domain>/` | Customers | See plans, shop products, read stories, request support, order |
+| **Admin panel** | `https://<domain>/<ADMIN_PATH>/` | Staff | Manage everything the user website shows, and handle orders and requests |
+
+**Core rule:** every piece of content on the user site (products, plans, stories, contact info) comes from data the admin can create, edit, hide and delete. Nothing that changes often is hard-coded.
+
+---
+
+## 2. Tech stack & non-negotiable rules
+
+| Layer | Choice |
+|---|---|
+| Frontend | Next.js 16 (App Router) + Tailwind CSS 4, JavaScript, in `client/` |
+| Backend | Node.js + Express, in `server/` |
+| Database | MongoDB + Mongoose |
+| Auth | JWT in **httpOnly cookies** (access 15 min + refresh 7 days), role-based |
+| Uploads | Cloud storage (Cloudinary or S3; see §9). Never store files on the API server |
+| Email | Transactional email provider for OTP codes (see §9) |
+
+**Rules (apply everywhere):**
+1. **Secret admin path.** The admin lives only at `/<ADMIN_PATH>` (env var, server-only). Direct `/admin` returns 404. Never hard-code `/admin` in links. Use `useAdminHref()`. Never expose `ADMIN_PATH` via `NEXT_PUBLIC_*`.
+2. **The backend is the real security.** Every `/api/v1/admin/*` route checks a valid session **and** `role` = admin. The secret path and frontend redirects are only extra layers.
+3. **Separate code.** `src/user/` and `src/admin/` never import from each other. Shared code lives in `src/shared/`.
+4. **Service layer.** Components never call `fetch` or `localStorage` directly. They call a service (e.g. `authService`, `productService`). Today services use mock or demo data; later only the service body changes to an API call.
+5. **Responsive & accessible.** Mobile-first, no horizontal scroll at 390px, keyboard usable, visible focus, labels on every input.
+6. **Validate twice.** On the client (good UX) and again on the server with Zod (real protection). Prices are always calculated on the server.
+
+---
+
+## 3. What is done — Phase 0 (user website frontend) ✅
+
+- [x] Project structure: `client/` (Next.js) + `server/` (skeleton only)
+- [x] Secret admin path via `src/proxy.js` (`/admin` → 404)
+- [x] Home: hero (night photo + address form), Plans, Stories (viewer), Support (form)
+- [x] Floating glass header: Shop · Plans · Stories · Support, cart icon, Sign in / user menu
+- [x] Auth pages: Sign in, Register, **Verify email (OTP)**, **Forgot password (email → OTP → new password)**, Profile
+- [x] Shop: product grid (filter + sort), product detail, **cart** (drawer + `/cart`), checkout gate (sign-in required)
+- [x] Demo services: `authService.js` (demo auth + OTP), `cartStore.js` (browser cart)
+
+**Still open on the user side** (done in later phases):
+- [ ] Checkout page (address, installation, payment) → Phase 5
+- [ ] Profile: my orders and my support requests → Phase 5
+- [ ] Support form, coverage form and stories/plans/products read from the API → Phase 4
+
+---
+
+## 4. Admin panel — features
+
+### 4.1 Authentication (no public registration)
+Admins are **never** created from a public form. The first super admin comes from a seed script; other admins are invited by a super admin.
+
+| Page | Route (under `/<ADMIN_PATH>`) | Notes |
+|---|---|---|
+| Login | `/login` | Email + password. Generic error ("Invalid email or password"). Rate-limited. |
+| Login OTP (2-step) | `/login/verify` | 6-digit code emailed after the correct password. Can be turned off per environment. |
+| Forgot password | `/forgot-password` | Email → OTP → new password (same UX as the user side) |
+| Accept invite | `/invite/[token]` | Invited admin sets name + password |
+| My account | `/account` | Change name, password; sign out of all devices |
+
+### 4.2 Panel modules
+
+| Module | Route | What the admin can do | Feeds user site |
+|---|---|---|---|
+| **Dashboard** | `/` | KPI cards (orders today, revenue this month, new customers, open requests, low stock), recent orders, open requests, sales chart | — |
+| **Products** | `/products`, `/products/new`, `/products/[id]` | List (search, filter by category/status, sort), create, edit, duplicate, hide/publish, delete. Fields: name, slug (auto), category, short description, highlights, price, stock qty / in-stock, featured, **images (upload, reorder, set cover)**, status | `/shop`, `/shop/[slug]` |
+| **Categories** | `/categories` | Create, rename, reorder, delete (blocked if products use it) | Shop filter chips |
+| **Plans** | `/plans` | Create, edit, reorder, hide. Fields: title, description, price or "Contact us", billing period, button type (Order / Get a quote), feature list, "most popular" flag | Home → Plans |
+| **Stories** | `/stories` | Upload image (9:16 crop preview), tag, title, caption, optional link, publish / schedule / expire, reorder | Home → Stories |
+| **Orders** | `/orders`, `/orders/[id]` | List (filter by status/date, search), detail, change status (pending → confirmed → shipped → installed → delivered / cancelled), internal notes, status history | Profile → My orders |
+| **Requests** | `/requests` | Tabs: **Support requests** (support form) and **Coverage checks** (hero address form). Status (new / in progress / resolved), assign to admin, notes | — |
+| **Customers** | `/customers`, `/customers/[id]` | List, search, view profile + orders + requests, block / unblock | — |
+| **Site settings** | `/settings` | Contact phone/WhatsApp, email, office address, support hours, hero title/subtitle, footer legal text | Header/footer, Support section, Hero |
+| **Admins** *(super admin only)* | `/admins` | Invite, change role, deactivate. Activity log | — |
+
+### 4.3 Roles
+
+| Role | Can do |
+|---|---|
+| `super_admin` | Everything, including managing admins and settings |
+| `admin` | All content, orders, requests, customers. No admin management |
+
+(More granular roles can be added later if the team grows.)
+
+### 4.4 Admin UI rules
+- Layout: sidebar (fixed on desktop, drawer on mobile) + topbar (page title, admin menu).
+- Every list has a search box, filters, pagination, an empty state, a loading skeleton and an error state.
+- Every form has inline validation, a **Save** button with a loading state, an "unsaved changes" warning, and a success toast.
+- Destructive actions (delete, cancel order) need a confirmation dialog.
+- Tables become cards on mobile.
+- Theme: **light** (better for long data work) with the same gold accent and font as the user site. See §9.
+
+---
+
+## 5. Data model (MongoDB)
+
+| Collection | Key fields |
+|---|---|
+| `users` | name, email (unique), phone, passwordHash, **role** (`user` / `admin` / `super_admin`), emailVerified, status (active/blocked), lastLoginAt |
+| `otps` | email, purpose (`verify_email` / `reset_password` / `admin_login`), codeHash, expiresAt (TTL index), attempts |
+| `sessions` | user, refreshTokenHash, userAgent, ip, expiresAt (lets us "sign out all devices") |
+| `categories` | name, slug, sortOrder |
+| `products` | name, slug (unique), category, description, highlights[], price, stockQty, inStock, featured, images[{url, publicId, alt}], status (`draft` / `published`), sortOrder |
+| `plans` | title, description, price (number or null), priceLabel, billingPeriod, ctaType (`order` / `quote`), features[], popular, status, sortOrder |
+| `stories` | tag, title, caption, image{url, publicId}, link, status, publishAt, expiresAt, sortOrder |
+| `orders` | orderNo, user, items[{product, name, price (snapshot), qty}], subtotal, deliveryFee, installationFee, total, shippingAddress, phone, installation, paymentMethod, paymentStatus, status, statusHistory[{status, by, at, note}], notes |
+| `supportRequests` | name, phone, location, plan, message, user (optional), status, assignedTo, notes[] |
+| `coverageRequests` | address, user (optional), contact, status, notes[] |
+| `settings` | single document: contact info, hours, hero texts, footer text |
+| `auditLogs` | admin, action, entity, entityId, changes, at |
+
+All collections have `createdAt` / `updatedAt` timestamps.
+
+---
+
+## 6. API outline (`/api/v1`)
+
+**Public / user**
+```
+POST /auth/register · /auth/verify · /auth/verify/resend · /auth/login · /auth/logout · /auth/refresh
+GET  /auth/me
+POST /auth/password/forgot · /auth/password/verify · /auth/password/reset
+GET  /products?category=&sort=   GET /products/:slug   GET /categories
+GET  /plans   GET /stories   GET /settings/public
+POST /support-requests   POST /coverage-requests
+POST /orders (auth)   GET /orders/mine (auth)
+```
+
+**Admin** (all require an admin session; guarded by `auth` + `authorize('admin','super_admin')`)
+```
+POST /admin/auth/login · /admin/auth/login/verify · /admin/auth/logout
+POST /admin/auth/password/forgot · /admin/auth/password/verify · /admin/auth/password/reset
+GET  /admin/dashboard/stats
+CRUD /admin/products · /admin/categories · /admin/plans · /admin/stories
+POST /admin/uploads (signed upload)
+GET/PATCH /admin/orders(/:id)          PATCH /admin/orders/:id/status
+GET/PATCH /admin/support-requests(/:id) · /admin/coverage-requests(/:id)
+GET/PATCH /admin/customers(/:id)
+GET/PUT  /admin/settings
+CRUD /admin/admins (super_admin)       GET /admin/audit-logs (super_admin)
+```
+
+---
+
+## 7. Phases
+
+Work moves top to bottom. Each phase ends with: lint + build pass, browser test on desktop and mobile, commit.
+
+### Phase 1: Admin frontend foundation ✅
+- [x] Admin theme (light, gold accent), shared admin UI kit: Button, Input, Select, Textarea, Table→Cards, Modal/Confirm, Toast, Badge, EmptyState, Skeleton, Pagination (reference page: `/<ADMIN_PATH>/ui-kit`)
+- [x] Responsive shell: sidebar with all modules from §4.2, topbar with admin menu
+- [x] `adminAuthService` (demo, same pattern as `authService`) + `useAdminAuth`
+- [x] Pages: Login, Login OTP, Forgot password (email → OTP → new password)
+- [x] Panel guard: signed-out admin → admin login (inside the secret path); role gate for super-admin pages
+- [x] Placeholder page for every module, labelled with the phase it is built in
+- [x] Shared auth pieces moved to `src/shared/` (OTP input, resend timer, demo codes, validation)
+
+### Phase 2: Content management (demo data layer) ✅
+- [x] `src/shared/services/contentService.js` (read hooks + admin save/delete) over a demo browser database (`demoDb.js`, seeded from `src/shared/data/seed.js`). **Admin edits show up on the user site immediately**, including other open tabs
+- [x] User site reads everything through the service: hero text, plans, stories, contact details, footer, shop, product pages, cart prices
+- [x] Products: list (search, category/status filters, sort, pagination), create/edit form (auto URL, key features, up to 8 images with cover + reorder, price, stock, featured, publish/draft), delete, unsaved-changes guard
+- [x] Categories: add, rename, reorder, delete (blocked while products use it)
+- [x] Plans: add/edit with live preview, price or “Contact us”, features, most popular, reorder, hide
+- [x] Stories: 9:16 image upload or gradient, tag, caption, safe link, schedule (from/until), live/scheduled/expired badges, reorder
+- [x] Site settings: contact details, hero text, footer text, **reset demo content**
+- [x] Images are resized in the browser before saving (demo). Phase 4 replaces this with real uploads
+
+### Phase 3: Operations screens (demo data) ✅
+- [x] `src/shared/services/opsService.js` (orders, requests, customers, admins, activity log, dashboard numbers); demo database v2 with sample operations data generated relative to today (`src/shared/data/opsSeed.js`)
+- [x] Dashboard: orders today, revenue this month (vs same days last month), new customers, open requests, 14-day revenue chart (hover + screen-reader table), low stock, recent orders, open requests; sidebar count badges
+- [x] Orders: status tabs with counts, search, pagination; detail with progress, items/totals, customer, payment (mark paid), status changes with rules (pending → confirmed → shipped → delivered → installed; cancel restocks items), history, internal notes
+- [x] Requests: support requests + coverage checks, status, assign to admin, internal notes. **The website’s support form and “Get started” box now create these**
+- [x] Customers: list, filters, detail (orders, requests), block/unblock — **registration/verification create customers; blocked customers can’t sign in**
+- [x] Admins (super admin): invite → accept-invite page (`/<ADMIN_PATH>/invite/[token]`) → sign in; change role, deactivate/reactivate, cancel invite; can’t change yourself; always ≥ 1 active super admin; activity log
+- [x] My account: change name, change password (checks current password)
+- [x] Admin sign-in now reads admin accounts from the data: deactivated admins lose access immediately
+
+### Phase 4: Backend (Express + MongoDB)
+- [ ] Server setup: security middleware (helmet, CORS, rate limit, mongo-sanitize, hpp), error handler, Zod validation, logger
+- [ ] Models from §5, seed script for the first super admin
+- [ ] Auth: user register/verify/login/forgot, admin login (+ OTP), refresh tokens, logout-all
+- [ ] Email sending for OTP codes
+- [ ] Uploads (signed uploads to cloud storage)
+- [ ] CRUD APIs for content, orders, requests, customers, settings, audit log
+- [ ] Swap every frontend demo service for real API calls (only service files change)
+- [ ] Remove all demo-only code (`DemoCodeNotice`, demo stores)
+
+### Phase 5: Checkout & orders
+- [ ] Checkout page: address, phone, installation option, delivery fee, payment method
+- [ ] Payment: Cash on Delivery first; online gateway later (see §9)
+- [ ] Order emails (placed, status changed)
+- [ ] User profile: My orders, My support requests
+- [ ] Sync cart to server for signed-in users
+
+### Phase 6: Launch
+- [ ] Security review (OWASP checklist, rate limits, headers, CSP), dependency audit
+- [ ] Performance (images, caching), SEO (metadata, sitemap; admin stays `noindex`)
+- [ ] Error monitoring + uptime check, database backups
+- [ ] Production env vars, deploy frontend + backend, custom domain + HTTPS
+- [ ] Final legal text in footer (trademark / authorization statement)
+
+---
+
+## 8. Folder plan (target)
+
+```
+client/src/
+├── app/
+│   ├── (user)/ (auth)/            user website routes
+│   └── admin/                     served ONLY via /<ADMIN_PATH>
+│       ├── login/  forgot-password/  invite/[token]/
+│       └── (panel)/  page.js  products/  categories/  plans/  stories/
+│                     orders/  requests/  customers/  settings/  admins/  account/
+├── admin/        components/ (ui/, layout/, <module>/)  auth/  config/  context/
+├── user/         components/  auth/  cart/  config/  assets/
+├── shared/       components/  lib/  services/  utils/
+└── proxy.js
+
+server/src/
+├── config/  middlewares/  utils/  seed/
+└── modules/  auth/ users/ products/ categories/ plans/ stories/
+              orders/ requests/ settings/ uploads/ admin/ audit/
+```
+
+---
+
+## 9. Decisions log
+
+| # | Decision | Status |
+|---|---|---|
+| D1 | One Next.js app; admin and user code in separate folders | ✅ Decided |
+| D2 | Admin only at secret path `/<ADMIN_PATH>`; `/admin` → 404 | ✅ Decided |
+| D3 | Frontend first with demo services, backend after (Phase 4) | ✅ Decided |
+| D4 | No public admin registration; seed + invite only | ✅ Decided |
+| D5 | Admin theme: light content area, dark navy sidebar, gold accent | ✅ Decided (Phase 1) |
+| D6 | Admin login with email OTP as 2nd step (`ADMIN_LOGIN_OTP` in `admin/config/adminConfig.js`) | ✅ Decided (Phase 1) |
+| D7 | Image storage: Cloudinary vs S3 | ⏳ Decide before Phase 4 |
+| D8 | Email provider for OTP / order emails | ⏳ Decide before Phase 4 |
+| D9 | Payment: Cash on Delivery first; bKash / SSLCommerz later | ⏳ Decide before Phase 5 |
+| D10 | Hosting for frontend + backend + MongoDB | ⏳ Decide before Phase 6 |
+| D11 | Bangla language version of the user site | ⏳ Later |

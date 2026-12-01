@@ -31,6 +31,15 @@ body {
   line-height: 1.55;
 }
 
+/* Admin panel: light theme (D5). The admin root has data-admin. */
+body:has([data-admin]) {
+  background: #f1f5f9;
+  color-scheme: light;
+}
+[data-admin] :focus-visible {
+  outline-color: #d97706;
+}
+
 /* Cart drawer */
 @keyframes drawer-in {
   from { transform: translateX(100%); }

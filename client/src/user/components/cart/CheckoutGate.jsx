@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/user/auth/useAuth';
 import { useCart } from '@/user/cart/cartStore';
-import { formatPrice } from '@/user/config/shop';
+import { formatPrice } from '@/shared/utils/format';
 import Placeholder from '@/shared/components/Placeholder';
 
 // Checkout needs an account. Guests sign in and come straight back here.

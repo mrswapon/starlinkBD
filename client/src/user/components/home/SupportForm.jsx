@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { contact } from '@/user/config/home';
+import { usePlans } from '@/shared/services/contentService';
+import { submitSupportRequest, customerByEmail } from '@/shared/services/opsService';
+import { useAuth } from '@/user/auth/useAuth';
 import { cn } from '@/shared/utils/cn';
 import { Field, inputClass as input } from '@/user/components/ui/Field';
 
@@ -13,13 +15,17 @@ export default function SupportForm() {
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const { user } = useAuth();
+  const { plans } = usePlans();
+  const planOptions = [...plans.map((p) => p.title), 'Not sure yet'];
 
   const set = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
     setErrors((errs) => (errs[key] || errs.form ? { ...errs, [key]: undefined, form: undefined } : errs));
   };
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const errs = {};
     if (!form.name.trim()) errs.name = 'Please enter your name.';
@@ -27,7 +33,16 @@ export default function SupportForm() {
     if (!form.location.trim()) errs.location = 'Tell us where you need internet.';
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    setSent(true); // TODO: send to API
+    setSending(true);
+    try {
+      // Admin sees it in Admin → Requests. Phase 4: POST /api/v1/support-requests
+      await submitSupportRequest({ ...form, customerId: user ? customerByEmail(user.email)?.id ?? null : null });
+      setSent(true);
+    } catch {
+      setErrors({ form: 'Could not send your request. Please try again or call us.' });
+    } finally {
+      setSending(false);
+    }
   }
 
   if (sent) {
@@ -61,7 +76,7 @@ export default function SupportForm() {
           <div className="relative">
             <select id="plan" value={form.plan} onChange={set('plan')} className={cn(input(), 'appearance-none pr-10')}>
               <option value="">Choose a plan</option>
-              {contact.planOptions.map((p) => <option key={p}>{p}</option>)}
+              {planOptions.map((p) => <option key={p}>{p}</option>)}
             </select>
             <svg className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-mute" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 9l6 6 6-6" />
@@ -72,8 +87,9 @@ export default function SupportForm() {
           <textarea id="message" rows={4} value={form.message} onChange={set('message')} className={cn(input(), 'resize-y')} placeholder="Home, office, ship, farm… tell us what you need." />
         </Field>
       </div>
-      <button type="submit" className="mt-6 w-full cursor-pointer rounded-lg bg-acc p-4 text-[1.05rem] font-bold text-accink hover:brightness-[.94] sm:w-auto sm:px-10">
-        Send request
+      {errors.form && <p role="alert" className="mt-4 text-sm text-red-400">{errors.form}</p>}
+      <button type="submit" disabled={sending} className="mt-6 w-full cursor-pointer rounded-lg bg-acc p-4 text-[1.05rem] font-bold text-accink hover:brightness-[.94] disabled:opacity-70 sm:w-auto sm:px-10">
+        {sending ? 'Sending…' : 'Send request'}
       </button>
     </form>
   );

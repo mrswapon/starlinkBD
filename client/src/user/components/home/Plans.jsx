@@ -1,19 +1,39 @@
+'use client';
+
 import Section from '@/user/components/ui/Section';
 import Card, { CardGrid } from '@/user/components/ui/Card';
-import { plans } from '@/user/config/home';
+import { usePlans } from '@/shared/services/contentService';
+import { formatPrice } from '@/shared/utils/format';
+import { sections } from '@/user/config/home';
 
+// Plans managed in Admin → Plans
 export default function Plans() {
+  const { plans } = usePlans();
+  if (!plans.length) return null;
+
   return (
-    <Section id="plans" band title={plans.title} lead={plans.lead}>
+    <Section id="plans" band title={sections.plans.title} lead={sections.plans.lead}>
       <CardGrid>
-        {plans.items.map((plan) => (
-          <Card key={plan.title} title={plan.title} text={plan.text}>
-            <div className="mt-1.5 mb-2.5 text-[1.9rem] font-bold">{plan.price}</div>
+        {plans.map((plan) => (
+          <Card key={plan.id} title={plan.title} text={plan.description} className={plan.popular ? 'relative border-acc/60' : undefined}>
+            {plan.popular && (
+              <span className="absolute -top-3 right-5 rounded-full bg-acc px-3 py-1 text-xs font-bold text-accink">Most popular</span>
+            )}
+            <div className="mt-1.5 mb-2.5 text-[1.9rem] font-bold">
+              {plan.price === null ? 'Contact us' : <>{formatPrice(plan.price)}<span className="text-base font-medium text-mute">/{plan.billingPeriod === 'year' ? 'yr' : 'mo'}</span></>}
+            </div>
+            {plan.features.length > 0 && (
+              <ul className="mb-2 space-y-1.5 text-sm">
+                {plan.features.map((f) => (
+                  <li key={f} className="flex gap-2"><span className="text-acc">✓</span>{f}</li>
+                ))}
+              </ul>
+            )}
             <a
-              href={plan.href}
+              href="#support"
               className="mt-4 inline-block rounded-lg bg-acc px-[18px] py-2.5 font-semibold text-accink hover:brightness-[.94]"
             >
-              {plan.cta}
+              {plan.ctaType === 'quote' ? 'Get a quote' : 'Order'}
             </a>
           </Card>
         ))}

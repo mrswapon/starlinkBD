@@ -4,7 +4,7 @@ import Link from 'next/link';
 import ProductImage from '@/user/components/shop/ProductImage';
 import QtyStepper from '@/user/components/ui/QtyStepper';
 import { setQty, removeFromCart, closeCart, MAX_QTY } from '@/user/cart/cartStore';
-import { formatPrice } from '@/user/config/shop';
+import { formatPrice } from '@/shared/utils/format';
 
 // List of cart items with quantity + remove. Used in the drawer and on /cart.
 export default function CartLines({ lines, large = false }) {

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import DayScene from './DayScene';
 import CoverageForm from './CoverageForm';
-import { hero } from '@/user/config/home';
+import HeroText from './HeroText';
 import nightPhoto from '@/user/assets/hero-night.jpg';
 import styles from './hero.module.css';
 
@@ -25,8 +25,7 @@ export default function Hero() {
       </div>
 
       <div className={styles.inner}>
-        <h1 className={styles.title}>{hero.title}</h1>
-        <p className={styles.sub}>{hero.subtitle}</p>
+        <HeroText titleClass={styles.title} subClass={styles.sub} />
         <CoverageForm />
       </div>
     </div>

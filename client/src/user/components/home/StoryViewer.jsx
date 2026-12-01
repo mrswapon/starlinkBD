@@ -73,7 +73,7 @@ export default function StoryViewer({ items, startIndex, onClose }) {
 
         {/* Header */}
         <div className="absolute inset-x-3 top-[calc(26px+env(safe-area-inset-top,0px))] flex items-center justify-between">
-          <span className="rounded-full bg-black/35 px-2.5 py-1 text-xs font-semibold tracking-wide backdrop-blur">{story.tag}</span>
+          {story.tag ? <span className="rounded-full bg-black/35 px-2.5 py-1 text-xs font-semibold tracking-wide backdrop-blur">{story.tag}</span> : <span />}
           <button
             ref={closeRef}
             type="button"
@@ -94,7 +94,17 @@ export default function StoryViewer({ items, startIndex, onClose }) {
         {/* Text */}
         <div className="absolute inset-x-0 bottom-0 p-6 pb-[calc(28px+env(safe-area-inset-bottom,0px))]">
           <h3 className="text-2xl leading-tight font-bold">{story.title}</h3>
-          <p className="mt-2 text-white/85">{story.caption}</p>
+          {story.caption && <p className="mt-2 text-white/85">{story.caption}</p>}
+          {story.link && (
+            <a
+              href={story.link}
+              onClick={onClose}
+              {...(story.link.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="relative z-10 mt-4 inline-block rounded-lg bg-acc px-5 py-2.5 font-semibold text-accink"
+            >
+              Learn more
+            </a>
+          )}
         </div>
       </div>
     </div>

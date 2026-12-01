@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Field, PasswordInput, inputClass } from '@/user/components/ui/Field';
-import OtpInput from '@/user/components/ui/OtpInput';
-import ResendCode from './ResendCode';
-import DemoCodeNotice from './DemoCodeNotice';
+import OtpInput from '@/shared/components/OtpInput';
+import ResendCode from '@/shared/components/ResendCode';
+import DemoCodeNotice from '@/shared/components/DemoCodeNotice';
 import AuthBadge from './AuthBadge';
-import { emailError, passwordError } from '@/user/auth/validation';
+import { emailError, passwordError } from '@/shared/utils/validation';
 import { OTP_LENGTH, requestPasswordReset, verifyResetCode, resetPassword } from '@/user/auth/authService';
 import { cn } from '@/shared/utils/cn';
 

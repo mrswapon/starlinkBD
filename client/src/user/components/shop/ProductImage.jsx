@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { cn } from '@/shared/utils/cn';
 
-// Uploaded product photo, or an illustrated placeholder per category
+// Uploaded product photo, or an illustrated placeholder per category (built-in category slugs)
 const bg = {
   kits: 'radial-gradient(120% 90% at 70% 10%, #2a4466 0%, #142238 55%, #0d1522 100%)',
   routers: 'radial-gradient(120% 90% at 70% 10%, #3a3566 0%, #1b1a38 55%, #0d1522 100%)',
@@ -43,13 +43,15 @@ const art = {
   ),
 };
 
-export default function ProductImage({ product, sizes, className, priority }) {
+// `src` overrides the cover (used by the product gallery)
+export default function ProductImage({ product, src = product.cover, sizes, className, priority }) {
+  const kind = product.category?.slug;
   return (
     <div className={cn('relative overflow-hidden bg-card', className)}>
-      {product.image ? (
-        <Image src={product.image} alt={product.name} fill sizes={sizes} priority={priority} className="object-cover" />
+      {src ? (
+        <Image src={src} alt={product.name} fill sizes={sizes} priority={priority} unoptimized={src.startsWith('data:')} className="object-cover" />
       ) : (
-        <div className="absolute inset-0" style={{ background: bg[product.category] ?? bg.kits }} role="img" aria-label={product.name}>
+        <div className="absolute inset-0" style={{ background: bg[kind] ?? bg.kits }} role="img" aria-label={product.name}>
           <svg viewBox="0 0 200 150" className="absolute inset-0 m-auto h-[70%] w-[70%]" aria-hidden="true">
             <defs>
               <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
@@ -58,7 +60,7 @@ export default function ProductImage({ product, sizes, className, priority }) {
               </linearGradient>
             </defs>
             <ellipse cx="100" cy="132" rx="54" ry="6" fill="#000" opacity=".35" />
-            {art[product.category] ?? art.kits}
+            {art[kind] ?? art.kits}
           </svg>
         </div>
       )}

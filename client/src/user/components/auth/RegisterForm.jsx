@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Field, PasswordInput, inputClass } from '@/user/components/ui/Field';
 import { useAuth, safeNext, withNext } from '@/user/auth/useAuth';
-import { emailError, phoneError, passwordError } from '@/user/auth/validation';
+import { emailError, phoneError, passwordError } from '@/shared/utils/validation';
 
 const empty = { name: '', email: '', phone: '', password: '', confirm: '' };
 

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import ProductImage from './ProductImage';
 import QuickAdd from './QuickAdd';
-import { formatPrice, categoryLabel } from '@/user/config/shop';
+import { formatPrice } from '@/shared/utils/format';
 
 // The image + text link to the product page; the cart button sits beside the price
 export default function ProductCard({ product }) {
@@ -19,7 +19,7 @@ export default function ProductCard({ product }) {
           )}
         </div>
         <div className="flex flex-1 flex-col px-5 pt-5">
-          <span className="text-xs font-semibold tracking-wider text-mute uppercase">{categoryLabel(product.category)}</span>
+          <span className="text-xs font-semibold tracking-wider text-mute uppercase">{product.category?.name}</span>
           <h3 className="mt-1 text-lg font-bold">{product.name}</h3>
           <p className="mt-1.5 line-clamp-2 text-sm text-mute">{product.description}</p>
         </div>

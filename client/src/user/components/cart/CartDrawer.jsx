@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import CartLines from './CartLines';
 import CartEmpty from './CartEmpty';
 import { useCart, closeCart } from '@/user/cart/cartStore';
-import { formatPrice } from '@/user/config/shop';
+import { formatPrice } from '@/shared/utils/format';
 
 // Slide-over mini cart: opens after "Add to cart" and from the header cart icon
 export default function CartDrawer() {
