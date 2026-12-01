@@ -1,15 +1,16 @@
 import Image from 'next/image';
 
-// Story background: uploaded image if present, otherwise its gradient
-export default function StoryCover({ story, sizes }) {
-  if (story.image) {
+// One story photo (src), or the story's gradient when it has no photos
+export default function StoryCover({ story, src = story.cover, sizes, priority }) {
+  if (src) {
     return (
       <Image
-        src={story.image}
+        src={src}
         alt=""
         fill
         sizes={sizes}
-        unoptimized={story.image.startsWith('data:')} // demo uploads (Phase 4: real URLs get optimized)
+        priority={priority}
+        unoptimized={src.startsWith('data:')} // demo uploads (Phase 4: real URLs get optimized)
         className="object-cover"
       />
     );

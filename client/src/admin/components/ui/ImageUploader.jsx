@@ -26,7 +26,8 @@ function useDropzone(onFiles) {
 }
 
 // Several images (products). First image = cover. images: [{ url, alt }]
-export function MultiImageUploader({ label = 'Images', images, onChange, max = 8, error, onError }) {
+// tall: 9:16 tiles (stories) instead of squares. maxSize: longest side in px after resizing.
+export function MultiImageUploader({ label = 'Images', images, onChange, max = 8, error, onError, tall = false, maxSize = 1400, hint, coverLabel = 'Cover' }) {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +38,7 @@ export function MultiImageUploader({ label = 'Images', images, onChange, max = 8
     const added = [];
     for (const file of files.slice(0, room)) {
       try {
-        added.push({ url: await readImage(file), alt: '' });
+        added.push({ url: await readImage(file, { maxSize }), alt: '' });
       } catch (e) {
         onError?.(e.message);
       }
@@ -56,12 +57,12 @@ export function MultiImageUploader({ label = 'Images', images, onChange, max = 8
   return (
     <div>
       <p className="mb-1.5 text-sm font-medium text-slate-700">{label}</p>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul className={cn('grid gap-3', tall ? 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4')}>
         {images.map((img, i) => (
-          <li key={img.url.slice(-32) + i} className="group relative aspect-square overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+          <li key={img.url.slice(-32) + i} className={cn('group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-100', tall ? 'aspect-[9/16]' : 'aspect-square')}>
             {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a data URL */}
             <img src={img.url} alt={`Image ${i + 1}`} className="h-full w-full object-cover" />
-            {i === 0 && <span className="absolute top-1.5 left-1.5 rounded bg-slate-900/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">Cover</span>}
+            <span className="absolute top-1.5 left-1.5 rounded bg-slate-900/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">{i === 0 ? coverLabel : i + 1}</span>
             <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-black/70 to-transparent p-1.5">
               <span className="flex">
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move image ${i + 1} left`} className="rounded p-1 text-white hover:bg-white/20 disabled:opacity-30">
@@ -84,7 +85,8 @@ export function MultiImageUploader({ label = 'Images', images, onChange, max = 8
               onClick={() => input.current?.click()}
               {...drop.props}
               className={cn(
-                'flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed text-sm transition-colors',
+                'flex w-full flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed text-sm transition-colors',
+                tall ? 'aspect-[9/16]' : 'aspect-square',
                 drop.over ? 'border-amber-500 bg-amber-50 text-amber-800' : error ? 'border-red-300 text-red-600' : 'border-slate-300 text-slate-500 hover:border-amber-400 hover:text-amber-700'
               )}
             >
@@ -97,7 +99,7 @@ export function MultiImageUploader({ label = 'Images', images, onChange, max = 8
       </ul>
       <input ref={input} type="file" accept={ACCEPTED.join(',')} multiple hidden onChange={(e) => { addFiles([...e.target.files]); e.target.value = ''; }} />
       <p className="mt-1.5 text-sm text-slate-500">
-        JPG, PNG or WebP, up to {MAX_FILE_MB} MB each, max {max}. The first image is the cover. Square images look best.
+        {hint ?? `JPG, PNG or WebP, up to ${MAX_FILE_MB} MB each, max ${max}. The first image is the cover. Square images look best.`}
       </p>
     </div>
   );

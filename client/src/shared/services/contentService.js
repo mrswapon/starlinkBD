@@ -81,25 +81,20 @@ export function usePlans({ all = false } = {}) {
   return { plans, ready };
 }
 
-// Story state for badges + filtering
-export function storyState(s, at = Date.now()) {
-  if (s.status !== 'published') return 'hidden';
-  if (s.publishAt && new Date(s.publishAt).getTime() > at) return 'scheduled';
-  if (s.expiresAt && new Date(s.expiresAt).getTime() <= at) return 'expired';
-  return 'live';
+// Stories hold several images (slides). Older data had one `image` field.
+// -> images: [{ url, alt }]; no images = gradient (`bg`) slide.
+export function normalizeStory(s) {
+  const images = Array.isArray(s.images) ? s.images : s.image ? [{ url: s.image, alt: '' }] : [];
+  return { ...s, images, cover: images[0]?.url ?? null };
 }
 
-// Website: only live stories. Admin: { all: true }
+// Website: published stories. Admin: { all: true }
 export function useStories({ all = false } = {}) {
   const { db, ready } = useDb();
   const stories = useMemo(() => {
-    const sorted = [...db.stories].sort(bySort);
-    if (all) return sorted;
-    // Server render can't read the clock: show only unscheduled published stories there.
-    // In the browser (ready) the real time check runs.
-    if (!ready) return sorted.filter((s) => s.status === 'published' && !s.publishAt && !s.expiresAt);
-    return sorted.filter((s) => storyState(s) === 'live');
-  }, [db.stories, all, ready]);
+    const sorted = [...db.stories].sort(bySort).map(normalizeStory);
+    return all ? sorted : sorted.filter((s) => s.status === 'published');
+  }, [db.stories, all]);
   return { stories, ready };
 }
 
@@ -231,29 +226,30 @@ export async function deletePlan(id) {
 export const movePlan = async (id, dir) => commit((db) => moveIn(db.plans, id, dir));
 
 // ── stories ──────────────────────────────────────────────────────────────────
+export const MAX_STORY_IMAGES = 10;
+
 export async function saveStory(input) {
   await delay();
   const title = text(input.title);
   if (!title) throw fail('Enter a title.', 'title');
   const link = text(input.link);
   if (link && !/^(\/|https:\/\/)/.test(link)) throw fail('Links must start with / (a page on this site) or https://', 'link');
-  const publishAt = input.publishAt ? new Date(input.publishAt).toISOString() : null;
-  const expiresAt = input.expiresAt ? new Date(input.expiresAt).toISOString() : null;
-  if (publishAt && expiresAt && expiresAt <= publishAt) throw fail('The end date must be after the start date.', 'expiresAt');
+  const images = (input.images ?? []).filter((i) => i?.url).slice(0, MAX_STORY_IMAGES);
   let saved;
   commit((db) => {
+    const existing = input.id ? db.stories.find((x) => x.id === input.id) : null;
     saved = upsert(db.stories, {
       ...(input.id ? { id: input.id } : {}),
       title,
-      tag: text(input.tag),
       caption: text(input.caption),
       link,
-      image: input.image ?? null,
-      bg: input.bg || STORY_GRADIENTS[db.stories.length % STORY_GRADIENTS.length],
+      images,
+      // fallback background when a story has no images (chosen automatically)
+      bg: existing?.bg || STORY_GRADIENTS[db.stories.length % STORY_GRADIENTS.length],
       status: input.status === 'draft' ? 'draft' : 'published',
-      publishAt,
-      expiresAt,
     }, 's');
+    // drop fields from the older story format
+    for (const k of ['image', 'tag', 'publishAt', 'expiresAt']) delete saved[k];
   });
   return saved;
 }

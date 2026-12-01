@@ -68,14 +68,14 @@ export const SEED = {
       features: [], popular: false, status: 'published', sortOrder: 3 },
   ].map((p) => ({ ...p, createdAt: T, updatedAt: T })),
 
-  // image: uploaded picture (URL / data URL) or null -> the `bg` gradient is shown
+  // images: uploaded pictures [{ url, alt }] shown as slides; none -> the `bg` gradient
   stories: [
-    { id: 's1', tag: 'Installation', title: 'Tea garden online in Sylhet', caption: 'A full estate office connected in one afternoon — no cables, no waiting.', bg: 'linear-gradient(160deg,#1f6f5c 0%,#0f3b3a 55%,#0a1019 100%)' },
-    { id: 's2', tag: 'Offer', title: 'Free installation this month', caption: 'Order any Home or Business plan and our team installs it for free.', bg: 'linear-gradient(160deg,#f5b94a 0%,#b0661f 50%,#2a1608 100%)' },
-    { id: 's3', tag: 'Maritime', title: 'River ships stay connected', caption: 'Cargo vessels on the Meghna now keep crews and logistics online.', bg: 'linear-gradient(160deg,#3b6fb0 0%,#1b3558 55%,#0a1019 100%)' },
-    { id: 's4', tag: 'Tourism', title: 'Resort in Cox’s Bazar', caption: 'Guests stream, video-call and work remotely right on the beach.', bg: 'linear-gradient(160deg,#e07a4f 0%,#7a3550 55%,#151026 100%)' },
-    { id: 's5', tag: 'Guide', title: 'Set up your dish in 10 minutes', caption: 'Plug in, point at the sky, open the app. That is it.', bg: 'linear-gradient(160deg,#7a6ee0 0%,#35306e 55%,#0a1019 100%)' },
-  ].map((s, i) => ({ ...s, image: null, link: '', status: 'published', publishAt: null, expiresAt: null, sortOrder: i + 1, createdAt: T, updatedAt: T })),
+    { id: 's1', title: 'Tea garden online in Sylhet', caption: 'A full estate office connected in one afternoon — no cables, no waiting.', bg: 'linear-gradient(160deg,#1f6f5c 0%,#0f3b3a 55%,#0a1019 100%)' },
+    { id: 's2', title: 'Free installation this month', caption: 'Order any Home or Business plan and our team installs it for free.', bg: 'linear-gradient(160deg,#f5b94a 0%,#b0661f 50%,#2a1608 100%)' },
+    { id: 's3', title: 'River ships stay connected', caption: 'Cargo vessels on the Meghna now keep crews and logistics online.', bg: 'linear-gradient(160deg,#3b6fb0 0%,#1b3558 55%,#0a1019 100%)' },
+    { id: 's4', title: 'Resort in Cox’s Bazar', caption: 'Guests stream, video-call and work remotely right on the beach.', bg: 'linear-gradient(160deg,#e07a4f 0%,#7a3550 55%,#151026 100%)' },
+    { id: 's5', title: 'Set up your dish in 10 minutes', caption: 'Plug in, point at the sky, open the app. That is it.', bg: 'linear-gradient(160deg,#7a6ee0 0%,#35306e 55%,#0a1019 100%)' },
+  ].map((s, i) => ({ ...s, images: [], link: '', status: 'published', sortOrder: i + 1, createdAt: T, updatedAt: T })),
 
   settings: {
     phone: '+880 1X XX XXX XXX',

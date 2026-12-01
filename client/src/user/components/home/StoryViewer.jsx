@@ -1,31 +1,52 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import StoryCover from './StoryCover';
 
-const DURATION = 5000; // ms per story
+const DURATION = 5000; // ms per photo
 
-// Full-screen story player: progress bars, auto-advance, tap left/right, arrow keys, Esc to close.
+// Photos of a story (a story with no photos is one gradient slide)
+const slidesOf = (story) => (story.images.length ? story.images.map((i) => i.url) : [null]);
+
+// Full-screen story player: one progress bar per photo, auto-advance through the
+// story's photos then on to the next story. Tap left/right, arrow keys, Esc to close.
 export default function StoryViewer({ items, startIndex, onClose }) {
-  const [index, setIndex] = useState(startIndex);
+  const [pos, setPos] = useState({ story: startIndex, slide: 0 });
   const closeRef = useRef(null);
-  const story = items[index];
+  const story = items[pos.story];
+  const slides = slidesOf(story);
+  const src = slides[pos.slide];
 
-  const next = () => (index < items.length - 1 ? setIndex(index + 1) : onClose());
-  const prev = () => setIndex(Math.max(0, index - 1));
+  const next = useCallback(() => {
+    setPos((p) => {
+      const count = slidesOf(items[p.story]).length;
+      if (p.slide < count - 1) return { ...p, slide: p.slide + 1 };
+      if (p.story < items.length - 1) return { story: p.story + 1, slide: 0 };
+      onClose();
+      return p;
+    });
+  }, [items, onClose]);
+
+  const prev = useCallback(() => {
+    setPos((p) => {
+      if (p.slide > 0) return { ...p, slide: p.slide - 1 };
+      if (p.story > 0) return { story: p.story - 1, slide: slidesOf(items[p.story - 1]).length - 1 };
+      return p;
+    });
+  }, [items]);
 
   // Auto-advance
   useEffect(() => {
-    const t = setTimeout(() => (index < items.length - 1 ? setIndex(index + 1) : onClose()), DURATION);
+    const t = setTimeout(next, DURATION);
     return () => clearTimeout(t);
-  }, [index, items.length, onClose]);
+  }, [pos, next]);
 
   // Keyboard, scroll lock, focus
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') setIndex((i) => Math.min(items.length - 1, i + 1));
-      if (e.key === 'ArrowLeft') setIndex((i) => Math.max(0, i - 1));
+      if (e.key === 'ArrowRight') next();
+      if (e.key === 'ArrowLeft') prev();
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -35,13 +56,13 @@ export default function StoryViewer({ items, startIndex, onClose }) {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [items.length, onClose]);
+  }, [next, prev, onClose]);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={story.title}
+      aria-label={`${story.title}${slides.length > 1 ? `, photo ${pos.slide + 1} of ${slides.length}` : ''}`}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-sm"
       onClick={onClose}
     >
@@ -49,20 +70,20 @@ export default function StoryViewer({ items, startIndex, onClose }) {
         className="relative h-[100svh] w-full overflow-hidden bg-bg sm:h-[min(88vh,820px)] sm:w-auto sm:aspect-[9/16] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <StoryCover story={story} sizes="(max-width: 640px) 100vw, 460px" />
+        <StoryCover key={`${story.id}-${pos.slide}`} story={story} src={src} priority sizes="(max-width: 640px) 100vw, 460px" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/50" />
 
-        {/* Progress bars */}
+        {/* One progress bar per photo of this story */}
         <div className="absolute inset-x-3 top-[calc(12px+env(safe-area-inset-top,0px))] flex gap-1.5">
-          {items.map((s, i) => (
-            <div key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30">
+          {slides.map((_, i) => (
+            <div key={i} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30">
               <div
-                key={i === index ? `run-${index}` : i}
+                key={i === pos.slide ? `run-${pos.story}-${pos.slide}` : i}
                 className="h-full bg-white"
                 style={
-                  i < index
+                  i < pos.slide
                     ? { width: '100%' }
-                    : i === index
+                    : i === pos.slide
                       ? { width: '0%', animation: `story-progress ${DURATION}ms linear forwards` }
                       : { width: '0%' }
                 }
@@ -73,7 +94,9 @@ export default function StoryViewer({ items, startIndex, onClose }) {
 
         {/* Header */}
         <div className="absolute inset-x-3 top-[calc(26px+env(safe-area-inset-top,0px))] flex items-center justify-between">
-          {story.tag ? <span className="rounded-full bg-black/35 px-2.5 py-1 text-xs font-semibold tracking-wide backdrop-blur">{story.tag}</span> : <span />}
+          <span className="text-sm font-semibold text-white/90">
+            {slides.length > 1 && `${pos.slide + 1} / ${slides.length}`}
+          </span>
           <button
             ref={closeRef}
             type="button"
@@ -88,8 +111,8 @@ export default function StoryViewer({ items, startIndex, onClose }) {
         </div>
 
         {/* Tap zones */}
-        <button type="button" aria-label="Previous story" onClick={prev} className="absolute top-20 bottom-40 left-0 w-1/3" />
-        <button type="button" aria-label="Next story" onClick={next} className="absolute top-20 right-0 bottom-40 w-2/3" />
+        <button type="button" aria-label="Previous photo" onClick={prev} className="absolute top-20 bottom-40 left-0 w-1/3" />
+        <button type="button" aria-label="Next photo" onClick={next} className="absolute top-20 right-0 bottom-40 w-2/3" />
 
         {/* Text */}
         <div className="absolute inset-x-0 bottom-0 p-6 pb-[calc(28px+env(safe-area-inset-bottom,0px))]">

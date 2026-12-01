@@ -79,7 +79,7 @@ Admins are **never** created from a public form. The first super admin comes fro
 | **Products** | `/products`, `/products/new`, `/products/[id]` | List (search, filter by category/status, sort), create, edit, duplicate, hide/publish, delete. Fields: name, slug (auto), category, short description, highlights, price, stock qty / in-stock, featured, **images (upload, reorder, set cover)**, status | `/shop`, `/shop/[slug]` |
 | **Categories** | `/categories` | Create, rename, reorder, delete (blocked if products use it) | Shop filter chips |
 | **Plans** | `/plans` | Create, edit, reorder, hide. Fields: title, description, price or "Contact us", billing period, button type (Order / Get a quote), feature list, "most popular" flag | Home → Plans |
-| **Stories** | `/stories` | Upload image (9:16 crop preview), tag, title, caption, optional link, publish / schedule / expire, reorder | Home → Stories |
+| **Stories** | `/stories` | Upload several photos per story (9:16), title, caption, optional link, publish / hide, reorder | Home → Stories |
 | **Orders** | `/orders`, `/orders/[id]` | List (filter by status/date, search), detail, change status (pending → confirmed → shipped → installed → delivered / cancelled), internal notes, status history | Profile → My orders |
 | **Requests** | `/requests` | Tabs: **Support requests** (support form) and **Coverage checks** (hero address form). Status (new / in progress / resolved), assign to admin, notes | — |
 | **Customers** | `/customers`, `/customers/[id]` | List, search, view profile + orders + requests, block / unblock | — |
@@ -115,7 +115,7 @@ Admins are **never** created from a public form. The first super admin comes fro
 | `categories` | name, slug, sortOrder |
 | `products` | name, slug (unique), category, description, highlights[], price, stockQty, inStock, featured, images[{url, publicId, alt}], status (`draft` / `published`), sortOrder |
 | `plans` | title, description, price (number or null), priceLabel, billingPeriod, ctaType (`order` / `quote`), features[], popular, status, sortOrder |
-| `stories` | tag, title, caption, image{url, publicId}, link, status, publishAt, expiresAt, sortOrder |
+| `stories` | title, caption, images[{url, publicId}], link, status, sortOrder |
 | `orders` | orderNo, user, items[{product, name, price (snapshot), qty}], subtotal, deliveryFee, installationFee, total, shippingAddress, phone, installation, paymentMethod, paymentStatus, status, statusHistory[{status, by, at, note}], notes |
 | `supportRequests` | name, phone, location, plan, message, user (optional), status, assignedTo, notes[] |
 | `coverageRequests` | address, user (optional), contact, status, notes[] |
@@ -174,7 +174,7 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 - [x] Products: list (search, category/status filters, sort, pagination), create/edit form (auto URL, key features, up to 8 images with cover + reorder, price, stock, featured, publish/draft), delete, unsaved-changes guard
 - [x] Categories: add, rename, reorder, delete (blocked while products use it)
 - [x] Plans: add/edit with live preview, price or “Contact us”, features, most popular, reorder, hide
-- [x] Stories: 9:16 image upload or gradient, tag, caption, safe link, schedule (from/until), live/scheduled/expired badges, reorder
+- [x] Stories: **several photos per story** (up to 10, 9:16, reorder; shown as slides with one progress bar per photo), title, caption, safe link, publish/hide, reorder. No tag, dates or color picker (removed on request); stories without photos get an automatic gradient
 - [x] Site settings: contact details, hero text, footer text, **reset demo content**
 - [x] Images are resized in the browser before saving (demo). Phase 4 replaces this with real uploads
 
