@@ -5,16 +5,6 @@ export const hero = {
   subtitle: 'Reliable high-speed internet for homes, businesses and remote sites.',
 };
 
-export const features = {
-  title: 'Internet that works where fiber doesn’t',
-  lead: 'Factories, farms, resorts, ships and river-side offices: get a stable connection without waiting for cables to be laid.',
-  items: [
-    { title: 'Fast setup', text: 'Plug in, point at the sky and get online. Our team can install on site.' },
-    { title: 'Covers remote areas', text: 'From Dhaka rooftops to the Chittagong Hill Tracts, Sundarbans and char lands.' },
-    { title: 'Local support', text: 'Bangla and English help by phone, WhatsApp and email.' },
-  ],
-};
-
 export const plans = {
   title: 'Choose a plan',
   lead: 'Example plans and prices. Replace them with your real offers.',

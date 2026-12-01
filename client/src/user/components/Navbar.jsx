@@ -53,7 +53,12 @@ export default function Navbar() {
 
           <nav aria-label="Main" className="hidden flex-1 gap-1.5 min-[861px]:flex">
             {userNav.map((item) => (
-              <Link key={item.label} href={item.href} className="rounded-lg px-3.5 py-2 font-medium whitespace-nowrap hover:bg-white/20">
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={item.match && pathname.startsWith(item.match) ? 'page' : undefined}
+                className={cn('rounded-lg px-3.5 py-2 font-medium whitespace-nowrap hover:bg-white/20', item.match && pathname.startsWith(item.match) && 'bg-white/20')}
+              >
                 {item.label}
               </Link>
             ))}
@@ -95,7 +100,7 @@ export default function Navbar() {
         {open && (
           <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 px-[clamp(18px,4vw,52px)] pt-2 pb-5 min-[861px]:hidden">
             {userNav.map((item) => (
-              <Link key={item.label} href={item.href} onClick={() => setOpen(false)} className="block py-3 font-medium">
+              <Link key={item.label} href={item.href} onClick={() => setOpen(false)} className={cn('block py-3 font-medium', item.match && pathname.startsWith(item.match) && 'text-acc')}>
                 {item.label}
               </Link>
             ))}
