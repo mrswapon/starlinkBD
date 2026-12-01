@@ -1,0 +1,46 @@
+'use client';
+
+import { useState } from 'react';
+import Section from '@/user/components/ui/Section';
+import StoryCover from './StoryCover';
+import StoryViewer from './StoryViewer';
+import { stories } from '@/user/config/home';
+
+// Row of tall story cards (swipe on mobile). Tap one to open the full-screen viewer.
+export default function Stories() {
+  const [openIndex, setOpenIndex] = useState(null);
+  const items = stories.items;
+
+  return (
+    <Section id="stories" title={stories.title} lead={stories.lead}>
+      {/* Mobile/tablet: swipeable strip bleeding to the screen edge. Desktop (lg+): cards share the row. */}
+      <ul className="-mx-[clamp(18px,8vw,160px)] flex snap-x snap-mandatory scroll-px-[clamp(18px,8vw,160px)] gap-4 overflow-x-auto px-[clamp(18px,8vw,160px)] pb-2 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+        {items.map((story, i) => (
+          <li key={story.id} className="w-[min(62vw,240px)] shrink-0 snap-start lg:w-auto lg:min-w-0 lg:flex-1">
+            <button
+              type="button"
+              onClick={() => setOpenIndex(i)}
+              className="group relative block aspect-[9/16] w-full overflow-hidden rounded-xl border border-line text-left"
+              aria-label={`Open story: ${story.title}`}
+            >
+              <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
+                <StoryCover story={story} sizes="240px" />
+              </span>
+              <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+              <span className="absolute top-3 left-3 rounded-full bg-black/35 px-2.5 py-1 text-xs font-semibold tracking-wide backdrop-blur">
+                {story.tag}
+              </span>
+              <span className="absolute inset-x-0 bottom-0 p-4">
+                <span className="block text-[1.1rem] leading-snug font-bold">{story.title}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {openIndex !== null && (
+        <StoryViewer items={items} startIndex={openIndex} onClose={() => setOpenIndex(null)} />
+      )}
+    </Section>
+  );
+}

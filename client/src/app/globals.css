@@ -23,11 +23,18 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: env(safe-area-inset-top, 0px);
+  /* keep anchor targets clear of the fixed header */
+  scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
 }
 
 body {
   line-height: 1.55;
+}
+
+/* Story viewer progress bar */
+@keyframes story-progress {
+  from { width: 0%; }
+  to { width: 100%; }
 }
 
 :focus-visible {

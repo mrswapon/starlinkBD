@@ -1,9 +1,11 @@
-// Header links (same as reference). "/#..." so they also work from other pages.
+// Header links. "/#..." so they also work from other pages.
 export const userNav = [
-  { label: 'Personal', href: '/#plans' },
-  { label: 'Business', href: '/#business', active: true },
-  { label: 'Learn', href: '/#business' },
-  { label: 'Support', href: '/#support' },
-  { label: 'Company', href: '/#company' },
   { label: 'Shop', href: '/#plans' },
+  { label: 'Stories', href: '/#stories' },
+  { label: 'Support', href: '/#support' },
 ];
+
+export const authNav = {
+  signIn: { label: 'Sign in', href: '/login' },
+  register: { label: 'Register', href: '/register' },
+};
