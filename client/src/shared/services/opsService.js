@@ -38,18 +38,17 @@ function log(db, action, target) {
 }
 
 // ── order rules ──────────────────────────────────────────────────────────────
-export const ORDER_FLOW = ['pending', 'confirmed', 'shipped', 'delivered', 'installed'];
+// Orders are handled by phone: no delivery tracking or payment management here.
+export const ORDER_FLOW = ['pending', 'confirmed', 'completed'];
 const NEXT = {
   pending: ['confirmed', 'cancelled'],
-  confirmed: ['shipped', 'cancelled'],
-  shipped: ['delivered'],
-  delivered: ['installed'],
-  installed: [],
+  confirmed: ['completed', 'cancelled'],
+  completed: [],
   cancelled: [],
 };
 
 export function nextStatuses(order) {
-  return NEXT[order.status].filter((s) => s !== 'installed' || order.installation);
+  return NEXT[order.status] ?? [];
 }
 
 // ── reading ──────────────────────────────────────────────────────────────────
@@ -82,6 +81,17 @@ export function useCustomers() {
   const { db, ready } = useDb();
   const customers = useMemo(() => [...db.customers].sort(byNewest).map((c) => withStats(c, db.orders)), [db.customers, db.orders]);
   return { customers, ready };
+}
+
+// Website "My orders": the signed-in customer's own orders (Phase 4: GET /api/v1/orders/mine)
+export function useMyOrders(email) {
+  const { db, ready } = useDb();
+  const orders = useMemo(() => {
+    if (!email) return [];
+    const c = db.customers.find((x) => x.email === email.trim().toLowerCase());
+    return c ? db.orders.filter((o) => o.customerId === c.id).sort(byNewest) : [];
+  }, [db.customers, db.orders, email]);
+  return { orders, ready };
 }
 
 export function useCustomer(id) {
@@ -160,16 +170,19 @@ export function useDashboard() {
 }
 
 // ── orders (admin) ───────────────────────────────────────────────────────────
-export async function updateOrderStatus(id, status, note = '') {
+// reason: only for cancelling (optional). It is shown to the customer.
+export async function updateOrderStatus(id, status, reason = '') {
   await delay();
   commit((db) => {
     const o = db.orders.find((x) => x.id === id);
     if (!o) throw fail('Order not found.');
     if (!nextStatuses(o).includes(status)) throw fail(`An order that is ${o.status} can’t be changed to ${status}.`);
+    const why = status === 'cancelled' ? clean(reason, 300) : '';
     o.status = status;
-    o.statusHistory.push({ status, at: now(), by: actorName(), note: clean(note, 300) });
+    o.statusHistory.push({ status, at: now(), by: actorName(), note: why });
     o.updatedAt = now();
     if (status === 'cancelled') {
+      o.cancelReason = why;
       // put the items back in stock
       for (const it of o.items) {
         const p = db.products.find((x) => x.id === it.productId);
@@ -177,17 +190,6 @@ export async function updateOrderStatus(id, status, note = '') {
       }
     }
     log(db, 'Updated order status', `${o.orderNo} → ${status}`);
-  });
-}
-
-export async function setPaymentStatus(id, paymentStatus) {
-  await delay(200);
-  commit((db) => {
-    const o = db.orders.find((x) => x.id === id);
-    if (!o) throw fail('Order not found.');
-    o.paymentStatus = paymentStatus === 'paid' ? 'paid' : 'unpaid';
-    o.updatedAt = now();
-    log(db, o.paymentStatus === 'paid' ? 'Marked order paid' : 'Marked order unpaid', o.orderNo);
   });
 }
 

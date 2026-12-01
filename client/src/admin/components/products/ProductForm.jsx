@@ -13,12 +13,15 @@ import { useToast } from '@/admin/components/ui/Toast';
 import Icon from '@/admin/components/ui/Icon';
 import { useAdminHref } from '@/admin/context/AdminPathContext';
 import { useCategories, useProductById, saveProduct, deleteProduct } from '@/shared/services/contentService';
-import { slugify } from '@/shared/utils/format';
+import { slugify, formatPrice } from '@/shared/utils/format';
 import { cn } from '@/shared/utils/cn';
 
-const BLANK = { name: '', slug: '', categoryId: '', description: '', highlights: [], price: '', stockQty: '0', featured: false, status: 'published', images: [] };
+// stockQty starts empty: it must be filled in (a default of 0 made every new product “Out of stock”)
+const BLANK = { name: '', slug: '', categoryId: '', description: '', highlights: [], price: '', stockQty: '', featured: false, status: 'published', images: [] };
 
-const digits = (v) => v.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '');
+
+// "45,500" -> "45500"; anything else (e.g. decimals) stays invalid and is reported on Save
+const plainNumber = (v) => v.replace(/[,\s]/g, '');
 
 const toForm = (p) => ({ ...BLANK, ...p, price: String(p.price), stockQty: String(p.stockQty), highlights: p.highlights ?? [], images: p.images ?? [] });
 
@@ -64,10 +67,10 @@ function Editor({ initial, id }) {
   function validate() {
     const e = {};
     if (!form.name.trim()) e.name = 'Enter a product name.';
-    if (!slugify(form.slug)) e.slug = 'Enter a URL slug.';
+    if (form.slug.trim() && !slugify(form.slug)) e.slug = 'Use English letters, numbers and dashes — or leave empty to create one automatically.';
     if (!form.categoryId) e.categoryId = 'Choose a category.';
-    if (form.price === '' || !/^\d+$/.test(form.price)) e.price = 'Enter a price in whole taka (no decimals).';
-    if (!/^\d+$/.test(form.stockQty)) e.stockQty = 'Enter 0 or more.';
+    if (!/^\d+$/.test(plainNumber(form.price))) e.price = form.price.includes('.') ? 'Prices are in whole taka — remove the decimals (e.g. 45500).' : 'Enter a price in taka, e.g. 45500.';
+    if (!/^\d+$/.test(plainNumber(form.stockQty))) e.stockQty = 'Enter how many are in stock as a whole number (0 if none).';
     return e;
   }
 
@@ -81,7 +84,7 @@ function Editor({ initial, id }) {
     }
     setSaving(true);
     try {
-      const saved = await saveProduct({ ...form, id, slug: slugify(form.slug) });
+      const saved = await saveProduct({ ...form, id, slug: slugify(form.slug), price: plainNumber(form.price), stockQty: plainNumber(form.stockQty) });
       toast({ title: id ? 'Product updated' : 'Product created', description: saved.status === 'published' ? 'It’s live in the shop.' : 'Saved as draft (hidden from the shop).' });
       router.push(href('/products'));
     } catch (err) {
@@ -117,7 +120,7 @@ function Editor({ initial, id }) {
           <Card title="Details">
             <div className="space-y-5">
               <Input id="name" label="Name" required value={form.name} onChange={set('name')} error={errors.name} placeholder="e.g. Standard Kit" maxLength={80} />
-              <Field id="slug" label="URL" hint="The web address of the product page. Letters, numbers and dashes." error={errors.slug}>
+              <Field id="slug" label="URL" hint={form.slug ? 'The web address of the product page. Letters, numbers and dashes.' : 'Filled in from the name. For names in Bangla, an address is created automatically when you save.'} error={errors.slug}>
                 <div className="flex rounded-lg shadow-sm">
                   <span className="inline-flex items-center rounded-l-lg border border-r-0 border-slate-300 bg-slate-50 px-3 text-sm text-slate-500">/shop/</span>
                   <input
@@ -150,13 +153,13 @@ function Editor({ initial, id }) {
 
           <Card title="Price & stock">
             <div className="space-y-5">
-              <Field id="price" label="Price (৳)" required error={errors.price}>
-                <input id="price" inputMode="numeric" value={form.price} onChange={(e) => set('price')(digits(e.target.value))} aria-invalid={!!errors.price} className={inputClass(errors.price)} placeholder="52000" />
+              <Field id="price" label="Price (৳)" required error={errors.price} hint={/^\d+$/.test(plainNumber(form.price)) ? `Shown as ${formatPrice(Number(plainNumber(form.price)))}` : 'Whole taka, e.g. 45500 or 45,500'}>
+                <input id="price" inputMode="numeric" value={form.price} onChange={(e) => set('price')(e.target.value.replace(/[^\d,.\s]/g, ''))} aria-invalid={!!errors.price} className={inputClass(errors.price)} placeholder="52000" />
               </Field>
-              <Field id="stockQty" label="Stock quantity" error={errors.stockQty} hint={form.stockQty === '0' ? 'Shows as “Out of stock” and can’t be ordered.' : 'Units available to sell.'}>
-                <input id="stockQty" inputMode="numeric" value={form.stockQty} onChange={(e) => set('stockQty')(digits(e.target.value))} aria-invalid={!!errors.stockQty} className={inputClass(errors.stockQty)} />
+              <Field id="stockQty" label="Stock quantity" error={errors.stockQty} required hint={plainNumber(form.stockQty) === '0' ? 'Shows as “Out of stock” and can’t be ordered.' : 'Units available to sell. Use 0 if none.'}>
+                <input id="stockQty" inputMode="numeric" value={form.stockQty} onChange={(e) => set('stockQty')(e.target.value.replace(/[^\d,.\s]/g, ''))} aria-invalid={!!errors.stockQty} className={inputClass(errors.stockQty)} />
               </Field>
-              {form.stockQty === '0' && <Badge tone="red">Out of stock</Badge>}
+              {plainNumber(form.stockQty) === '0' && <Badge tone="red">Out of stock</Badge>}
             </div>
           </Card>
 

@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/user/auth/useAuth';
 import Avatar from '@/user/components/ui/Avatar';
+import MyOrders from './MyOrders';
 
 // Signed-in user's profile. Guests are sent to sign in (and come back here after).
 // NOTE: real protection happens on the API; this redirect is only for UX.
@@ -55,6 +56,8 @@ export default function ProfileView() {
             Choose a plan
           </Link>
         </div>
+
+        <MyOrders email={user.email} />
 
         <div className="rounded-2xl border border-line bg-card p-6 md:col-span-2">
           <h2 className="text-lg font-bold">Support requests</h2>

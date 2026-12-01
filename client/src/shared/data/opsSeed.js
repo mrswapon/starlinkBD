@@ -57,7 +57,7 @@ export function makeOpsSeed(now = Date.now()) {
   });
 
   // Orders over the last ~45 days, a few today
-  const FLOW = ['pending', 'confirmed', 'shipped', 'delivered', 'installed'];
+  const FLOW = ['pending', 'confirmed', 'completed'];
   const orders = Array.from({ length: 30 }, (_, i) => {
     const ageDays = i < 3 ? 0 : Math.floor(r() * 45);
     const placedAt = now - ageDays * DAY - Math.floor(r() * 8 * 3600000);
@@ -72,13 +72,11 @@ export function makeOpsSeed(now = Date.now()) {
     const deliveryFee = subtotal > 30000 ? 0 : 500;
     const installationFee = installation ? 2500 : 0;
     // Older orders are further along
-    let stage = Math.min(FLOW.length - 1, Math.floor(ageDays / 4));
-    if (!installation && stage === 4) stage = 3;
+    const stage = Math.min(FLOW.length - 1, Math.floor(ageDays / 3));
     const cancelled = ageDays > 2 && r() < 0.08;
     const status = cancelled ? 'cancelled' : FLOW[stage];
     const statusHistory = FLOW.slice(0, cancelled ? 1 : stage + 1).map((s, k) => ({ status: s, at: iso(placedAt + k * 1.5 * DAY), by: k === 0 ? 'Customer' : 'Super Admin', note: '' }));
-    if (cancelled) statusHistory.push({ status: 'cancelled', at: iso(placedAt + DAY), by: 'Super Admin', note: 'Customer asked to cancel.' });
-    const paymentMethod = r() < 0.6 ? 'cod' : 'bkash';
+    if (cancelled) statusHistory.push({ status: 'cancelled', at: iso(placedAt + DAY), by: 'Super Admin', note: 'Cancelled at the customer’s request.' });
     return {
       id: `o${i + 1}`,
       orderNo: `SB-${String(1001 + i)}`,
@@ -93,9 +91,8 @@ export function makeOpsSeed(now = Date.now()) {
       installation,
       installationFee,
       total: subtotal + deliveryFee + installationFee,
-      paymentMethod,
-      paymentStatus: cancelled ? 'unpaid' : paymentMethod === 'bkash' || ['delivered', 'installed'].includes(status) ? 'paid' : 'unpaid',
       status,
+      cancelReason: cancelled ? 'Cancelled at the customer’s request.' : '',
       statusHistory,
       notes: [],
       createdAt: iso(placedAt),

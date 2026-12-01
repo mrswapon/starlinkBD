@@ -88,7 +88,13 @@ function PlanModal({ plan, onClose }) {
     e?.preventDefault();
     setSaving(true);
     try {
-      await savePlan({ ...form, id: plan.id });
+      const price = form.price.replace(/[,\s]/g, '');
+      if (price && !/^\d+$/.test(price)) {
+        setErrors({ price: 'Prices are in whole taka — remove the decimals (e.g. 4500).' });
+        setSaving(false);
+        return;
+      }
+      await savePlan({ ...form, price, id: plan.id });
       toast({ title: plan.id ? 'Plan updated' : 'Plan added', description: form.title.trim() });
       onClose();
     } catch (err) {
@@ -117,7 +123,7 @@ function PlanModal({ plan, onClose }) {
           <Textarea id="plan-desc" label="Short description" rows={2} value={form.description} onChange={set('description')} maxLength={140} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="plan-price" label="Price (৳)" error={errors.price} hint="Leave empty to show “Contact us”.">
-              <input id="plan-price" inputMode="numeric" value={form.price} onChange={(e) => set('price')(e.target.value.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, ''))} className={inputClass(errors.price)} placeholder="Contact us" />
+              <input id="plan-price" inputMode="numeric" value={form.price} onChange={(e) => set('price')(e.target.value.replace(/[^\d,.\s]/g, ''))} className={inputClass(errors.price)} placeholder="Contact us" />
             </Field>
             <Select id="plan-period" label="Billed per" value={form.billingPeriod} onChange={set('billingPeriod')} options={[{ value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
           </div>
@@ -134,7 +140,7 @@ function PlanModal({ plan, onClose }) {
             {form.popular && <span className="absolute -top-3 right-4 rounded-full bg-acc px-2.5 py-0.5 text-[11px] font-bold text-accink">Most popular</span>}
             <p className="text-lg font-bold">{form.title || 'Plan name'}</p>
             <p className="text-sm text-mute">{form.description || 'Short description'}</p>
-            <p className="mt-2 text-2xl font-bold">{priceText({ price: form.price === '' ? null : Number(form.price), billingPeriod: form.billingPeriod })}</p>
+            <p className="mt-2 text-2xl font-bold">{priceText({ price: form.price === '' ? null : Number(form.price.replace(/[,\s]/g, '')) || 0, billingPeriod: form.billingPeriod })}</p>
             {form.features.length > 0 && (
               <ul className="mt-2 space-y-1 text-sm">{form.features.map((f) => <li key={f}><span className="text-acc">✓</span> {f}</li>)}</ul>
             )}

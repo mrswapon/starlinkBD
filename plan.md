@@ -53,7 +53,8 @@ One website on one domain with two sides:
 
 **Still open on the user side** (done in later phases):
 - [ ] Checkout page (address, installation, payment) → Phase 5
-- [ ] Profile: my orders and my support requests → Phase 5
+- [x] Profile: my orders (done in Phase 3)
+- [ ] Profile: my support requests → Phase 5
 - [ ] Support form, coverage form and stories/plans/products read from the API → Phase 4
 
 ---
@@ -80,7 +81,7 @@ Admins are **never** created from a public form. The first super admin comes fro
 | **Categories** | `/categories` | Create, rename, reorder, delete (blocked if products use it) | Shop filter chips |
 | **Plans** | `/plans` | Create, edit, reorder, hide. Fields: title, description, price or "Contact us", billing period, button type (Order / Get a quote), feature list, "most popular" flag | Home → Plans |
 | **Stories** | `/stories` | Upload several photos per story (9:16), title, caption, optional link, publish / hide, reorder | Home → Stories |
-| **Orders** | `/orders`, `/orders/[id]` | List (filter by status/date, search), detail, change status (pending → confirmed → shipped → installed → delivered / cancelled), internal notes, status history | Profile → My orders |
+| **Orders** | `/orders`, `/orders/[id]` | Handled by phone. List (filter by status, search), detail, Call customer, change status (pending → confirmed → completed, or cancelled with an optional reason the customer sees), internal notes, history. No delivery tracking or payment management | Profile → My orders |
 | **Requests** | `/requests` | Tabs: **Support requests** (support form) and **Coverage checks** (hero address form). Status (new / in progress / resolved), assign to admin, notes | — |
 | **Customers** | `/customers`, `/customers/[id]` | List, search, view profile + orders + requests, block / unblock | — |
 | **Site settings** | `/settings` | Contact phone/WhatsApp, email, office address, support hours, hero title/subtitle, footer legal text | Header/footer, Support section, Hero |
@@ -116,7 +117,7 @@ Admins are **never** created from a public form. The first super admin comes fro
 | `products` | name, slug (unique), category, description, highlights[], price, stockQty, inStock, featured, images[{url, publicId, alt}], status (`draft` / `published`), sortOrder |
 | `plans` | title, description, price (number or null), priceLabel, billingPeriod, ctaType (`order` / `quote`), features[], popular, status, sortOrder |
 | `stories` | title, caption, images[{url, publicId}], link, status, sortOrder |
-| `orders` | orderNo, user, items[{product, name, price (snapshot), qty}], subtotal, deliveryFee, installationFee, total, shippingAddress, phone, installation, paymentMethod, paymentStatus, status, statusHistory[{status, by, at, note}], notes |
+| `orders` | orderNo, user, items[{product, name, price (snapshot), qty}], subtotal, deliveryFee, installationFee, total, shippingAddress, phone, installation, status (pending / confirmed / completed / cancelled), cancelReason, statusHistory[{status, by, at, note}], notes |
 | `supportRequests` | name, phone, location, plan, message, user (optional), status, assignedTo, notes[] |
 | `coverageRequests` | address, user (optional), contact, status, notes[] |
 | `settings` | single document: contact info, hours, hero texts, footer text |
@@ -181,7 +182,8 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 ### Phase 3: Operations screens (demo data) ✅
 - [x] `src/shared/services/opsService.js` (orders, requests, customers, admins, activity log, dashboard numbers); demo database v2 with sample operations data generated relative to today (`src/shared/data/opsSeed.js`)
 - [x] Dashboard: orders today, revenue this month (vs same days last month), new customers, open requests, 14-day revenue chart (hover + screen-reader table), low stock, recent orders, open requests; sidebar count badges
-- [x] Orders: status tabs with counts, search, pagination; detail with progress, items/totals, customer, payment (mark paid), status changes with rules (pending → confirmed → shipped → delivered → installed; cancel restocks items), history, internal notes
+- [x] Orders: status tabs with counts, search, pagination; detail with items/totals, customer, **handled by phone**: Call customer button, status pending → confirmed → completed with a simple **Yes / No** (no delivery tracking, no payment management); **cancel with an optional reason** (preset + details) that the customer sees; cancelling restocks items; history, internal notes
+- [x] Website profile: **My orders** (status + cancel reason), done early
 - [x] Requests: support requests + coverage checks, status, assign to admin, internal notes. **The website’s support form and “Get started” box now create these**
 - [x] Customers: list, filters, detail (orders, requests), block/unblock — **registration/verification create customers; blocked customers can’t sign in**
 - [x] Admins (super admin): invite → accept-invite page (`/<ADMIN_PATH>/invite/[token]`) → sign in; change role, deactivate/reactivate, cancel invite; can’t change yourself; always ≥ 1 active super admin; activity log
@@ -199,10 +201,10 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 - [ ] Remove all demo-only code (`DemoCodeNotice`, demo stores)
 
 ### Phase 5: Checkout & orders
-- [ ] Checkout page: address, phone, installation option, delivery fee, payment method
-- [ ] Payment: Cash on Delivery first; online gateway later (see §9)
-- [ ] Order emails (placed, status changed)
-- [ ] User profile: My orders, My support requests
+- [ ] Checkout page: address, phone, installation option, delivery fee → order is created as **Pending**; the team calls the customer to confirm
+- [ ] No online payment and no payment tracking (D9)
+- [ ] Order emails (placed, confirmed, cancelled)
+- [ ] User profile: My support requests (My orders is done)
 - [ ] Sync cart to server for signed-in users
 
 ### Phase 6: Launch
@@ -249,6 +251,6 @@ server/src/
 | D6 | Admin login with email OTP as 2nd step (`ADMIN_LOGIN_OTP` in `admin/config/adminConfig.js`) | ✅ Decided (Phase 1) |
 | D7 | Image storage: Cloudinary vs S3 | ⏳ Decide before Phase 4 |
 | D8 | Email provider for OTP / order emails | ⏳ Decide before Phase 4 |
-| D9 | Payment: Cash on Delivery first; bKash / SSLCommerz later | ⏳ Decide before Phase 5 |
+| D9 | Payment & delivery are arranged **by phone**; the system does not track payment or delivery steps | ✅ Decided (2026-12-01) |
 | D10 | Hosting for frontend + backend + MongoDB | ⏳ Decide before Phase 6 |
 | D11 | Bangla language version of the user site | ⏳ Later |

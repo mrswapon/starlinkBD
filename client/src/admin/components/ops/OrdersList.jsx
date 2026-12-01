@@ -8,12 +8,12 @@ import { Badge, Card, EmptyState, PageHeader } from '@/admin/components/ui/Displ
 import { SearchInput } from '@/admin/components/ui/Controls';
 import { useAdminHref } from '@/admin/context/AdminPathContext';
 import { useOrders } from '@/shared/services/opsService';
-import { ORDER_STATUS, PAYMENT_STATUS, timeAgo } from '@/admin/config/statuses';
+import { ORDER_STATUS, timeAgo } from '@/admin/config/statuses';
 import { formatPrice } from '@/shared/utils/format';
 import { cn } from '@/shared/utils/cn';
 
 const PAGE_SIZE = 10;
-const TABS = ['all', 'pending', 'confirmed', 'shipped', 'delivered', 'installed', 'cancelled'];
+const TABS = ['all', 'pending', 'confirmed', 'completed', 'cancelled'];
 
 export default function OrdersList() {
   const router = useRouter();
@@ -44,13 +44,12 @@ export default function OrdersList() {
     { key: 'customer', header: 'Customer', hideOnMobile: true, render: (o) => <span><span className="block text-slate-900">{o.customerName}</span><span className="block text-xs text-slate-500">{o.phone}</span></span> },
     { key: 'items', header: 'Items', align: 'right', render: (o) => o.items.reduce((n, i) => n + i.qty, 0) },
     { key: 'total', header: 'Total', align: 'right', render: (o) => <span className="font-medium text-slate-900">{formatPrice(o.total)}</span> },
-    { key: 'payment', header: 'Payment', render: (o) => <Badge tone={PAYMENT_STATUS[o.paymentStatus][0]}>{PAYMENT_STATUS[o.paymentStatus][1]}</Badge> },
     { key: 'status', header: 'Status', render: (o) => <Badge tone={ORDER_STATUS[o.status][0]}>{ORDER_STATUS[o.status][1]}</Badge> },
   ];
 
   return (
     <>
-      <PageHeader title="Orders" description="Customer orders from the shop. Online checkout arrives in Phase 5; these are sample orders." />
+      <PageHeader title="Orders" description="Orders from the shop. Call the customer to confirm, then mark the order completed. (Sample orders until checkout is built.)" />
 
       <Card bodyClassName="p-0">
         <div role="tablist" aria-label="Order status" className="flex gap-1 overflow-x-auto border-b border-slate-200 px-3 pt-2 [scrollbar-width:none]">

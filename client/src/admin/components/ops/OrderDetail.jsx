@@ -4,26 +4,25 @@ import Link from 'next/link';
 import { useState } from 'react';
 import Button from '@/admin/components/ui/Button';
 import Icon from '@/admin/components/ui/Icon';
-import { Badge, Card, EmptyState, PageHeader, Skeleton } from '@/admin/components/ui/Display';
+import { Alert, Badge, Card, EmptyState, PageHeader, Skeleton } from '@/admin/components/ui/Display';
 import { ConfirmDialog, Modal } from '@/admin/components/ui/Modal';
 import { useToast } from '@/admin/components/ui/Toast';
-import { inputClass } from '@/admin/components/ui/Field';
+import { inputClass, Select } from '@/admin/components/ui/Field';
 import Notes from './Notes';
 import { useAdminHref } from '@/admin/context/AdminPathContext';
-import { useOrder, nextStatuses, updateOrderStatus, setPaymentStatus, addOrderNote, ORDER_FLOW } from '@/shared/services/opsService';
-import { ORDER_STATUS, PAYMENT_STATUS, PAYMENT_METHOD } from '@/admin/config/statuses';
+import { useOrder, nextStatuses, updateOrderStatus, addOrderNote } from '@/shared/services/opsService';
+import { ORDER_STATUS } from '@/admin/config/statuses';
 import { formatPrice, formatDate } from '@/shared/utils/format';
 import { cn } from '@/shared/utils/cn';
 
-const ACTION_LABEL = { confirmed: 'Confirm order', shipped: 'Mark as shipped', delivered: 'Mark as delivered', installed: 'Mark as installed', cancelled: 'Cancel order' };
+// Orders are handled by phone: confirm after calling, complete when done (no delivery/payment tracking)
+const ACTION_LABEL = { confirmed: 'Confirm order', completed: 'Mark as completed', cancelled: 'Cancel order' };
 
 export default function OrderDetail({ id }) {
   const href = useAdminHref();
   const toast = useToast();
   const { order, ready } = useOrder(id);
-  const [pending, setPending] = useState(null); // status awaiting confirmation
-  const [note, setNote] = useState('');
-  const [busyPay, setBusyPay] = useState(false);
+  const [pending, setPending] = useState(null); // status awaiting a Yes/No
 
   if (!ready) return <Skeleton className="h-96 rounded-xl" />;
   if (!order) {
@@ -36,14 +35,13 @@ export default function OrderDetail({ id }) {
 
   const [tone, label] = ORDER_STATUS[order.status];
   const next = nextStatuses(order);
-  const flow = ORDER_FLOW.filter((s) => s !== 'installed' || order.installation);
-  const reached = (s) => order.statusHistory.some((h) => h.status === s);
+  const tel = order.phone.replace(/[^\d+]/g, '');
 
-  async function changeStatus() {
-    await updateOrderStatus(order.id, pending, note);
-    toast({ title: `Order ${ORDER_STATUS[pending][1].toLowerCase()}`, description: order.orderNo });
+  async function changeStatus(reason = '') {
+    const status = pending;
+    await updateOrderStatus(order.id, status, reason);
+    toast({ title: `Order ${ORDER_STATUS[status][1].toLowerCase()}`, description: order.orderNo });
     setPending(null);
-    setNote('');
   }
 
   return (
@@ -53,26 +51,23 @@ export default function OrderDetail({ id }) {
       </Link>
       <PageHeader
         title={<span className="flex flex-wrap items-center gap-3">Order {order.orderNo} <Badge tone={tone}>{label}</Badge></span>}
-        description={`Placed ${formatDate(order.createdAt, true)} · ${PAYMENT_METHOD[order.paymentMethod]}`}
-        actions={next.map((s) => (
-          <Button key={s} variant={s === 'cancelled' ? 'secondary' : 'primary'} className={s === 'cancelled' ? 'text-red-600' : undefined} onClick={() => setPending(s)}>
-            {ACTION_LABEL[s]}
-          </Button>
-        ))}
+        description={`Placed ${formatDate(order.createdAt, true)} · ${order.customerName} · ${order.phone}`}
+        actions={
+          <>
+            {order.status === 'pending' && <Button variant="secondary" icon="phone" href={`tel:${tel}`}>Call customer</Button>}
+            {next.map((s) => (
+              <Button key={s} variant={s === 'cancelled' ? 'secondary' : 'primary'} className={s === 'cancelled' ? 'text-red-600' : undefined} onClick={() => setPending(s)}>
+                {ACTION_LABEL[s]}
+              </Button>
+            ))}
+          </>
+        }
       />
 
-      {/* Progress */}
-      {order.status !== 'cancelled' && (
-        <ol className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex" aria-label="Order progress">
-          {flow.map((s, i) => (
-            <li key={s} className="flex flex-1 items-center gap-2 text-sm">
-              <span className={cn('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold', reached(s) ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-400')}>
-                {reached(s) ? <Icon name="check" size={14} strokeWidth={3} /> : i + 1}
-              </span>
-              <span className={reached(s) ? 'font-medium text-slate-900' : 'text-slate-400'}>{ORDER_STATUS[s][1]}</span>
-            </li>
-          ))}
-        </ol>
+      {order.status === 'cancelled' && (
+        <Alert tone="error" className="mb-6" title="This order was cancelled">
+          {order.cancelReason ? <>Reason shown to the customer: “{order.cancelReason}”</> : 'No reason was given.'}
+        </Alert>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -114,35 +109,14 @@ export default function OrderDetail({ id }) {
         <div className="space-y-6">
           <Card title="Customer">
             <p className="font-medium text-slate-900">{order.customerName}</p>
-            <p className="text-sm text-slate-600">{order.phone}</p>
+            <a href={`tel:${tel}`} className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700 hover:underline">
+              <Icon name="phone" size={15} /> {order.phone}
+            </a>
             <p className="text-sm break-all text-slate-600">{order.email}</p>
             <p className="mt-3 text-sm font-medium text-slate-700">Delivery address</p>
             <p className="text-sm text-slate-600">{order.address}</p>
             {order.customerId && (
               <Link href={href(`/customers/${order.customerId}`)} className="mt-3 inline-block text-sm font-semibold text-amber-700 hover:underline">View customer →</Link>
-            )}
-          </Card>
-
-          <Card title="Payment">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-slate-600">{PAYMENT_METHOD[order.paymentMethod]}</span>
-              <Badge tone={PAYMENT_STATUS[order.paymentStatus][0]}>{PAYMENT_STATUS[order.paymentStatus][1]}</Badge>
-            </div>
-            {order.status !== 'cancelled' && (
-              <Button
-                size="sm"
-                variant="secondary"
-                className="mt-4"
-                loading={busyPay}
-                onClick={async () => {
-                  setBusyPay(true);
-                  await setPaymentStatus(order.id, order.paymentStatus === 'paid' ? 'unpaid' : 'paid');
-                  setBusyPay(false);
-                  toast({ title: order.paymentStatus === 'paid' ? 'Marked as unpaid' : 'Marked as paid', description: order.orderNo });
-                }}
-              >
-                {order.paymentStatus === 'paid' ? 'Mark as unpaid' : 'Mark as paid'}
-              </Button>
             )}
           </Card>
 
@@ -152,52 +126,79 @@ export default function OrderDetail({ id }) {
         </div>
       </div>
 
-      {pending === 'cancelled' ? (
-        <ConfirmDialog
-          open
-          onClose={() => setPending(null)}
-          title={`Cancel order ${order.orderNo}?`}
-          message="The customer’s items go back into stock. A cancelled order can’t be reopened."
-          confirmLabel="Cancel order"
-          onConfirm={changeStatus}
-        />
-      ) : (
-        <Modal
-          open={!!pending}
-          onClose={() => setPending(null)}
-          title={pending ? `${ACTION_LABEL[pending]}?` : ''}
-          description={pending ? `${order.orderNo} will move from ${label} to ${ORDER_STATUS[pending][1]}.` : ''}
-          size="sm"
-          footer={
-            <>
-              <Button variant="secondary" onClick={() => setPending(null)}>Back</Button>
-              <StatusConfirm onConfirm={changeStatus} label={pending ? ACTION_LABEL[pending] : ''} />
-            </>
-          }
-        >
-          <label htmlFor="status-note" className="mb-1.5 block text-sm font-medium text-slate-700">Note (optional)</label>
-          <textarea id="status-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Courier tracking number" className={cn(inputClass(), 'resize-y')} />
-        </Modal>
-      )}
+      {/* Confirm / complete: a simple Yes / No */}
+      <ConfirmDialog
+        open={!!pending && pending !== 'cancelled'}
+        onClose={() => setPending(null)}
+        tone="primary"
+        title={pending && pending !== 'cancelled' ? `${ACTION_LABEL[pending]}?` : ''}
+        message={pending && pending !== 'cancelled' ? `${order.orderNo} will change from ${label} to ${ORDER_STATUS[pending][1]}.` : ''}
+        confirmLabel="Yes"
+        cancelLabel="No"
+        onConfirm={() => changeStatus()}
+      />
+
+      {/* Cancel: optional reason, shown to the customer */}
+      {pending === 'cancelled' && <CancelOrderModal order={order} onClose={() => setPending(null)} onCancel={(reason) => changeStatus(reason)} />}
     </>
   );
 }
 
-function StatusConfirm({ onConfirm, label }) {
+const CANCEL_REASONS = [
+  'Customer asked to cancel',
+  'Product out of stock',
+  'Address outside our delivery area',
+  'Could not reach the customer',
+  'Payment not received',
+];
+
+function CancelOrderModal({ order, onClose, onCancel }) {
+  const [preset, setPreset] = useState('');
+  const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);
+  const reason = [preset, details.trim()].filter(Boolean).join(' — ');
+
+  async function confirm() {
+    setBusy(true);
+    try {
+      await onCancel(reason);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <Button
-      loading={busy}
-      onClick={async () => {
-        setBusy(true);
-        try {
-          await onConfirm();
-        } finally {
-          setBusy(false);
-        }
-      }}
+    <Modal
+      open
+      onClose={busy ? undefined : onClose}
+      size="sm"
+      title={`Cancel order ${order.orderNo}?`}
+      description="The items go back into stock. A cancelled order can’t be reopened."
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={busy} data-autofocus>Keep order</Button>
+          <Button variant="danger" onClick={confirm} loading={busy}>Cancel order</Button>
+        </>
+      }
     >
-      {label}
-    </Button>
+      <div className="space-y-4">
+        <Select
+          id="cancel-reason"
+          label="Reason (optional)"
+          placeholder="No reason"
+          value={preset}
+          onChange={(e) => setPreset(e.target.value)}
+          options={CANCEL_REASONS.map((r) => ({ value: r, label: r }))}
+        />
+        <div>
+          <label htmlFor="cancel-details" className="mb-1.5 block text-sm font-medium text-slate-700">More details (optional)</label>
+          <textarea id="cancel-details" rows={2} maxLength={200} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="e.g. We’ll restock next week" className={cn(inputClass(), 'resize-y')} />
+        </div>
+        <p className="flex gap-2 text-sm text-slate-500">
+          <Icon name="info" size={16} className="mt-0.5 shrink-0" />
+          {reason ? 'The customer will see this reason on their order.' : 'Without a reason, the customer only sees “Cancelled”.'}
+        </p>
+      </div>
+    </Modal>
   );
 }

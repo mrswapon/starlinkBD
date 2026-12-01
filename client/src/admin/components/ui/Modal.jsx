@@ -57,7 +57,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 }
 
 // "Are you sure?" dialog. onConfirm may be async — the button shows a spinner.
-export function ConfirmDialog({ open, onClose, onConfirm, title, message, confirmLabel = 'Confirm', tone = 'danger' }) {
+export function ConfirmDialog({ open, onClose, onConfirm, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'danger' }) {
   const [busy, setBusy] = useState(false);
   async function confirm() {
     setBusy(true);
@@ -77,7 +77,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
       size="sm"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={busy} data-autofocus>Cancel</Button>
+          <Button variant="secondary" onClick={onClose} disabled={busy} data-autofocus>{cancelLabel}</Button>
           <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={confirm} loading={busy}>{confirmLabel}</Button>
         </>
       }

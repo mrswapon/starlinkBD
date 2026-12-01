@@ -134,9 +134,9 @@ const cleanList = (arr) => (Array.isArray(arr) ? arr.map(text).filter(Boolean).s
 export async function saveProduct(input) {
   await delay();
   const name = text(input.name);
-  const slug = slugify(input.slug || name);
   if (!name) throw fail('Enter a product name.', 'name');
-  if (!slug) throw fail('Enter a URL slug.', 'slug');
+  // Names in Bangla (or other scripts) give an empty slug -> make one automatically
+  let slug = slugify(input.slug || name) || null;
   const price = Number(input.price);
   const stockQty = Number(input.stockQty);
   if (!Number.isInteger(price) || price < 0) throw fail('Enter a price in whole taka.', 'price');
@@ -145,7 +145,11 @@ export async function saveProduct(input) {
   let saved;
   commit((db) => {
     if (!db.categories.some((c) => c.id === input.categoryId)) throw fail('Choose a category.', 'categoryId');
-    if (db.products.some((p) => p.slug === slug && p.id !== input.id)) throw fail('Another product already uses this URL slug.', 'slug');
+    if (!slug) {
+      const existing = input.id ? db.products.find((p) => p.id === input.id) : null;
+      slug = existing?.slug || `product-${crypto.randomUUID().slice(0, 6)}`;
+    }
+    if (db.products.some((p) => p.slug === slug && p.id !== input.id)) throw fail('Another product already uses this URL. Change it slightly, e.g. add “-2”.', 'slug');
     saved = upsert(db.products, {
       ...(input.id ? { id: input.id } : {}),
       name, slug, price, stockQty,

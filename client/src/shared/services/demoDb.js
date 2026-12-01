@@ -18,12 +18,26 @@ function fresh() {
   return { ...structuredClone(SEED), ...makeOpsSeed() };
 }
 
+// v2 -> v3: orders no longer track delivery or payment (handled by phone)
+const STATUS_V3 = { shipped: 'confirmed', delivered: 'completed', installed: 'completed' };
+function migrateOrders(orders = []) {
+  return orders.map(({ paymentMethod, paymentStatus, ...o }) => {
+    const history = [];
+    for (const h of o.statusHistory ?? []) {
+      const status = STATUS_V3[h.status] ?? h.status;
+      if (history.at(-1)?.status !== status) history.push({ ...h, status });
+    }
+    return { ...o, status: STATUS_V3[o.status] ?? o.status, statusHistory: history };
+  });
+}
+
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
     if (raw?.version === SEED.version) return raw;
-    // v1 (Phase 2) -> v2: keep the admin's content, add operations data
-    if (raw?.version === 1) return { ...raw, ...makeOpsSeed(), version: 2 };
+    // keep the admin's content when upgrading older demo data
+    if (raw?.version === 2) return { ...raw, orders: migrateOrders(raw.orders), version: SEED.version };
+    if (raw?.version === 1) return { ...raw, ...makeOpsSeed(), version: SEED.version };
   } catch {}
   return fresh();
 }

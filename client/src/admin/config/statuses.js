@@ -2,14 +2,9 @@
 export const ORDER_STATUS = {
   pending: ['amber', 'Pending'],
   confirmed: ['blue', 'Confirmed'],
-  shipped: ['blue', 'Shipped'],
-  delivered: ['green', 'Delivered'],
-  installed: ['green', 'Installed'],
+  completed: ['green', 'Completed'],
   cancelled: ['red', 'Cancelled'],
 };
-
-export const PAYMENT_STATUS = { paid: ['green', 'Paid'], unpaid: ['gray', 'Unpaid'] };
-export const PAYMENT_METHOD = { cod: 'Cash on delivery', bkash: 'bKash' };
 
 export const REQUEST_STATUS = {
   support: { new: ['amber', 'New'], in_progress: ['blue', 'In progress'], resolved: ['green', 'Resolved'] },

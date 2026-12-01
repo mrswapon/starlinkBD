@@ -5,7 +5,7 @@
 const T = '2026-12-01T00:00:00.000Z';
 
 export const SEED = {
-  version: 2,
+  version: 3,
 
   // Operations data (Phase 3). Empty here; sample data is generated in the
   // browser the first time the demo database is created (see opsSeed.js).

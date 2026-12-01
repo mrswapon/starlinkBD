@@ -18,3 +18,4 @@ export function formatDate(iso, withTime = false) {
     ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
   });
 }
+

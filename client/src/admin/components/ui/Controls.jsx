@@ -34,9 +34,11 @@ export function Toggle({ id, label, description, checked, onChange, disabled }) 
 // Editable list of short texts (highlights, features)
 export function ListEditor({ id, label, hint, items, onChange, placeholder = 'Add an item', max = 12 }) {
   const [draft, setDraft] = useState('');
+  const [note, setNote] = useState('');
   const add = () => {
     const v = draft.trim();
-    if (!v || items.includes(v) || items.length >= max) return;
+    if (!v || items.length >= max) return;
+    if (items.some((i) => i.toLowerCase() === v.toLowerCase())) return setNote('That’s already in the list.');
     onChange([...items, v]);
     setDraft('');
   };
@@ -70,7 +72,10 @@ export function ListEditor({ id, label, hint, items, onChange, placeholder = 'Ad
         <input
           id={id}
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setNote('');
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -83,7 +88,7 @@ export function ListEditor({ id, label, hint, items, onChange, placeholder = 'Ad
         />
         <Button variant="secondary" onClick={add} disabled={!draft.trim() || items.length >= max}>Add</Button>
       </div>
-      {hint && <p className="mt-1.5 text-sm text-slate-500">{hint}</p>}
+      {note ? <p className="mt-1.5 text-sm text-amber-700">{note}</p> : hint && <p className="mt-1.5 text-sm text-slate-500">{hint}</p>}
     </div>
   );
 }
