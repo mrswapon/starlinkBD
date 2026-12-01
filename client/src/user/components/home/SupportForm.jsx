@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { contact } from '@/user/config/home';
 import { cn } from '@/shared/utils/cn';
+import { Field, inputClass as input } from '@/user/components/ui/Field';
 
 const BD_PHONE = /^(?:\+?880|0)1[3-9]\d{8}$/;
 const empty = { name: '', phone: '', location: '', plan: '', message: '' };
@@ -13,7 +14,10 @@ export default function SupportForm() {
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const set = (key) => (e) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+    setErrors((errs) => (errs[key] || errs.form ? { ...errs, [key]: undefined, form: undefined } : errs));
+  };
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -75,19 +79,3 @@ export default function SupportForm() {
   );
 }
 
-function Field({ id, label, error, className, children }) {
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium">{label}</label>
-      {children}
-      {error && <p className="mt-1.5 text-sm text-red-400">{error}</p>}
-    </div>
-  );
-}
-
-function input(error) {
-  return cn(
-    'block w-full rounded-lg border bg-bg/60 px-4 py-3 text-ink placeholder:text-mute/70 transition-colors focus:outline-none',
-    error ? 'border-red-400/70 focus:border-red-400' : 'border-line focus:border-acc'
-  );
-}

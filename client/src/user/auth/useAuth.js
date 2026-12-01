@@ -1,0 +1,46 @@
+'use client';
+
+import { useSyncExternalStore } from 'react';
+import * as authService from './authService';
+
+// Tiny global auth store: every component using useAuth() sees the same state.
+// status: 'loading' (first paint / server) -> 'authenticated' | 'guest'
+
+const LOADING = { status: 'loading', user: null };
+let state = LOADING;
+let started = false;
+const listeners = new Set();
+
+function setState(user) {
+  state = user ? { status: 'authenticated', user } : { status: 'guest', user: null };
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener) {
+  listeners.add(listener);
+  if (!started) {
+    started = true;
+    authService.me().then(setState, () => setState(null));
+  }
+  return () => listeners.delete(listener);
+}
+
+export function useAuth() {
+  const snapshot = useSyncExternalStore(subscribe, () => state, () => LOADING);
+  return {
+    ...snapshot,
+    login: async (credentials) => setState(await authService.login(credentials)),
+    register: async (data) => setState(await authService.register(data)),
+    logout: async () => {
+      await authService.logout();
+      setState(null);
+    },
+  };
+}
+
+// Only allow same-site relative redirects (prevents open-redirect via ?next=)
+export function safeNext(fallback = '/') {
+  if (typeof window === 'undefined') return fallback;
+  const next = new URLSearchParams(window.location.search).get('next');
+  return next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+}

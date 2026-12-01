@@ -1,12 +1,12 @@
 import Section from '@/user/components/ui/Section';
-import Placeholder from '@/shared/components/Placeholder';
+import ProfileView from '@/user/components/profile/ProfileView';
 
-export const metadata = { title: 'My Profile | StarlinkBD' };
+export const metadata = { title: 'My profile | StarlinkBD' };
 
-export default function Page() {
+export default function ProfilePage() {
   return (
     <Section>
-      <Placeholder title="My Profile" description="Logged-in user profile placeholder (protected later)." />
+      <ProfileView />
     </Section>
   );
 }

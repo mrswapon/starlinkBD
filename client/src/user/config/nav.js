@@ -4,8 +4,3 @@ export const userNav = [
   { label: 'Stories', href: '/#stories' },
   { label: 'Support', href: '/#support' },
 ];
-
-export const authNav = {
-  signIn: { label: 'Sign in', href: '/login' },
-  register: { label: 'Register', href: '/register' },
-};

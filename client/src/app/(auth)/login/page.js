@@ -1,7 +1,7 @@
-import Placeholder from '@/shared/components/Placeholder';
+import SignInForm from '@/user/components/auth/SignInForm';
 
-export const metadata = { title: 'Login | StarlinkBD' };
+export const metadata = { title: 'Sign in | StarlinkBD' };
 
-export default function Page() {
-  return <Placeholder title="Login" description="User login form placeholder." />;
+export default function LoginPage() {
+  return <SignInForm />;
 }
