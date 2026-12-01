@@ -8,38 +8,65 @@ const DURATION = 5000; // ms per photo
 // Photos of a story (a story with no photos is one gradient slide)
 const slidesOf = (story) => (story.images.length ? story.images.map((i) => i.url) : [null]);
 
+const HOLD_MS = 180; // press longer than this = pause, shorter = tap
+
 // Full-screen story player: one progress bar per photo, auto-advance through the
-// story's photos then on to the next story. Tap left/right, arrow keys, Esc to close.
+// story's photos then on to the next story.
+// Tap left/right = previous/next · press and hold = pause (release resumes)
+// Pause button / Space = pause until resumed · arrows · Esc closes.
 export default function StoryViewer({ items, startIndex, onClose }) {
   const [pos, setPos] = useState({ story: startIndex, slide: 0 });
+  const [held, setHeld] = useState(false); // press-and-hold
+  const [manual, setManual] = useState(false); // pause button / Space
+  const [hidden, setHidden] = useState(false); // browser tab not visible
+  const paused = held || manual || hidden;
   const closeRef = useRef(null);
+  const posRef = useRef(pos);
+  const remaining = useRef(DURATION);
   const story = items[pos.story];
   const slides = slidesOf(story);
   const src = slides[pos.slide];
 
+  useEffect(() => {
+    posRef.current = pos;
+  }, [pos]);
+
   const next = useCallback(() => {
-    setPos((p) => {
-      const count = slidesOf(items[p.story]).length;
-      if (p.slide < count - 1) return { ...p, slide: p.slide + 1 };
-      if (p.story < items.length - 1) return { story: p.story + 1, slide: 0 };
-      onClose();
-      return p;
-    });
+    const p = posRef.current;
+    const count = slidesOf(items[p.story]).length;
+    if (p.slide < count - 1) setPos({ ...p, slide: p.slide + 1 });
+    else if (p.story < items.length - 1) setPos({ story: p.story + 1, slide: 0 });
+    else onClose();
   }, [items, onClose]);
 
   const prev = useCallback(() => {
-    setPos((p) => {
-      if (p.slide > 0) return { ...p, slide: p.slide - 1 };
-      if (p.story > 0) return { story: p.story - 1, slide: slidesOf(items[p.story - 1]).length - 1 };
-      return p;
-    });
+    const p = posRef.current;
+    if (p.slide > 0) setPos({ ...p, slide: p.slide - 1 });
+    else if (p.story > 0) setPos({ story: p.story - 1, slide: slidesOf(items[p.story - 1]).length - 1 });
   }, [items]);
 
-  // Auto-advance
+  // New photo -> full time again
   useEffect(() => {
-    const t = setTimeout(next, DURATION);
-    return () => clearTimeout(t);
-  }, [pos, next]);
+    remaining.current = DURATION;
+  }, [pos]);
+
+  // Auto-advance; when paused, remember how much time was left
+  useEffect(() => {
+    if (paused) return;
+    const start = Date.now();
+    const t = setTimeout(next, remaining.current);
+    return () => {
+      clearTimeout(t);
+      remaining.current = Math.max(0, remaining.current - (Date.now() - start));
+    };
+  }, [pos, paused, next]);
+
+  // Pause while the browser tab is hidden
+  useEffect(() => {
+    const onVis = () => setHidden(document.visibilityState === 'hidden');
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   // Keyboard, scroll lock, focus
   useEffect(() => {
@@ -47,7 +74,14 @@ export default function StoryViewer({ items, startIndex, onClose }) {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight') next();
       if (e.key === 'ArrowLeft') prev();
+      if (e.key === ' ') {
+        // Space = pause/play (and must not "click" the focused Close button)
+        e.preventDefault();
+        if (!e.repeat) setManual((m) => !m);
+      }
     };
+    const onKeyUp = (e) => e.key === ' ' && e.preventDefault();
+    window.addEventListener('keyup', onKeyUp);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
@@ -55,6 +89,7 @@ export default function StoryViewer({ items, startIndex, onClose }) {
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
     };
   }, [next, prev, onClose]);
 
@@ -84,7 +119,7 @@ export default function StoryViewer({ items, startIndex, onClose }) {
                   i < pos.slide
                     ? { width: '100%' }
                     : i === pos.slide
-                      ? { width: '0%', animation: `story-progress ${DURATION}ms linear forwards` }
+                      ? { width: '0%', animation: `story-progress ${DURATION}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' }
                       : { width: '0%' }
                 }
               />
@@ -94,25 +129,39 @@ export default function StoryViewer({ items, startIndex, onClose }) {
 
         {/* Header */}
         <div className="absolute inset-x-3 top-[calc(26px+env(safe-area-inset-top,0px))] flex items-center justify-between">
-          <span className="text-sm font-semibold text-white/90">
+          <span className="flex items-center gap-2 text-sm font-semibold text-white/90" aria-live="polite">
             {slides.length > 1 && `${pos.slide + 1} / ${slides.length}`}
+            {paused && <span className="rounded-full bg-black/45 px-2 py-0.5 text-xs backdrop-blur">Paused</span>}
           </span>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close story"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          <span className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setManual((m) => !m)}
+              aria-label={manual ? 'Play story' : 'Pause story'}
+              aria-pressed={manual}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                {manual ? <path d="M7 4.5v15l13-7.5z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}
+              </svg>
+            </button>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close story"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </span>
         </div>
 
-        {/* Tap zones */}
-        <button type="button" aria-label="Previous photo" onClick={prev} className="absolute top-20 bottom-40 left-0 w-1/3" />
-        <button type="button" aria-label="Next photo" onClick={next} className="absolute top-20 right-0 bottom-40 w-2/3" />
+        {/* Tap zones: quick press = previous/next, press and hold = pause */}
+        <TapZone label="Previous photo" onTap={prev} onHold={setHeld} className="left-0 w-1/3" />
+        <TapZone label="Next photo" onTap={next} onHold={setHeld} className="right-0 w-2/3" />
 
         {/* Text */}
         <div className="absolute inset-x-0 bottom-0 p-6 pb-[calc(28px+env(safe-area-inset-bottom,0px))]">
@@ -131,5 +180,50 @@ export default function StoryViewer({ items, startIndex, onClose }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// Invisible tap area. Quick press -> onTap. Press and hold -> onHold(true), release -> onHold(false).
+function TapZone({ label, onTap, onHold, className }) {
+  const hold = useRef({ timer: null, active: false });
+
+  useEffect(() => {
+    const h = hold.current;
+    return () => clearTimeout(h.timer);
+  }, []);
+
+  const start = () => {
+    clearTimeout(hold.current.timer);
+    hold.current.active = false;
+    hold.current.timer = setTimeout(() => {
+      hold.current.active = true;
+      onHold(true);
+    }, HOLD_MS);
+  };
+  const cancel = () => {
+    clearTimeout(hold.current.timer);
+    if (hold.current.active) {
+      hold.current.active = false;
+      onHold(false);
+    }
+  };
+  const end = () => {
+    const wasHold = hold.current.active;
+    cancel();
+    if (!wasHold) onTap();
+  };
+
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onPointerDown={(e) => e.button === 0 && start()}
+      onPointerUp={(e) => e.button === 0 && end()}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
+      onContextMenu={(e) => e.preventDefault()} // no long-press menu on phones
+      onClick={(e) => e.detail === 0 && onTap()} // keyboard Enter on the button
+      className={`absolute top-20 bottom-40 touch-manipulation select-none [-webkit-touch-callout:none] ${className}`}
+    />
   );
 }
