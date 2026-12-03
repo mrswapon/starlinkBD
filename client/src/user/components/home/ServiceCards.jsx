@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import DayScene from './DayScene';
+import { SkyLayer, Orbits, DishSignal } from './HeroSky';
 import { useSettings } from '@/shared/services/contentService';
 import { useI18n, useT } from '@/shared/i18n/createI18n';
 import { SERVICES } from '@/user/config/setup';
@@ -89,24 +90,76 @@ function AnswerDialog({ item, onClose }) {
 // Home page first screen (reference layout): big headline on the left,
 // Home card (Start) + Wherever you are card (Select) on the right,
 // question buttons and a checklist below. All text from Admin → Site settings.
+// Headline revealed word by word, then a gold shimmer runs across it
+function Headline({ text }) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <h1 className={styles.headline} aria-label={text}>
+      {words.map((w, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          <span className={styles.word} aria-hidden="true">
+            <span style={{ '--i': i }}>{w}</span>
+          </span>
+        </Fragment>
+      ))}
+    </h1>
+  );
+}
+
+// Light that follows the cursor on a card (sets --sx/--sy on the card)
+function spotlight(e) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--sx', `${e.clientX - r.left}px`);
+  el.style.setProperty('--sy', `${e.clientY - r.top}px`);
+}
+
+// Background drifts slightly with the mouse (desktop, motion allowed only)
+function useParallax(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    const onMove = (e) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        el.style.setProperty('--mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+        el.style.setProperty('--my', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+      });
+    };
+    el.addEventListener('pointermove', onMove);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('pointermove', onMove);
+    };
+  }, [ref]);
+}
+
 export default function ServiceCards() {
   const { lang, t } = useI18n();
   const { settings } = useSettings({ lang });
   const [open, setOpen] = useState(null);
+  const heroRef = useRef(null);
+  useParallax(heroRef);
   const questions = (settings.heroQuestions ?? []).slice(0, 3);
   const points = (settings.heroPoints ?? '').split('\n').map((p) => p.trim()).filter(Boolean);
 
   return (
-    <section className={styles.hero} aria-label={t('Choose your Starlink service')}>
-      <div className={styles.bg} aria-hidden="true">
-        <Image src={nightPhoto} alt="" fill priority placeholder="blur" sizes="100vw" className={styles.bgImg} />
+    <section ref={heroRef} className={styles.hero} aria-label={t('Choose your Starlink service')}>
+      <div className={styles.bgMove} aria-hidden="true">
+        <div className={styles.bg}>
+          <Image src={nightPhoto} alt="" fill priority placeholder="blur" sizes="100vw" className={styles.bgImg} />
+        </div>
       </div>
       <div className={styles.stars} aria-hidden="true" />
+      <SkyLayer />
 
       <div className={styles.grid}>
         <div className={styles.intro}>
+          <Orbits />
           <p className={`${styles.eyebrow} ${styles.rise} ${styles.d1}`}>{t('Starlink Bangladesh')}</p>
-          {settings.heroHeadline && <h1 className={`${styles.headline} ${styles.rise} ${styles.d2}`}>{settings.heroHeadline}</h1>}
+          {settings.heroHeadline && <Headline key={settings.heroHeadline} text={settings.heroHeadline} />}
           <div className={`${styles.ornament} ${styles.rise} ${styles.d3}`} aria-hidden="true">
             <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" fill="currentColor" /></svg>
           </div>
@@ -114,10 +167,12 @@ export default function ServiceCards() {
 
         <div className={styles.cards}>
           {/* Top card — Home */}
-          <div className={`${styles.card} ${styles.rise} ${styles.d2}`}>
+          <div className={`${styles.card} ${styles.rise} ${styles.d2}`} onPointerMove={spotlight}>
             <div className={styles.day} aria-hidden="true">
               <DayScene />
+              <DishSignal />
             </div>
+            <div className={styles.spot} aria-hidden="true" />
             <div className="min-w-0">
               <span className={styles.label}>{t('Residential')}</span>
               <h2 className={styles.title}>{settings.heroTitle}</h2>
@@ -132,8 +187,9 @@ export default function ServiceCards() {
           </div>
 
           {/* Bottom card — Wherever you are */}
-          <div className={`${styles.small} ${styles.rise} ${styles.d3}`}>
+          <div className={`${styles.small} ${styles.rise} ${styles.d3}`} onPointerMove={spotlight}>
             <BoatArt className={styles.smallArt} />
+            <div className={styles.spot} aria-hidden="true" />
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <span className={styles.label}>{t('Mobile')}</span>

@@ -20,7 +20,6 @@
 .bg {
   position: absolute;
   inset: 0;
-  z-index: -3;
   opacity: 0;
   animation: fadeIn 2.4s ease-out 0.1s forwards, drift 40s ease-in-out 0.1s infinite alternate;
   transform-origin: 30% 40%;
@@ -28,6 +27,13 @@
 .bgImg {
   object-fit: cover;
   object-position: 20% 40%;
+}
+.bgMove {
+  position: absolute;
+  inset: -24px;
+  z-index: -3;
+  transform: translate3d(calc(var(--mx, 0) * 16px), calc(var(--my, 0) * 12px), 0);
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* twinkling stars over the photo */
@@ -96,7 +102,38 @@
 
 /* ── Left column ────────────────────────────────────────────────────────── */
 .intro {
+  position: relative;
   min-width: 0;
+}
+
+/* headline words: rise out of a mask one by one, then a gold shimmer */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.word > span {
+  display: inline-block;
+  background: linear-gradient(105deg, #ffffff 0%, #ffffff 42%, #f6d491 50%, #ffffff 58%, #e4eaf4 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transform: translateY(105%);
+  animation:
+    wordUp 1s cubic-bezier(0.2, 0.75, 0.2, 1) forwards,
+    shimmer 2.4s ease-in-out forwards;
+  animation-delay: calc(0.25s + var(--i) * 0.13s), calc(1.5s + var(--i) * 0.12s);
+}
+@keyframes wordUp {
+  to { transform: none; }
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }
 .eyebrow {
   display: inline-flex;
@@ -125,10 +162,7 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #dfe6f2 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #fff;
   filter: drop-shadow(0 6px 30px rgba(0, 0, 0, 0.45));
 }
 :global(html[lang="bn"]) .headline {
@@ -216,6 +250,26 @@
 .card:hover::before,
 .small:hover::before {
   border-color: rgba(233, 194, 122, 0.28);
+}
+
+/* cursor spotlight on cards */
+.spot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(380px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 236, 200, 0.14), transparent 45%);
+}
+.card:hover .spot,
+.small:hover .spot {
+  opacity: 1;
+}
+.card > :not(.day):not(.spot),
+.small > :not(.smallArt):not(.spot) {
+  position: relative;
+  z-index: 3;
 }
 
 /* Top card: day landscape with the dish */
@@ -554,12 +608,20 @@
   .stars,
   .stars::after,
   .rise,
+  .word > span,
   .scrollIcon {
     animation: none;
     opacity: 1;
   }
   .bg {
     opacity: 1;
+  }
+  .word > span {
+    transform: none;
+    background-position: 50% 0;
+  }
+  .bgMove {
+    transition: none;
   }
   .card:hover,
   .small:hover,
