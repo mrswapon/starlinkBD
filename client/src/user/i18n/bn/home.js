@@ -42,6 +42,11 @@ const bn = {
   'Please enter your name.': 'অনুগ্রহ করে আপনার নাম লিখুন।',
   'Tell us where you need internet.': 'কোথায় ইন্টারনেট দরকার তা জানান।',
   'Could not send your request. Please try again or call us.': 'আপনার অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন অথবা আমাদের ফোন করুন।',
+  // Home first screen (classic layout)
+  'Starlink Bangladesh': 'স্টারলিংক বাংলাদেশ',
+  Residential: 'আবাসিক',
+  Mobile: 'মোবাইল',
+  Explore: 'আরও দেখুন',
 };
 
 export default bn;

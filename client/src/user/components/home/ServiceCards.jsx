@@ -71,13 +71,13 @@ function AnswerDialog({ item, onClose }) {
       {item && (
         <div className="p-6">
           <div className="flex items-start justify-between gap-4">
-            <h2 id="hero-answer-title" className="text-xl font-bold">{item.q}</h2>
+            <h2 id="hero-answer-title" className={styles.dialogTitle}>{item.q}</h2>
             <button type="button" onClick={onClose} aria-label={t('Close')} className="-m-1 rounded-md p-1 text-white/70 hover:bg-white/10 hover:text-white">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
             </button>
           </div>
           <Paragraphs text={item.a} className="mt-3 space-y-3 text-white/80" />
-          <Link href="/start?service=home" onClick={onClose} className="mt-6 inline-flex items-center gap-1.5 rounded-lg bg-white px-5 py-2.5 font-semibold text-slate-900 hover:bg-white/90">
+          <Link href="/start?service=home" onClick={onClose} className={`${styles.primary} mt-6`}>
             {t('Start')} {chevron}
           </Link>
         </div>
@@ -101,52 +101,60 @@ export default function ServiceCards() {
       <div className={styles.bg} aria-hidden="true">
         <Image src={nightPhoto} alt="" fill priority placeholder="blur" sizes="100vw" className={styles.bgImg} />
       </div>
+      <div className={styles.stars} aria-hidden="true" />
 
       <div className={styles.grid}>
-        {settings.heroHeadline ? <h1 className={styles.headline}>{settings.heroHeadline}</h1> : <span />}
+        <div className={styles.intro}>
+          <p className={`${styles.eyebrow} ${styles.rise} ${styles.d1}`}>{t('Starlink Bangladesh')}</p>
+          {settings.heroHeadline && <h1 className={`${styles.headline} ${styles.rise} ${styles.d2}`}>{settings.heroHeadline}</h1>}
+          <div className={`${styles.ornament} ${styles.rise} ${styles.d3}`} aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" fill="currentColor" /></svg>
+          </div>
+        </div>
 
         <div className={styles.cards}>
           {/* Top card — Home */}
-          <div className={styles.card}>
+          <div className={`${styles.card} ${styles.rise} ${styles.d2}`}>
             <div className={styles.day} aria-hidden="true">
               <DayScene />
             </div>
             <div className="min-w-0">
+              <span className={styles.label}>{t('Residential')}</span>
               <h2 className={styles.title}>{settings.heroTitle}</h2>
               {settings.heroSubtitle && <p className={styles.sub}>{settings.heroSubtitle}</p>}
             </div>
             <div>
-              {settings.setupPrompt && <p className="mb-3 font-bold tracking-wide [text-shadow:0_1px_12px_rgba(0,0,0,.5)]">{settings.setupPrompt}</p>}
-              <Link
-                href="/start?service=home"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-white/85 px-8 py-3.5 font-bold text-slate-900 shadow-lg backdrop-blur transition-colors hover:bg-white sm:w-auto"
-              >
+              {settings.setupPrompt && <p className={styles.prompt}>{settings.setupPrompt}</p>}
+              <Link href="/start?service=home" className={`${styles.primary} w-full sm:w-auto`}>
                 {t('Start')} {chevron}
               </Link>
             </div>
           </div>
 
           {/* Bottom card — Wherever you are */}
-          <div className={styles.small}>
+          <div className={`${styles.small} ${styles.rise} ${styles.d3}`}>
             <BoatArt className={styles.smallArt} />
             <div className="flex items-start justify-between gap-4">
-              <h2 className="text-[clamp(1.35rem,2.2vw,1.75rem)] leading-tight font-bold">{settings.anywhereTitle}</h2>
+              <div className="min-w-0">
+                <span className={styles.label}>{t('Mobile')}</span>
+                <h2 className={styles.smallTitle}>{settings.anywhereTitle}</h2>
+              </div>
               <Link
                 href="/start?service=anywhere"
                 aria-label={`${t('Select')} ${settings.anywhereTitle || t(SERVICES.anywhere.label)}`}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-white px-4 py-2 font-semibold text-slate-900 shadow hover:bg-white/90"
+                className={styles.secondary}
               >
                 {t('Select')} {chevron}
               </Link>
             </div>
-            <p className="max-w-sm text-white/90">{settings.anywhereText}</p>
+            <p className="max-w-sm text-white/85">{settings.anywhereText}</p>
           </div>
 
           {questions.length > 0 && (
-            <div className={styles.questions}>
+            <div className={`${styles.questions} ${styles.rise} ${styles.d4}`}>
               {questions.map((item, i) => (
                 <button key={i} type="button" className={styles.question} onClick={() => setOpen(item)} aria-haspopup="dialog">
-                  <svg className="shrink-0 opacity-80" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{QUESTION_ICONS[i % QUESTION_ICONS.length]}</svg>
+                  <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{QUESTION_ICONS[i % QUESTION_ICONS.length]}</svg>
                   <span className="min-w-0">{item.q}</span>
                 </button>
               ))}
@@ -155,15 +163,23 @@ export default function ServiceCards() {
         </div>
       </div>
 
-      {points.length > 0 ? (
-        <ul className={styles.points}>
-          {points.map((p) => (
-            <li key={p}>{check}{p}</li>
-          ))}
-        </ul>
-      ) : (
-        <div className="h-10" />
-      )}
+      <div className={`${styles.band} ${styles.rise} ${styles.d5}`}>
+        {points.length > 0 ? (
+          <ul className={styles.points}>
+            {points.map((p) => (
+              <li key={p}>{check}{p}</li>
+            ))}
+          </ul>
+        ) : (
+          <span />
+        )}
+        <a href="#plans" className={styles.scroll}>
+          {t('Explore')}
+          <span className={styles.scrollIcon} aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+          </span>
+        </a>
+      </div>
 
       <AnswerDialog item={open} onClose={() => setOpen(null)} />
     </section>

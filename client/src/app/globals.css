@@ -13,6 +13,7 @@
 
   --font-sans: var(--font-barlow), var(--font-bengali), "Segoe UI", Roboto, Arial, sans-serif;
   --font-bn: var(--font-bengali), sans-serif;
+  --font-display: var(--font-playfair), var(--font-serif-bengali), Georgia, "Times New Roman", serif;
 }
 
 :root {
