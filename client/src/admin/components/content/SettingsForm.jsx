@@ -129,10 +129,9 @@ function Editor({ settings }) {
         </Card>
 
         <div className="space-y-6">
-          <Card title={t('Home page — first screen')} description={t('Big headline on the left and the checklist along the bottom.')}>
+          <Card title={t('Home page — first screen')} description={t('Big headline on the left of the first screen.')}>
             <div className="space-y-5">
               <Input id="heroHeadline" label={t('Big headline')} {...tx('heroHeadline')} maxLength={60} hint={bnHint} />
-              <Textarea id="heroPoints" label={t('Checklist')} rows={4} {...tx('heroPoints')} maxLength={300} hint={t('One item per line. Shown with a tick at the bottom of the first screen.')} />
             </div>
           </Card>
           <Card title={t('Home page — top card')} description={t('The big card on the right (Start button).')}>
@@ -198,10 +197,6 @@ function Editor({ settings }) {
           </Card>
         </div>
       </div>
-
-      <Card title={t('Home page — questions')} description={t('Up to 3 buttons under the home page cards. Clicking one shows its answer.')} className="mt-6">
-        <QaList key={`hq-${lang}`} id="heroQuestions" items={list('heroQuestions')} hints={bn ? form.heroQuestions : null} onChange={setList('heroQuestions')} error={errors.heroQuestions} max={3} qMax={60} aMax={600} />
-      </Card>
 
       <Card title={t('FAQ')} description={t('Shown on the order and checkout pages. Type {days} to insert the delivery time.', { days: '{days}' })} className="mt-6">
         <QaList key={`faq-${lang}`} id="faqs" items={list('faqs')} hints={bn ? form.faqs : null} onChange={setList('faqs')} error={errors.faqs} max={8} qMax={120} aMax={500} />

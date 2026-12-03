@@ -1,6 +1,6 @@
 /* Home page first screen — classic look on the existing night background.
-   Left: eyebrow, serif headline, gold ornament. Right: framed service cards,
-   question buttons. Bottom: checklist band + scroll cue. */
+   Left: eyebrow, headline (site sans font, semi-bold), gold ornament.
+   Right: framed Home + Wherever you are cards. */
 
 .hero {
   --gold: #e9c27a;
@@ -13,7 +13,7 @@
   flex-direction: column;
   color: #fff;
   background: #050811;
-  padding: calc(72px + env(safe-area-inset-top, 0px) + 32px) clamp(18px, 4vw, 56px) 0;
+  padding: calc(72px + env(safe-area-inset-top, 0px) + 32px) clamp(18px, 4vw, 56px) clamp(40px, 7vh, 72px);
 }
 
 /* ── Background: existing night photo, slow cinematic zoom ─────────────── */
@@ -155,11 +155,10 @@
 
 .headline {
   margin: 0;
-  font-family: var(--font-playfair), var(--font-serif-bengali), Georgia, "Times New Roman", serif;
-  font-size: clamp(2.8rem, 6.2vw, 5.6rem);
+  font-size: clamp(3rem, 6.6vw, 6rem);
   font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   overflow-wrap: anywhere;
   color: #fff;
@@ -172,8 +171,7 @@
 /* Bangla letters join together: no wide letter spacing or uppercase */
 :global(html[lang="bn"]) .eyebrow,
 :global(html[lang="bn"]) .label,
-:global(html[lang="bn"]) .prompt,
-:global(html[lang="bn"]) .scroll {
+:global(html[lang="bn"]) .prompt {
   letter-spacing: 0.02em;
 }
 :global(html[lang="bn"]) .eyebrow {
@@ -317,7 +315,6 @@
 }
 .title {
   margin: 0 0 6px;
-  font-family: var(--font-playfair), var(--font-serif-bengali), Georgia, "Times New Roman", serif;
   font-size: clamp(2rem, 3.2vw, 2.7rem);
   font-weight: 600;
   line-height: 1.12;
@@ -404,7 +401,6 @@
 }
 .smallTitle {
   margin: 0;
-  font-family: var(--font-playfair), var(--font-serif-bengali), Georgia, "Times New Roman", serif;
   font-size: clamp(1.45rem, 2.3vw, 1.9rem);
   font-weight: 600;
   line-height: 1.15;
@@ -420,120 +416,6 @@
 }
 .small:hover .smallArt {
   transform: translateX(-8px);
-}
-
-/* Question buttons */
-.questions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.question {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 0.93rem;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.25s, border-color 0.25s, transform 0.25s;
-}
-.question svg {
-  color: var(--gold);
-}
-.question:hover {
-  transform: translateY(-1px);
-  border-color: rgba(233, 194, 122, 0.45);
-  background: linear-gradient(180deg, rgba(233, 194, 122, 0.12), rgba(255, 255, 255, 0.03));
-}
-.question:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-/* ── Bottom: checklist band + scroll cue ─────────────────────────────────── */
-.band {
-  width: 100%;
-  max-width: 1320px;
-  margin: clamp(36px, 6vh, 64px) auto 0;
-  padding: 18px 0 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 30px;
-  font-size: 0.95rem;
-  color: rgba(238, 242, 248, 0.82);
-}
-.points li {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-.points svg {
-  color: var(--gold);
-}
-
-.scroll {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.78rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(238, 242, 248, 0.7);
-  transition: color 0.2s;
-}
-.scroll:hover {
-  color: #fff;
-}
-.scrollIcon {
-  display: inline-flex;
-  width: 34px;
-  height: 34px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid rgba(233, 194, 122, 0.5);
-  color: var(--gold);
-  animation: bob 2.2s ease-in-out infinite;
-}
-
-/* ── Answer popup ───────────────────────────────────────────────────────── */
-.dialog {
-  width: min(520px, calc(100vw - 32px));
-  border: 1px solid rgba(233, 194, 122, 0.3);
-  border-radius: 16px;
-  padding: 0;
-  background: linear-gradient(180deg, #121a2a, #0b111c);
-  color: #fff;
-  box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8);
-}
-.dialog::backdrop {
-  background: rgba(2, 4, 10, 0.65);
-  backdrop-filter: blur(3px);
-}
-.dialogTitle {
-  font-family: var(--font-playfair), var(--font-serif-bengali), Georgia, "Times New Roman", serif;
-  font-size: 1.45rem;
-  font-weight: 600;
-  line-height: 1.25;
 }
 
 /* ── Entrance animation (staggered) ─────────────────────────────────────── */
@@ -563,10 +445,6 @@
   from { opacity: 0.25; }
   to { opacity: 0.75; }
 }
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(4px); }
-}
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
@@ -584,22 +462,9 @@
 }
 
 @media (max-width: 600px) {
-  .questions {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .smallArt {
     width: 90%;
     opacity: 0.55;
-  }
-  .band {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .points {
-    flex-direction: column;
-  }
-  .scroll {
-    display: none;
   }
 }
 
@@ -608,8 +473,7 @@
   .stars,
   .stars::after,
   .rise,
-  .word > span,
-  .scrollIcon {
+  .word > span {
     animation: none;
     opacity: 1;
   }

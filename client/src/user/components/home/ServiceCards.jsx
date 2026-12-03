@@ -1,15 +1,14 @@
 'use client';
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import DayScene from './DayScene';
 import { SkyLayer, Orbits, DishSignal } from './HeroSky';
 import { useSettings } from '@/shared/services/contentService';
-import { useI18n, useT } from '@/shared/i18n/createI18n';
+import { useI18n } from '@/shared/i18n/createI18n';
 import { SERVICES } from '@/user/config/setup';
 import nightPhoto from '@/user/assets/hero-night.jpg';
-import Paragraphs from '@/user/components/ui/Paragraphs';
 import styles from './hero.module.css';
 
 const chevron = (
@@ -42,54 +41,6 @@ function BoatArt({ className }) {
   );
 }
 
-const QUESTION_ICONS = [
-  <path key="c" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z M8 9h8 M8 13h5" />,
-  <path key="g" d="M12 14l4-4 M3.5 18a9 9 0 1 1 17 0" />,
-  <path key="s" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />,
-];
-
-const check = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
-);
-
-// Popup with the answer to one of the question buttons
-function AnswerDialog({ item, onClose }) {
-  const t = useT();
-  const ref = useRef(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (item && d && !d.open) d.showModal();
-    if (!item && d?.open) d.close();
-  }, [item]);
-  return (
-    <dialog
-      ref={ref}
-      className={styles.dialog}
-      onClose={onClose}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      aria-labelledby="hero-answer-title"
-    >
-      {item && (
-        <div className="p-6">
-          <div className="flex items-start justify-between gap-4">
-            <h2 id="hero-answer-title" className={styles.dialogTitle}>{item.q}</h2>
-            <button type="button" onClick={onClose} aria-label={t('Close')} className="-m-1 rounded-md p-1 text-white/70 hover:bg-white/10 hover:text-white">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
-            </button>
-          </div>
-          <Paragraphs text={item.a} className="mt-3 space-y-3 text-white/80" />
-          <Link href="/start?service=home" onClick={onClose} className={`${styles.primary} mt-6`}>
-            {t('Start')} {chevron}
-          </Link>
-        </div>
-      )}
-    </dialog>
-  );
-}
-
-// Home page first screen (reference layout): big headline on the left,
-// Home card (Start) + Wherever you are card (Select) on the right,
-// question buttons and a checklist below. All text from Admin → Site settings.
 // Headline revealed word by word, then a gold shimmer runs across it
 function Headline({ text }) {
   const words = text.split(/\s+/).filter(Boolean);
@@ -136,14 +87,13 @@ function useParallax(ref) {
   }, [ref]);
 }
 
+// Home page first screen: big headline on the left, Home card (Start) +
+// Wherever you are card (Select) on the right. Text from Admin → Site settings.
 export default function ServiceCards() {
   const { lang, t } = useI18n();
   const { settings } = useSettings({ lang });
-  const [open, setOpen] = useState(null);
   const heroRef = useRef(null);
   useParallax(heroRef);
-  const questions = (settings.heroQuestions ?? []).slice(0, 3);
-  const points = (settings.heroPoints ?? '').split('\n').map((p) => p.trim()).filter(Boolean);
 
   return (
     <section ref={heroRef} className={styles.hero} aria-label={t('Choose your Starlink service')}>
@@ -206,38 +156,9 @@ export default function ServiceCards() {
             <p className="max-w-sm text-white/85">{settings.anywhereText}</p>
           </div>
 
-          {questions.length > 0 && (
-            <div className={`${styles.questions} ${styles.rise} ${styles.d4}`}>
-              {questions.map((item, i) => (
-                <button key={i} type="button" className={styles.question} onClick={() => setOpen(item)} aria-haspopup="dialog">
-                  <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{QUESTION_ICONS[i % QUESTION_ICONS.length]}</svg>
-                  <span className="min-w-0">{item.q}</span>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
-      <div className={`${styles.band} ${styles.rise} ${styles.d5}`}>
-        {points.length > 0 ? (
-          <ul className={styles.points}>
-            {points.map((p) => (
-              <li key={p}>{check}{p}</li>
-            ))}
-          </ul>
-        ) : (
-          <span />
-        )}
-        <a href="#plans" className={styles.scroll}>
-          {t('Explore')}
-          <span className={styles.scrollIcon} aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-          </span>
-        </a>
-      </div>
-
-      <AnswerDialog item={open} onClose={() => setOpen(null)} />
     </section>
   );
 }

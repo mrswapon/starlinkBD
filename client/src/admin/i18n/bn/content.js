@@ -143,6 +143,7 @@ const bn = {
   'Office address': 'অফিসের ঠিকানা',
   'Support hours': 'সাপোর্টের সময়',
   'Home page — first screen': 'হোম পেজ — প্রথম স্ক্রিন',
+  'Big headline on the left of the first screen.': 'প্রথম স্ক্রিনের বাঁ দিকের বড় শিরোনাম।',
   'Big headline on the left and the checklist along the bottom.': 'বাম পাশে বড় শিরোনাম এবং নিচে চেকলিস্ট।',
   'Big headline': 'বড় শিরোনাম',
   Checklist: 'চেকলিস্ট',

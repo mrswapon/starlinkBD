@@ -78,23 +78,37 @@ Build in this order. Each step ends with something you can **see working**. Don'
 
 **Done when:** you can connect to MongoDB with MongoDB Compass.
 
-### Step 1: Server project setup
-- [ ] `cd server && npm init -y`; set `"type": "module"`
-- [ ] Install: `express mongoose zod helmet cors cookie-parser express-rate-limit hpp express-mongo-sanitize jsonwebtoken argon2 pino pino-http dotenv nanoid cloudinary resend` (or the Brevo SDK)
-- [ ] Dev: `nodemon vitest supertest mongodb-memory-server`
-- [ ] Fill the placeholder files: `config/env.js` (Zod-validated env), `config/db.js`, `app.js`, `server.js`, `middlewares/*`, `utils/*` (see §4)
-- [ ] Add `GET /api/v1/health`, which returns `{ ok: true }`
-- [ ] Scripts: `"dev": "nodemon src/server.js"`, `"start": "node src/server.js"`, `"seed": "node src/seed/index.js"`, `"test": "vitest"`
+### Step 1: Server project setup ✅ (done)
+- [x] `server/package.json` (`"type": "module"`, Node ≥ 22); scripts: `npm run dev` (auto-restart with `node --watch` + readable logs), `npm start`, `npm test`
+- [x] Installed: `express@5 mongoose zod helmet cookie-parser express-rate-limit pino pino-http dotenv`; dev: `vitest supertest pino-pretty`. The rest (`argon2`, `jsonwebtoken`, `cloudinary`, email SDK) is installed in the step that needs it.
+  - `express-mongo-sanitize` and `hpp` **don't work with Express 5**. They are replaced by `middlewares/sanitize.js` (rejects `$`/`.` keys), Mongoose `sanitizeFilter`, the `simple` query parser and Zod validation.
+- [x] `config/env.js` (Zod-checked env; the server won't start with a bad value), `config/db.js` (connects with a retry every 5 s; the API keeps running without a database)
+- [x] `app.js`: helmet (strict API headers), request logs without headers or cookies, JSON-only guard (CSRF), 100 kb body limit, cookie parser, sanitizer, `Cache-Control: no-store`, global rate limit, 404 + central error handler in the §9 format
+- [x] `middlewares/`: `errorHandler`, `notFound`, `validate` (Zod → `req.valid`), `rateLimiter` (api, login, otp, form), `sanitize`, `jsonOnly`
+- [x] `utils/`: `ApiError`, `ApiResponse` (`ok`, `created`, `paged`), `catchAsync`, `logger`
+- [x] `GET /api/v1/health` → `{ success: true, data: { status: 'ok', db: 'connected' | 'connecting' | 'disconnected', uptime } }`
+- [x] `server.js`: graceful shutdown on Ctrl+C or a host restart
+- [x] Tests (`tests/app.test.js`, 7 passing): health, 404, security headers, bad JSON, non-JSON body, operator injection, body size
 
-**Done when:** `npm run dev` starts and `curl localhost:5000/api/v1/health` returns `{ ok: true }`.
+**Done when:** `cd server && npm run dev`, then `curl localhost:5000/api/v1/health` returns `"status":"ok"`. ✅ (`db` shows `connecting` until MongoDB from Step 0 is running.)
 
-### Step 2: Connect Next.js to the API
-- [ ] `client/next.config.mjs`: rewrite `/api/v1/:path*` to `${API_ORIGIN}/api/v1/:path*` (`API_ORIGIN` is a **server-only** env var)
-- [ ] `client/.env.local`: `API_ORIGIN=http://localhost:5000`. The browser calls the relative path `/api/v1`, so `NEXT_PUBLIC_API_URL` isn't needed.
-- [ ] Upgrade `client/src/shared/lib/api.js` (see §10.1): JSON + `credentials: 'include'`, throws errors carrying `message`, `code`, `field`, `status`; retries once after a token refresh
-- [ ] Add a root `package.json` with `concurrently` so `npm run dev` starts both apps (optional)
+**Still placeholders from the first plan:** `middlewares/auth.js`, `authorize.js`, `utils/tokens.js`, `seed/createAdmin.js` and `modules/auth|admin|user`. They get filled or replaced in Steps 3, 5 and 7. `modules/user` is replaced by `customers` + `admins` (§2).
 
-**Done when:** http://localhost:3000/api/v1/health in the browser shows `{ ok: true }`.
+### Step 2: Connect Next.js to the API ✅ (done)
+- [x] `client/next.config.mjs`: `rewrites()` forwards `/api/v1/:path*` to `${API_ORIGIN}/api/v1/:path*`. `API_ORIGIN` is **server-only** (default `http://localhost:5000`).
+- [x] `client/.env.local` and `.env.example`: removed `NEXT_PUBLIC_API_URL`, added `API_ORIGIN`. The browser never learns where the API runs.
+- [x] `client/src/shared/lib/api.js` rewritten:
+  - same-origin `fetch('/api/v1/…')`;
+  - throws `ApiError` with `message`, `code`, `field`, `status` (status 0 / `NETWORK` when offline);
+  - on 401 `TOKEN_EXPIRED`, does one shared refresh (admin and customer separately), then retries;
+  - unwraps `{ data }`;
+  - exports `fetcher` for SWR.
+- [x] Root `package.json` with `concurrently`: `npm run dev` at the repo root starts the website (yellow `web`) and the API (cyan `api`) together. `npm test` runs the server tests.
+- [x] Checked: cookies pass through the rewrite in both directions (`Set-Cookie` back to the browser, `Cookie` to the API); the security headers and error codes arrive unchanged.
+
+**Done when:** http://localhost:3000/api/v1/health in the browser shows `"status":"ok"`. ✅
+
+**Production note (visitor IP):** Next.js passes `X-Forwarded-For` through but doesn't add the visitor's IP itself. In production, put Nginx (or your host's proxy) in front and make it **set** the header (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). Otherwise visitors could fake their IP and dodge the rate limits. Then set `TRUST_PROXY` to match your setup (see §11).
 
 ### Step 3: Models + seed data
 - [ ] Write all Mongoose models from §5 with indexes
@@ -609,6 +623,7 @@ export async function saveProduct(input) {
 
 **Transport and headers**
 - [ ] HTTPS only in production; `Secure` cookies; HSTS (helmet)
+- [ ] The front proxy (Nginx/host) **sets** `X-Forwarded-For`; `TRUST_PROXY` matches the hops (Step 2 note), so rate limits see the real visitor IP
 - [ ] helmet defaults; `x-powered-by` off; JSON body limit 100 kb
 - [ ] CORS: not needed with the same-domain rewrite. If you ever expose the API on another origin, allow only `CLIENT_URL` with `credentials: true`.
 
