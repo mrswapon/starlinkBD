@@ -1,7 +1,7 @@
 'use client';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Operations service — orders, support/coverage requests, customers, admins,
+// Operations service — orders, support requests, customers, admins,
 // activity log, dashboard numbers. Same pattern as contentService.js:
 // screens only use these hooks and functions. Phase 4: each one calls the API
 // (/api/v1/admin/orders, /support-requests, ...) and the server enforces the rules.
@@ -69,8 +69,7 @@ export function useOrder(id) {
 export function useRequests() {
   const { db, ready } = useDb();
   const support = useMemo(() => [...db.supportRequests].sort(byNewest), [db.supportRequests]);
-  const coverage = useMemo(() => [...db.coverageRequests].sort(byNewest), [db.coverageRequests]);
-  return { support, coverage, ready };
+  return { support, ready };
 }
 
 function withStats(c, orders) {
@@ -133,8 +132,8 @@ export function useOpsCounts() {
   return useMemo(() => ({
     ready,
     pendingOrders: db.orders.filter((o) => o.status === 'pending').length,
-    openRequests: db.supportRequests.filter((r) => r.status !== 'resolved').length + db.coverageRequests.filter((r) => r.status === 'new').length,
-  }), [db.orders, db.supportRequests, db.coverageRequests, ready]);
+    openRequests: db.supportRequests.filter((r) => r.status !== 'resolved').length,
+  }), [db.orders, db.supportRequests, ready]);
 }
 
 // Dashboard numbers. Uses the clock, so only computed in the browser (ready).
@@ -168,7 +167,6 @@ export function useDashboard() {
       revenuePrevMonthToDate: revenueIn(startPrevMonth, prevSameDay),
       newCustomers30d: db.customers.filter((c) => new Date(c.createdAt).getTime() >= t.getTime() - 30 * 86400000).length,
       openSupport: db.supportRequests.filter((r) => r.status !== 'resolved').length,
-      newCoverage: db.coverageRequests.filter((r) => r.status === 'new').length,
       lowStock: db.products.filter((p) => p.status === 'published' && p.stockQty < 5).sort((a, b) => a.stockQty - b.stockQty),
       days,
       recentOrders: [...db.orders].sort(byNewest).slice(0, 5),
@@ -215,10 +213,9 @@ export async function addOrderNote(id, text) {
 }
 
 // ── requests (admin) ─────────────────────────────────────────────────────────
-const REQUEST_LIST = { support: 'supportRequests', coverage: 'coverageRequests' };
+const REQUEST_LIST = { support: 'supportRequests' };
 export const REQUEST_STATUSES = {
   support: ['new', 'in_progress', 'resolved'],
-  coverage: ['new', 'contacted', 'closed'],
 };
 
 export async function updateRequest(kind, id, patch) {
@@ -444,12 +441,6 @@ export async function placeOrder({ kind, service = '', planId = '', cart = [], c
   return { orderNo: placed.orderNo, total: placed.total };
 }
 
-export async function submitCoverageRequest({ address, email = '' }) {
-  await delay(300);
-  commit((db) => {
-    db.coverageRequests.unshift({ id: newId('cv'), address: clean(address, 200), email: clean(email, 120), status: 'new', assignedTo: null, notes: [], createdAt: now() });
-  });
-}
 
 // Customer records for the user auth service
 export function customerByEmail(email) {

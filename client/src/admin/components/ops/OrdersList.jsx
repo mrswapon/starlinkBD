@@ -39,7 +39,17 @@ export default function OrdersList() {
   const rows = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   const columns = [
-    { key: 'orderNo', header: 'Order', primary: true, render: (o) => <span><span className="font-semibold text-slate-900">{o.orderNo}</span> <span className="text-slate-500 md:hidden">· {o.customerName}</span></span> },
+    {
+      key: 'orderNo', header: 'Order', primary: true,
+      render: (o) => (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-slate-900">{o.orderNo}</span>
+          {o.kind === 'plan' && <Badge tone="blue">Plan</Badge>}
+          {o.kind === 'shop' && <Badge tone="gray">Shop</Badge>}
+          <span className="text-slate-500 md:hidden">· {o.customerName}</span>
+        </span>
+      ),
+    },
     { key: 'date', header: 'Placed', render: (o) => <span title={new Date(o.createdAt).toLocaleString('en-GB')}>{timeAgo(o.createdAt)}</span> },
     { key: 'customer', header: 'Customer', hideOnMobile: true, render: (o) => <span><span className="block text-slate-900">{o.customerName}</span><span className="block text-xs text-slate-500">{o.phone}</span></span> },
     { key: 'items', header: 'Items', align: 'right', render: (o) => o.items.reduce((n, i) => n + i.qty, 0) },
@@ -49,7 +59,7 @@ export default function OrdersList() {
 
   return (
     <>
-      <PageHeader title="Orders" description="Orders from the shop. Call the customer to confirm, then mark the order completed. (Sample orders until checkout is built.)" />
+      <PageHeader title="Orders" description="Orders from the website — Plan (Start → Checkout) and Shop (cart → Checkout). Call the customer to confirm, then mark it completed." />
 
       <Card bodyClassName="p-0">
         <div role="tablist" aria-label="Order status" className="flex gap-1 overflow-x-auto border-b border-slate-200 px-3 pt-2 [scrollbar-width:none]">

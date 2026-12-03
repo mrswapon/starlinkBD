@@ -12,7 +12,6 @@ export const SEED = {
   customers: [],
   orders: [],
   supportRequests: [],
-  coverageRequests: [],
   admins: [],
   auditLogs: [],
 
@@ -89,6 +88,29 @@ export const SEED = {
     // Orders (Admin → Site settings → Orders)
     shippingFee: 2800,
     deliveryDays: 5,
+    // Home page cards (Admin → Site settings)
+    setupPrompt: 'TO OFFICIALLY SET UP STARLINK THROUGH US,',
+    anywhereTitle: 'Wherever you are',
+    anywhereText: 'Fast, reliable internet for travel, camping, boating and much more.',
+    // Section headings (Admin → Site settings)
+    plansTitle: 'Choose a plan',
+    plansLead: 'Pick the plan that fits your home, business or site.',
+    storiesTitle: 'Stories',
+    storiesLead: 'Installations, offers and news from our team across Bangladesh.',
+    contactTitle: 'Talk to our team',
+    contactLead: 'Tell us your location and needs. We reply within one working day.',
+    shopTitle: 'Shop',
+    shopLead: 'Kits, routers, mounts and accessories. Delivered and installed anywhere in Bangladesh.',
+    // Order page notes. Blank line = new paragraph; {days} = delivery time
+    orderInfo: 'Delivery in {days} days.\nCustomers are required to submit identifying information and a copy of a photo ID to receive service.\n\nAfter you place your order, our team will call you and explain how to provide the additional information to complete registration.',
+    orderImportant: 'Please note, your service will be deactivated if this information is not provided.\n\nThe name under “Contact Information” must exactly match what is shown on your identification document.\nNote: Orders must be placed using a local Bangladesh phone number (+880).',
+    orderArea: 'Anywhere in Bangladesh',
+    // FAQ on the order + checkout pages. {days} = delivery time from the Orders settings
+    faqs: [
+      { q: 'When does my order ship?', a: 'Our team calls you to confirm your order first. After that, delivery takes about {days} days anywhere in Bangladesh.' },
+      { q: 'What is needed to order Starlink?', a: 'A local Bangladesh phone number (+880), your delivery address and a photo ID. The name on your order must match your ID.' },
+      { q: 'Do I pay online?', a: 'No. Nothing is charged on the website. We confirm the price and how you’d like to pay when we call you.' },
+    ],
     updatedAt: T,
   },
 };

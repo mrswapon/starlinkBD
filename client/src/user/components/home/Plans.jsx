@@ -2,17 +2,17 @@
 
 import Section from '@/user/components/ui/Section';
 import Card, { CardGrid } from '@/user/components/ui/Card';
-import { usePlans } from '@/shared/services/contentService';
+import { usePlans, useSettings } from '@/shared/services/contentService';
 import { formatPrice } from '@/shared/utils/format';
-import { sections } from '@/user/config/home';
 
 // Plans managed in Admin → Plans
 export default function Plans() {
   const { plans } = usePlans();
+  const { settings } = useSettings();
   if (!plans.length) return null;
 
   return (
-    <Section id="plans" band title={sections.plans.title} lead={sections.plans.lead}>
+    <Section id="plans" band title={settings.plansTitle} lead={settings.plansLead}>
       <CardGrid>
         {plans.map((plan) => (
           <Card key={plan.id} title={plan.title} text={plan.description} className={plan.popular ? 'relative border-acc/60' : undefined}>

@@ -1,16 +1,11 @@
-import Section from '@/user/components/ui/Section';
-import ProductGrid from '@/user/components/shop/ProductGrid';
-import { sections } from '@/user/config/home';
+import ShopSection from '@/user/components/shop/ShopSection';
+import { SEED } from '@/shared/data/seed';
 
 export const metadata = {
   title: 'Shop | StarlinkBD',
-  description: sections.shop.lead,
+  description: SEED.settings.shopLead,
 };
 
 export default function ShopPage() {
-  return (
-    <Section title={sections.shop.title} lead={sections.shop.lead} className="pt-12 sm:pt-16">
-      <ProductGrid />
-    </Section>
-  );
+  return <ShopSection />;
 }

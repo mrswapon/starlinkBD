@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import OrderFaq from './OrderFaq';
+import Paragraphs from '@/user/components/ui/Paragraphs';
 import { usePlans, useSettings } from '@/shared/services/contentService';
 import { orderDraft } from '@/user/setup/setupDraft';
 import { SERVICES } from '@/user/config/setup';
@@ -54,21 +55,10 @@ export default function OrderPlanPage() {
           </Link>
         </p>
 
+        {/* Notes: Admin → Site settings → Order page */}
         <div className="mt-8 space-y-5 text-[1.05rem] leading-relaxed">
-          <p>
-            Delivery in {settings.deliveryDays} days.
-            <br />
-            Customers are required to submit identifying information and a copy of a photo ID to receive service.
-          </p>
-          <p>
-            After you place your order, our team will call you and explain how to provide the additional information to complete registration.{' '}
-            <strong>Please note, your service will be deactivated if this information is not provided.</strong>
-          </p>
-          <p className="font-semibold">
-            The name under “Contact Information” must exactly match what is shown on your identification document.
-            <br />
-            Note: Orders must be placed using a local Bangladesh phone number (+880).
-          </p>
+          <Paragraphs text={settings.orderInfo.replaceAll('{days}', String(settings.deliveryDays))} className="space-y-5" />
+          <Paragraphs text={settings.orderImportant} className="space-y-5 font-semibold" />
         </div>
 
         {settings.phone && <p className="mt-8 text-sm text-mute">To contact our support team, please call {settings.phone}</p>}
@@ -77,7 +67,7 @@ export default function OrderPlanPage() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" /></svg>
           Fast, reliable internet available at:
         </p>
-        <p className="mt-1 text-mute">Anywhere in Bangladesh</p>
+        <p className="mt-1 text-mute">{settings.orderArea}</p>
 
         {/* Plan tabs */}
         {!ready ? (

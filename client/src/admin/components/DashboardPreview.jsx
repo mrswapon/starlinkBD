@@ -68,7 +68,7 @@ export default function DashboardPreview() {
           sub={change === null ? 'Excludes cancelled orders' : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs same days last month`}
         />
         <Kpi label="New customers" icon="users" value={d.newCustomers30d} sub="Last 30 days" href={href('/customers')} />
-        <Kpi label="Open requests" icon="inbox" value={d.openSupport + d.newCoverage} sub={`${d.openSupport} support · ${d.newCoverage} coverage`} href={href('/requests')} />
+        <Kpi label="Open requests" icon="inbox" value={d.openSupport} sub="From the support form" href={href('/requests')} />
       </ul>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">

@@ -4,17 +4,17 @@ import { useState } from 'react';
 import Section from '@/user/components/ui/Section';
 import StoryCover from './StoryCover';
 import StoryViewer from './StoryViewer';
-import { useStories } from '@/shared/services/contentService';
-import { sections } from '@/user/config/home';
+import { useStories, useSettings } from '@/shared/services/contentService';
 
 // Row of tall story cards (swipe on mobile). Tap one to open the full-screen viewer.
 export default function Stories() {
   const [openIndex, setOpenIndex] = useState(null);
   const { stories: items } = useStories();
+  const { settings } = useSettings();
   if (!items.length) return null;
 
   return (
-    <Section id="stories" title={sections.stories.title} lead={sections.stories.lead}>
+    <Section id="stories" title={settings.storiesTitle} lead={settings.storiesLead}>
       {/* Mobile/tablet: swipeable strip bleeding to the screen edge. Desktop (lg+): cards share the row; scrolls if there are many. */}
       <ul className="-mx-[clamp(18px,8vw,160px)] flex snap-x snap-mandatory scroll-px-[clamp(18px,8vw,160px)] gap-4 overflow-x-auto px-[clamp(18px,8vw,160px)] pb-2 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
         {items.map((story, i) => (

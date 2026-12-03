@@ -117,15 +117,6 @@ export function makeOpsSeed(now = Date.now()) {
     };
   });
 
-  const coverageRequests = Array.from({ length: 7 }, (_, i) => ({
-    id: `cv${i + 1}`,
-    address: `${pick(STREETS)}, ${pick(DISTRICTS)}`,
-    email: i % 3 === 0 ? customers[i].email : '',
-    status: i < 3 ? 'new' : i < 5 ? 'contacted' : 'closed',
-    assignedTo: null,
-    notes: [],
-    createdAt: iso(now - i * 2.3 * DAY - Math.floor(r() * 6 * 3600000)),
-  }));
 
   // The demo super admin's password is in adminAuthService (DEMO_ADMIN)
   const admins = [
@@ -138,5 +129,5 @@ export function makeOpsSeed(now = Date.now()) {
     { id: 'l2', actor: 'Nusrat Jahan', action: 'Updated order status', target: `${orders[5]?.orderNo} → ${orders[5]?.status}`, at: iso(now - 2 * DAY) },
   ];
 
-  return { customers, orders, supportRequests, coverageRequests, admins, auditLogs };
+  return { customers, orders, supportRequests, admins, auditLogs };
 }

@@ -9,11 +9,10 @@ export const SERVICES = {
     label: 'Wherever you are',
     orderTitle: 'Order Mobile',
     short: 'Travel, camping, boats and more',
-    sub: 'Fast, reliable internet for travel, camping, boating and much more.',
   },
 };
 
-export const SETUP_PROMPT = 'TO OFFICIALLY SET UP STARLINK THROUGH US,';
+// Home page card texts + FAQ are edited in Admin → Site settings.
 
 // All 64 districts of Bangladesh
 export const DISTRICTS = [

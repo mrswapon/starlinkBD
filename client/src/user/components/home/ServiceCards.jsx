@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import DayScene from './DayScene';
 import { useSettings } from '@/shared/services/contentService';
-import { SERVICES, SETUP_PROMPT } from '@/user/config/setup';
+import { SERVICES } from '@/user/config/setup';
 import nightPhoto from '@/user/assets/hero-night.jpg';
 import styles from './hero.module.css';
 
@@ -60,7 +60,7 @@ export default function ServiceCards() {
         </div>
 
         <div>
-          <p className="mb-4 text-[clamp(1rem,1.5vw,1.2rem)] font-bold tracking-wide [text-shadow:0_1px_12px_rgba(0,0,0,.45)]">{SETUP_PROMPT}</p>
+          <p className="mb-4 text-[clamp(1rem,1.5vw,1.2rem)] font-bold tracking-wide [text-shadow:0_1px_12px_rgba(0,0,0,.45)]">{settings.setupPrompt}</p>
           <Link
             href="/start?service=home"
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-acc px-10 py-4 text-[1.05rem] font-bold text-accink shadow-lg transition-[filter] hover:brightness-[.94] sm:w-auto"
@@ -74,7 +74,7 @@ export default function ServiceCards() {
       <div className={styles.small}>
         <BoatArt className={styles.smallArt} />
         <div className="flex flex-col-reverse items-start justify-between gap-4 sm:flex-row">
-          <h2 className="text-[clamp(1.6rem,3vw,2.2rem)] leading-tight font-bold">{SERVICES.anywhere.label}</h2>
+          <h2 className="text-[clamp(1.6rem,3vw,2.2rem)] leading-tight font-bold">{settings.anywhereTitle}</h2>
           <Link
             href="/start?service=anywhere"
             aria-label={`Select ${SERVICES.anywhere.label}`}
@@ -83,7 +83,7 @@ export default function ServiceCards() {
             Select {chevron}
           </Link>
         </div>
-        <p className="max-w-xl text-white/90">{SERVICES.anywhere.sub}</p>
+        <p className="max-w-xl text-white/90">{settings.anywhereText}</p>
       </div>
     </section>
   );

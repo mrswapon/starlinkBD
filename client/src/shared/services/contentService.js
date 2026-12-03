@@ -282,7 +282,12 @@ export async function deleteStory(id) {
 export const moveStory = async (id, dir) => commit((db) => moveIn(db.stories, id, dir));
 
 // ── settings ─────────────────────────────────────────────────────────────────
-const SETTINGS_FIELDS = ['phone', 'email', 'office', 'hours', 'heroTitle', 'heroSubtitle', 'footerCopyright', 'footerNote'];
+const SETTINGS_FIELDS = [
+  'phone', 'email', 'office', 'hours', 'heroTitle', 'heroSubtitle', 'setupPrompt', 'anywhereTitle', 'anywhereText',
+  'plansTitle', 'plansLead', 'storiesTitle', 'storiesLead', 'contactTitle', 'contactLead', 'shopTitle', 'shopLead',
+  'orderInfo', 'orderImportant', 'orderArea', 'footerCopyright', 'footerNote',
+];
+const REQUIRED_SETTINGS = { plansTitle: 'the Plans heading', storiesTitle: 'the Stories heading', contactTitle: 'the Support heading', shopTitle: 'the Shop heading' };
 
 export async function saveSettings(input) {
   await delay();
@@ -292,8 +297,18 @@ export async function saveSettings(input) {
   const deliveryDays = Number(input.deliveryDays || 0);
   if (!Number.isInteger(shippingFee) || shippingFee < 0) throw fail('Enter the shipping fee in whole taka (0 for free).', 'shippingFee');
   if (!Number.isInteger(deliveryDays) || deliveryDays < 1 || deliveryDays > 60) throw fail('Enter delivery time in days (1–60).', 'deliveryDays');
+  if (!text(input.anywhereTitle)) throw fail('Enter a title for the second home page card.', 'anywhereTitle');
+  for (const [key, what] of Object.entries(REQUIRED_SETTINGS)) {
+    if (input[key] !== undefined && !text(input[key])) throw fail(`Enter ${what}.`, key);
+  }
+  const faqs = (Array.isArray(input.faqs) ? input.faqs : [])
+    .map((f) => ({ q: text(f.q).slice(0, 120), a: text(f.a).slice(0, 500) }))
+    .filter((f) => f.q || f.a);
+  if (faqs.some((f) => !f.q || !f.a)) throw fail('Each FAQ needs both a question and an answer.', 'faqs');
+  if (faqs.length > 8) throw fail('Use at most 8 FAQ items.', 'faqs');
   commit((db) => {
     for (const f of SETTINGS_FIELDS) db.settings[f] = text(input[f]);
+    db.settings.faqs = faqs;
     db.settings.shippingFee = shippingFee;
     db.settings.deliveryDays = deliveryDays;
     db.settings.updatedAt = now();

@@ -198,6 +198,13 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 - [x] Admin: plans have **upfront hardware cost** + **monthly kit fee**; Site settings → **Orders**: shipping & handling fee, delivery days; order page shows the plan's monthly fees and the full shipping address
 - [x] Home “Choose a plan” → **Order** opens /start with that plan selected
 
+### Admin ↔ website review ✅ (2026-12-03) — verdict: OK
+- [x] Every website feature is managed in the admin: home cards (title, subtitle, setup line, second card), plans (incl. hardware cost + kit fee), stories, products, categories, contact details, footer, shipping fee, delivery days, **FAQ (editable list, `{days}` placeholder)**
+- [x] Every website action reaches the admin: support form → Requests; registration → Customers; plan + cart checkout → Orders (with **Plan / Shop** label); admin status changes → customer My orders
+- [x] Section headings (Plans, Stories, Support, Shop) and the order page notes (information, bold important notes, service area) are editable in Site settings — no fixed website text left except the checkout's legal line
+- [x] Removed **Coverage checks** from the admin (the website stopped sending them when the address box was removed)
+- [x] Automated review: 38/38 checks passed, no console errors, all admin pages fit on phones
+
 ### Phase 4: Backend (Express + MongoDB)
 - [ ] Server setup: security middleware (helmet, CORS, rate limit, mongo-sanitize, hpp), error handler, Zod validation, logger
 - [ ] Models from §5, seed script for the first super admin
