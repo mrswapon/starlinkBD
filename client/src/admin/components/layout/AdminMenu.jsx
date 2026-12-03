@@ -7,6 +7,7 @@ import Icon from '@/admin/components/ui/Icon';
 import { useAdminAuth, ROLE_LABELS } from '@/admin/auth/useAdminAuth';
 import { useAdminHref } from '@/admin/context/AdminPathContext';
 import { initials } from '@/shared/utils/initials';
+import { useT } from '@/shared/i18n/createI18n';
 
 // Topbar: avatar + name + role, dropdown with My account / Sign out
 export default function AdminMenu() {
@@ -14,6 +15,7 @@ export default function AdminMenu() {
   const href = useAdminHref();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const t = useT();
   const ref = useRef(null);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function AdminMenu() {
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{initials(admin.name)}</span>
         <span className="hidden text-left leading-tight sm:block">
           <span className="block text-sm font-semibold text-slate-900">{admin.name}</span>
-          <span className="block text-xs text-slate-500">{ROLE_LABELS[admin.role]}</span>
+          <span className="block text-xs text-slate-500">{t(ROLE_LABELS[admin.role])}</span>
         </span>
         <Icon name="chevronDown" size={16} className="text-slate-500" />
       </button>
@@ -61,10 +63,10 @@ export default function AdminMenu() {
           </div>
           <div className="p-1.5">
             <Link role="menuitem" href={href('/account')} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100">
-              <Icon name="user" size={18} /> My account
+              <Icon name="user" size={18} /> {t('My account')}
             </Link>
             <button role="menuitem" type="button" onClick={signOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50">
-              <Icon name="logout" size={18} /> Sign out
+              <Icon name="logout" size={18} /> {t('Sign out')}
             </button>
           </div>
         </div>

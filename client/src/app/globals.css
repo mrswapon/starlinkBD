@@ -11,7 +11,7 @@
   --color-accink: #1a1204;
   --color-band: #0d1522;
 
-  --font-sans: var(--font-barlow), "Segoe UI", Roboto, Arial, sans-serif;
+  --font-sans: var(--font-barlow), var(--font-bengali), "Segoe UI", Roboto, Arial, sans-serif;
   --font-bn: var(--font-bengali), sans-serif;
 }
 

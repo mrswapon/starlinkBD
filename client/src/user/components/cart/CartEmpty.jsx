@@ -1,16 +1,20 @@
+'use client';
+
 import Link from 'next/link';
 import { closeCart } from '@/user/cart/cartStore';
+import { useT } from '@/shared/i18n/createI18n';
 
 export default function CartEmpty() {
+  const t = useT();
   return (
     <div className="flex flex-col items-center py-12 text-center">
       <span className="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-acc/15 text-acc">
         <CartIcon size={30} />
       </span>
-      <p className="text-lg font-bold">Your cart is empty</p>
-      <p className="mt-1 text-mute">Browse kits, routers and accessories.</p>
+      <p className="text-lg font-bold">{t('Your cart is empty')}</p>
+      <p className="mt-1 text-mute">{t('Browse kits, routers and accessories.')}</p>
       <Link href="/shop" onClick={closeCart} className="mt-6 rounded-lg bg-acc px-6 py-3 font-semibold text-accink hover:brightness-[.94]">
-        Go to shop
+        {t('Go to shop')}
       </Link>
     </div>
   );

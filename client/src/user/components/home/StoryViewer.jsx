@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import StoryCover from './StoryCover';
+import { useT } from '@/shared/i18n/createI18n';
 
 const DURATION = 5000; // ms per photo
 
@@ -15,6 +16,7 @@ const HOLD_MS = 180; // press longer than this = pause, shorter = tap
 // Tap left/right = previous/next · press and hold = pause (release resumes)
 // Pause button / Space = pause until resumed · arrows · Esc closes.
 export default function StoryViewer({ items, startIndex, onClose }) {
+  const t = useT();
   const [pos, setPos] = useState({ story: startIndex, slide: 0 });
   const [held, setHeld] = useState(false); // press-and-hold
   const [manual, setManual] = useState(false); // pause button / Space
@@ -97,7 +99,7 @@ export default function StoryViewer({ items, startIndex, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${story.title}${slides.length > 1 ? `, photo ${pos.slide + 1} of ${slides.length}` : ''}`}
+      aria-label={`${story.title}${slides.length > 1 ? t(', photo {n} of {total}', { n: pos.slide + 1, total: slides.length }) : ''}`}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-sm"
       onClick={onClose}
     >
@@ -131,13 +133,13 @@ export default function StoryViewer({ items, startIndex, onClose }) {
         <div className="absolute inset-x-3 top-[calc(26px+env(safe-area-inset-top,0px))] flex items-center justify-between">
           <span className="flex items-center gap-2 text-sm font-semibold text-white/90" aria-live="polite">
             {slides.length > 1 && `${pos.slide + 1} / ${slides.length}`}
-            {paused && <span className="rounded-full bg-black/45 px-2 py-0.5 text-xs backdrop-blur">Paused</span>}
+            {paused && <span className="rounded-full bg-black/45 px-2 py-0.5 text-xs backdrop-blur">{t('Paused')}</span>}
           </span>
           <span className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setManual((m) => !m)}
-              aria-label={manual ? 'Play story' : 'Pause story'}
+              aria-label={manual ? t('Play story') : t('Pause story')}
               aria-pressed={manual}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15"
             >
@@ -149,7 +151,7 @@ export default function StoryViewer({ items, startIndex, onClose }) {
               ref={closeRef}
               type="button"
               onClick={onClose}
-              aria-label="Close story"
+              aria-label={t('Close story')}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -160,8 +162,8 @@ export default function StoryViewer({ items, startIndex, onClose }) {
         </div>
 
         {/* Tap zones: quick press = previous/next, press and hold = pause */}
-        <TapZone label="Previous photo" onTap={prev} onHold={setHeld} className="left-0 w-1/3" />
-        <TapZone label="Next photo" onTap={next} onHold={setHeld} className="right-0 w-2/3" />
+        <TapZone label={t('Previous photo')} onTap={prev} onHold={setHeld} className="left-0 w-1/3" />
+        <TapZone label={t('Next photo')} onTap={next} onHold={setHeld} className="right-0 w-2/3" />
 
         {/* Text */}
         <div className="absolute inset-x-0 bottom-0 p-6 pb-[calc(28px+env(safe-area-inset-bottom,0px))]">
@@ -174,7 +176,7 @@ export default function StoryViewer({ items, startIndex, onClose }) {
               {...(story.link.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               className="relative z-10 mt-4 inline-block rounded-lg bg-acc px-5 py-2.5 font-semibold text-accink"
             >
-              Learn more
+              {t('Learn more')}
             </a>
           )}
         </div>

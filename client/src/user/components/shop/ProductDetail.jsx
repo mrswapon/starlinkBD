@@ -9,22 +9,24 @@ import AddToCart from './AddToCart';
 import { useProduct, useProducts } from '@/shared/services/contentService';
 import { formatPrice } from '@/shared/utils/format';
 import { cn } from '@/shared/utils/cn';
+import { useI18n } from '@/shared/i18n/createI18n';
 
 // Product page. Data: Admin → Products (published only).
 export default function ProductDetail({ slug }) {
-  const { product, ready } = useProduct(slug);
-  const { products } = useProducts();
+  const { lang, t } = useI18n();
+  const { product, ready } = useProduct(slug, { lang });
+  const { products } = useProducts({ lang });
   const [active, setActive] = useState(0);
 
   if (!product) {
     // Server render / first paint for products added in the admin -> skeleton until the store loads
-    if (!ready) return <Section><div className="h-96 animate-pulse rounded-2xl bg-card" aria-label="Loading product" /></Section>;
+    if (!ready) return <Section><div className="h-96 animate-pulse rounded-2xl bg-card" aria-label={t('Loading product')} /></Section>;
     return (
       <Section>
         <div className="rounded-2xl border border-line bg-card p-10 text-center">
-          <h1 className="text-2xl font-bold">Product not found</h1>
-          <p className="mt-2 text-mute">It may have been removed or is no longer available.</p>
-          <Link href="/shop" className="mt-6 inline-block font-semibold text-acc hover:underline">← Back to shop</Link>
+          <h1 className="text-2xl font-bold">{t('Product not found')}</h1>
+          <p className="mt-2 text-mute">{t('It may have been removed or is no longer available.')}</p>
+          <Link href="/shop" className="mt-6 inline-block font-semibold text-acc hover:underline">← {t('Back to shop')}</Link>
         </div>
       </Section>
     );
@@ -38,8 +40,8 @@ export default function ProductDetail({ slug }) {
   return (
     <>
       <Section className="pt-8 sm:pt-12">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-mute">
-          <Link href="/shop" className="hover:text-ink">Shop</Link>
+        <nav aria-label={t('Breadcrumb')} className="mb-6 text-sm text-mute">
+          <Link href="/shop" className="hover:text-ink">{t('Shop')}</Link>
           <span className="mx-2">/</span>
           <span className="text-ink">{product.name}</span>
         </nav>
@@ -54,7 +56,7 @@ export default function ProductDetail({ slug }) {
                     <button
                       type="button"
                       onClick={() => setActive(i)}
-                      aria-label={`Show image ${i + 1}`}
+                      aria-label={t('Show image {n}', { n: i + 1 })}
                       aria-current={i === active}
                       className={cn('block overflow-hidden rounded-lg border-2', i === active ? 'border-acc' : 'border-transparent opacity-70 hover:opacity-100')}
                     >
@@ -71,7 +73,7 @@ export default function ProductDetail({ slug }) {
             <h1 className="mt-2 text-[clamp(1.9rem,4vw,2.8rem)] leading-tight font-bold">{product.name}</h1>
             <p className="mt-4 text-3xl font-bold">{formatPrice(product.price)}</p>
             <p className={`mt-2 text-sm font-medium ${product.inStock ? 'text-green-300' : 'text-red-300'}`}>
-              {product.inStock ? '● In stock — delivery in 2–5 days' : '● Out of stock'}
+              ● {product.inStock ? t('In stock — delivery in 2–5 days') : t('Out of stock')}
             </p>
 
             {product.description && <p className="mt-6 text-mute">{product.description}</p>}
@@ -90,8 +92,8 @@ export default function ProductDetail({ slug }) {
             <AddToCart product={product} />
 
             <div className="mt-8 grid grid-cols-2 gap-3 border-t border-line pt-6 text-sm text-mute">
-              {['Delivery across Bangladesh', 'Installation available', '1-year local warranty', 'Bangla & English support'].map((t) => (
-                <span key={t} className="flex gap-2"><span className="text-acc">✓</span>{t}</span>
+              {['Delivery across Bangladesh', 'Installation available', '1-year local warranty', 'Bangla & English support'].map((item) => (
+                <span key={item} className="flex gap-2"><span className="text-acc">✓</span>{t(item)}</span>
               ))}
             </div>
           </div>

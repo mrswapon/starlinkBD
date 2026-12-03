@@ -25,6 +25,21 @@ function fail(message, field) {
   return e;
 }
 
+// ── languages ────────────────────────────────────────────────────────────────
+// Bangla versions live next to the English field with a `Bn` suffix
+// (nameBn, descriptionBn, highlightsBn ...). Website hooks take { lang };
+// with 'bn' the Bangla value is used when it is filled in, else the English one.
+const filled = (v) => (Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : v != null);
+
+export function localize(item, lang) {
+  if (!item || lang !== 'bn') return item;
+  const out = { ...item };
+  for (const [k, v] of Object.entries(item)) {
+    if (k.endsWith('Bn') && filled(v)) out[k.slice(0, -2)] = v;
+  }
+  return out;
+}
+
 // ── reading ──────────────────────────────────────────────────────────────────
 export function useDb() {
   const db = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
@@ -32,33 +47,33 @@ export function useDb() {
 }
 
 // Adds derived fields used everywhere: category, inStock, cover
-function enrich(p, categories) {
-  const category = categories.find((c) => c.id === p.categoryId) ?? null;
-  return { ...p, category, inStock: p.stockQty > 0, cover: p.images?.[0]?.url ?? null };
+function enrich(p, categories, lang) {
+  const category = localize(categories.find((c) => c.id === p.categoryId) ?? null, lang);
+  return { ...localize(p, lang), category, inStock: p.stockQty > 0, cover: p.images?.[0]?.url ?? null };
 }
 
-export function useCategories() {
+export function useCategories({ lang } = {}) {
   const { db, ready } = useDb();
-  const categories = useMemo(() => [...db.categories].sort(bySort), [db.categories]);
+  const categories = useMemo(() => [...db.categories].sort(bySort).map((c) => localize(c, lang)), [db.categories, lang]);
   return { categories, ready };
 }
 
 // { all: true } includes drafts (admin)
-export function useProducts({ all = false } = {}) {
+export function useProducts({ all = false, lang } = {}) {
   const { db, ready } = useDb();
   const products = useMemo(() => {
     const list = all ? db.products : db.products.filter((p) => p.status === 'published');
-    return [...list].sort(bySort).map((p) => enrich(p, db.categories));
-  }, [db.products, db.categories, all]);
+    return [...list].sort(bySort).map((p) => enrich(p, db.categories, lang));
+  }, [db.products, db.categories, all, lang]);
   return { products, ready };
 }
 
-export function useProduct(slug) {
+export function useProduct(slug, { lang } = {}) {
   const { db, ready } = useDb();
   const product = useMemo(() => {
     const p = db.products.find((x) => x.slug === slug && x.status === 'published');
-    return p ? enrich(p, db.categories) : null;
-  }, [db.products, db.categories, slug]);
+    return p ? enrich(p, db.categories, lang) : null;
+  }, [db.products, db.categories, slug, lang]);
   return { product, ready };
 }
 
@@ -69,20 +84,20 @@ export function useProductById(id) {
 }
 
 // Sync lookup for non-React code (cart). Published only.
-export function getPublishedProduct(slug) {
+export function getPublishedProduct(slug, lang) {
   const db = readDb();
   const p = db.products.find((x) => x.slug === slug && x.status === 'published');
-  return p ? enrich(p, db.categories) : null;
+  return p ? enrich(p, db.categories, lang) : null;
 }
 
 // Plans saved before hardware pricing existed: no hardware cost, no kit fee
 export const withPlanDefaults = (p) => ({ hardwareUpfront: 0, kitMonthly: 0, ...p });
 
-export function usePlans({ all = false } = {}) {
+export function usePlans({ all = false, lang } = {}) {
   const { db, ready } = useDb();
   const plans = useMemo(
-    () => [...(all ? db.plans : db.plans.filter((p) => p.status === 'published'))].sort(bySort).map(withPlanDefaults),
-    [db.plans, all]
+    () => [...(all ? db.plans : db.plans.filter((p) => p.status === 'published'))].sort(bySort).map((p) => localize(withPlanDefaults(p), lang)),
+    [db.plans, all, lang]
   );
   return { plans, ready };
 }
@@ -95,19 +110,25 @@ export function normalizeStory(s) {
 }
 
 // Website: published stories. Admin: { all: true }
-export function useStories({ all = false } = {}) {
+export function useStories({ all = false, lang } = {}) {
   const { db, ready } = useDb();
   const stories = useMemo(() => {
-    const sorted = [...db.stories].sort(bySort).map(normalizeStory);
+    const sorted = [...db.stories].sort(bySort).map((s) => localize(normalizeStory(s), lang));
     return all ? sorted : sorted.filter((s) => s.status === 'published');
-  }, [db.stories, all]);
+  }, [db.stories, all, lang]);
   return { stories, ready };
 }
 
 // Settings saved before a field existed fall back to the seed default
-export function useSettings() {
+// { lang: 'bn' } -> Bangla texts from settings.bn where filled in (website)
+export function useSettings({ lang } = {}) {
   const { db, ready } = useDb();
-  const settings = useMemo(() => ({ ...SEED.settings, ...db.settings }), [db.settings]);
+  const settings = useMemo(() => {
+    const base = { ...SEED.settings, ...db.settings };
+    if (lang !== 'bn') return base;
+    const bn = Object.fromEntries(Object.entries(base.bn ?? {}).filter(([, v]) => filled(v)));
+    return { ...base, ...bn };
+  }, [db.settings, lang]);
   return { settings, ready };
 }
 
@@ -164,6 +185,9 @@ export async function saveProduct(input) {
       categoryId: input.categoryId,
       description: text(input.description),
       highlights: cleanList(input.highlights),
+      nameBn: text(input.nameBn),
+      descriptionBn: text(input.descriptionBn),
+      highlightsBn: cleanList(input.highlightsBn),
       featured: !!input.featured,
       status: input.status === 'draft' ? 'draft' : 'published',
       images: (input.images ?? []).slice(0, 8),
@@ -180,7 +204,7 @@ export async function deleteProduct(id) {
 }
 
 // ── categories ───────────────────────────────────────────────────────────────
-export async function saveCategory({ id, name }) {
+export async function saveCategory({ id, name, nameBn }) {
   await delay(200);
   const clean = text(name);
   const slug = slugify(clean);
@@ -188,7 +212,7 @@ export async function saveCategory({ id, name }) {
   let saved;
   commit((db) => {
     if (db.categories.some((c) => c.slug === slug && c.id !== id)) throw fail('A category with this name already exists.', 'name');
-    saved = upsert(db.categories, { ...(id ? { id } : {}), name: clean, slug }, 'c');
+    saved = upsert(db.categories, { ...(id ? { id } : {}), name: clean, slug, ...(nameBn !== undefined ? { nameBn: text(nameBn) } : {}) }, 'c');
   });
   return saved;
 }
@@ -221,6 +245,9 @@ export async function savePlan(input) {
       ...(input.id ? { id: input.id } : {}),
       title,
       description: text(input.description),
+      titleBn: text(input.titleBn),
+      descriptionBn: text(input.descriptionBn),
+      featuresBn: cleanList(input.featuresBn),
       price,
       billingPeriod: input.billingPeriod === 'year' ? 'year' : 'month',
       ctaType: input.ctaType === 'quote' ? 'quote' : 'order',
@@ -260,6 +287,8 @@ export async function saveStory(input) {
       ...(input.id ? { id: input.id } : {}),
       title,
       caption: text(input.caption),
+      titleBn: text(input.titleBn),
+      captionBn: text(input.captionBn),
       link,
       images,
       // fallback background when a story has no images (chosen automatically)
@@ -284,7 +313,7 @@ export const moveStory = async (id, dir) => commit((db) => moveIn(db.stories, id
 // ── settings ─────────────────────────────────────────────────────────────────
 const SETTINGS_FIELDS = [
   'phone', 'email', 'office', 'hours', 'heroTitle', 'heroSubtitle', 'setupPrompt', 'anywhereTitle', 'anywhereText',
-  'plansTitle', 'plansLead', 'storiesTitle', 'storiesLead', 'contactTitle', 'contactLead', 'shopTitle', 'shopLead',
+  'heroHeadline', 'heroPoints', 'plansTitle', 'plansLead', 'storiesTitle', 'storiesLead', 'contactTitle', 'contactLead', 'shopTitle', 'shopLead',
   'orderInfo', 'orderImportant', 'orderArea', 'footerCopyright', 'footerNote',
 ];
 const REQUIRED_SETTINGS = { plansTitle: 'the Plans heading', storiesTitle: 'the Stories heading', contactTitle: 'the Support heading', shopTitle: 'the Shop heading' };
@@ -306,9 +335,27 @@ export async function saveSettings(input) {
     .filter((f) => f.q || f.a);
   if (faqs.some((f) => !f.q || !f.a)) throw fail('Each FAQ needs both a question and an answer.', 'faqs');
   if (faqs.length > 8) throw fail('Use at most 8 FAQ items.', 'faqs');
+  const heroQuestions = (Array.isArray(input.heroQuestions) ? input.heroQuestions : [])
+    .map((f) => ({ q: text(f.q).slice(0, 60), a: text(f.a).slice(0, 600) }))
+    .filter((f) => f.q || f.a);
+  if (heroQuestions.some((f) => !f.q || !f.a)) throw fail('Each home page question needs both a question and an answer.', 'heroQuestions');
+  if (heroQuestions.length > 3) throw fail('Use at most 3 home page questions.', 'heroQuestions');
+  // Bangla texts: optional, same fields (empty = English shown)
+  const inBn = input.bn ?? {};
+  const qa = (list, qMax, aMax) => (Array.isArray(list) ? list : [])
+    .map((f) => ({ q: text(f.q).slice(0, qMax), a: text(f.a).slice(0, aMax) }))
+    .filter((f) => f.q || f.a);
+  const bnFaqs = qa(inBn.faqs, 120, 500);
+  const bnQuestions = qa(inBn.heroQuestions, 60, 600);
+  if (bnFaqs.some((f) => !f.q || !f.a)) throw fail('Each Bangla FAQ needs both a question and an answer.', 'faqs');
+  if (bnQuestions.some((f) => !f.q || !f.a)) throw fail('Each Bangla home page question needs both a question and an answer.', 'heroQuestions');
+  if (bnFaqs.length > 8 || bnQuestions.length > 3) throw fail('Too many Bangla questions.', 'faqs');
+  const bn = { ...Object.fromEntries(SETTINGS_FIELDS.map((f) => [f, text(inBn[f])])), faqs: bnFaqs, heroQuestions: bnQuestions };
   commit((db) => {
+    db.settings.bn = bn;
     for (const f of SETTINGS_FIELDS) db.settings[f] = text(input[f]);
     db.settings.faqs = faqs;
+    db.settings.heroQuestions = heroQuestions;
     db.settings.shippingFee = shippingFee;
     db.settings.deliveryDays = deliveryDays;
     db.settings.updatedAt = now();

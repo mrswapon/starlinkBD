@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react';
 import { getPublishedProduct as getProduct, useProducts } from '@/shared/services/contentService';
+import { useLang } from '@/shared/i18n/createI18n';
 
 // Global cart store, saved in localStorage (works for guests, syncs across tabs).
 // Only { slug, qty } is stored — names and PRICES always come from the catalog,
@@ -97,7 +98,7 @@ export function closeCart() {
 // ── hook ─────────────────────────────────────────────────────────────────────
 export function useCart() {
   const snap = useSyncExternalStore(subscribe, () => state, () => SERVER);
-  const { products } = useProducts(); // re-derive when admin changes products/prices
+  const { products } = useProducts({ lang: useLang() }); // re-derive when admin changes products/prices; names in the visitor's language
 
   const derived = useMemo(() => {
     const lines = snap.items

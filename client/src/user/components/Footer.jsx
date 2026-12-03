@@ -1,10 +1,11 @@
 'use client';
 
 import { useSettings } from '@/shared/services/contentService';
+import { useLang } from '@/shared/i18n/createI18n';
 
 // Footer text (editable in Admin → Site settings)
 export default function Footer() {
-  const { settings } = useSettings();
+  const { settings } = useSettings({ lang: useLang() });
   return (
     <footer
       id="company"

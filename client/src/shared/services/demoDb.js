@@ -31,13 +31,31 @@ function migrateOrders(orders = []) {
   });
 }
 
+// v3 -> v4: add the Bangla texts of the starting content (only where missing,
+// so the admin's own edits are kept)
+function addBangla(raw) {
+  const next = { ...raw, version: SEED.version };
+  for (const key of ['categories', 'products', 'plans', 'stories']) {
+    next[key] = (raw[key] ?? []).map((item) => {
+      const seed = SEED[key].find((x) => x.id === item.id);
+      if (!seed) return item;
+      const extra = {};
+      for (const [k, v] of Object.entries(seed)) if (k.endsWith('Bn') && item[k] === undefined) extra[k] = structuredClone(v);
+      return { ...item, ...extra };
+    });
+  }
+  next.settings = { ...raw.settings, bn: raw.settings?.bn ?? structuredClone(SEED.settings.bn) };
+  return next;
+}
+
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
     if (raw?.version === SEED.version) return raw;
     // keep the admin's content when upgrading older demo data
-    if (raw?.version === 2) return { ...raw, orders: migrateOrders(raw.orders), version: SEED.version };
-    if (raw?.version === 1) return { ...raw, ...makeOpsSeed(), version: SEED.version };
+    if (raw?.version === 3) return addBangla(raw);
+    if (raw?.version === 2) return addBangla({ ...raw, orders: migrateOrders(raw.orders) });
+    if (raw?.version === 1) return addBangla({ ...raw, ...makeOpsSeed() });
   } catch {}
   return fresh();
 }

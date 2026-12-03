@@ -3,11 +3,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Button from './Button';
 import Icon from './Icon';
+import { useT } from '@/shared/i18n/createI18n';
 
 // Accessible dialog: Esc / overlay closes, focus moves inside, page scroll locked.
 export function Modal({ open, onClose, title, description, children, footer, size = 'md' }) {
   const panel = useRef(null);
   const titleId = useId();
+  const t = useT();
   // Latest onClose without re-running the effect (parents often pass a new function each render)
   const closeRef = useRef(onClose);
   useEffect(() => {
@@ -45,7 +47,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             <h2 id={titleId} className="text-lg font-semibold text-slate-900">{title}</h2>
             {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="-m-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
+          <button type="button" onClick={onClose} aria-label={t('Close')} className="-m-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
             <Icon name="close" size={18} />
           </button>
         </div>
@@ -57,7 +59,8 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 }
 
 // "Are you sure?" dialog. onConfirm may be async — the button shows a spinner.
-export function ConfirmDialog({ open, onClose, onConfirm, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'danger' }) {
+export function ConfirmDialog({ open, onClose, onConfirm, title, message, confirmLabel, cancelLabel, tone = 'danger' }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   async function confirm() {
     setBusy(true);
@@ -77,8 +80,8 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
       size="sm"
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={busy} data-autofocus>{cancelLabel}</Button>
-          <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={confirm} loading={busy}>{confirmLabel}</Button>
+          <Button variant="secondary" onClick={onClose} disabled={busy} data-autofocus>{cancelLabel ?? t('Cancel')}</Button>
+          <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={confirm} loading={busy}>{confirmLabel ?? t('Confirm')}</Button>
         </>
       }
     />

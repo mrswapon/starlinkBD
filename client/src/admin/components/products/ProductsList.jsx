@@ -14,6 +14,7 @@ import { useAdminHref } from '@/admin/context/AdminPathContext';
 import { useProducts, useCategories, deleteProduct } from '@/shared/services/contentService';
 import { formatPrice } from '@/shared/utils/format';
 import { cn } from '@/shared/utils/cn';
+import { useT } from '@/shared/i18n/createI18n';
 
 const PAGE_SIZE = 10;
 const selectCls = 'rounded-lg border border-slate-300 bg-white py-2.5 pr-9 pl-3 text-sm shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none appearance-none';
@@ -34,6 +35,7 @@ export default function ProductsList() {
   const router = useRouter();
   const href = useAdminHref();
   const toast = useToast();
+  const t = useT();
   const { products, ready } = useProducts({ all: true });
   const { categories } = useCategories();
   const [q, setQ] = useState('');
@@ -47,7 +49,7 @@ export default function ProductsList() {
     const term = q.trim().toLowerCase();
     const list = products.filter(
       (p) =>
-        (!term || p.name.toLowerCase().includes(term) || p.slug.includes(term)) &&
+        (!term || p.name.toLowerCase().includes(term) || (p.nameBn ?? '').toLowerCase().includes(term) || p.slug.includes(term)) &&
         (cat === 'all' || p.categoryId === cat) &&
         (status === 'all' || (status === 'out' ? p.stockQty === 0 : p.status === status))
     );
@@ -72,7 +74,7 @@ export default function ProductsList() {
   const columns = [
     {
       key: 'name',
-      header: 'Product',
+      header: t('Product'),
       primary: true,
       render: (p) => (
         <span className="flex items-center gap-3">
@@ -91,33 +93,33 @@ export default function ProductsList() {
         </span>
       ),
     },
-    { key: 'category', header: 'Category', render: (p) => p.category?.name ?? '—' },
-    { key: 'price', header: 'Price', align: 'right', render: (p) => formatPrice(p.price) },
+    { key: 'category', header: t('Category'), render: (p) => p.category?.name ?? '—' },
+    { key: 'price', header: t('Price'), align: 'right', render: (p) => formatPrice(p.price) },
     {
       key: 'stock',
-      header: 'Stock',
+      header: t('Stock'),
       align: 'right',
-      render: (p) => (p.stockQty === 0 ? <Badge tone="red">Out of stock</Badge> : <span className={p.stockQty < 5 ? 'font-semibold text-amber-700' : ''}>{p.stockQty}</span>),
+      render: (p) => (p.stockQty === 0 ? <Badge tone="red">{t('Out of stock')}</Badge> : <span className={p.stockQty < 5 ? 'font-semibold text-amber-700' : ''}>{p.stockQty}</span>),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('Status'),
       render: (p) => (
         <span className="inline-flex flex-wrap gap-1">
-          <Badge tone={p.status === 'published' ? 'green' : 'gray'}>{p.status === 'published' ? 'Published' : 'Draft'}</Badge>
-          {p.featured && <Badge tone="amber">Featured</Badge>}
+          <Badge tone={p.status === 'published' ? 'green' : 'gray'}>{p.status === 'published' ? t('Published') : t('Draft')}</Badge>
+          {p.featured && <Badge tone="amber">{t('Featured')}</Badge>}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: <span className="sr-only">Actions</span>,
+      header: <span className="sr-only">{t('Actions')}</span>,
       align: 'right',
       render: (p) => (
         <span className="inline-flex gap-1" onClick={(e) => e.stopPropagation()}>
-          <Button size="sm" variant="ghost" icon="edit" href={href(`/products/${p.id}`)} aria-label={`Edit ${p.name}`}>Edit</Button>
-          <Button size="sm" variant="ghost" icon="trash" onClick={() => setToDelete(p)} aria-label={`Delete ${p.name}`} className="text-red-600 hover:bg-red-50">
-            <span className="sr-only md:not-sr-only">Delete</span>
+          <Button size="sm" variant="ghost" icon="edit" href={href(`/products/${p.id}`)} aria-label={t('Edit {name}', { name: p.name })}>{t('Edit')}</Button>
+          <Button size="sm" variant="ghost" icon="trash" onClick={() => setToDelete(p)} aria-label={t('Delete {name}', { name: p.name })} className="text-red-600 hover:bg-red-50">
+            <span className="sr-only md:not-sr-only">{t('Delete')}</span>
           </Button>
         </span>
       ),
@@ -127,30 +129,30 @@ export default function ProductsList() {
   return (
     <>
       <PageHeader
-        title="Products"
-        description="Products shown in the website shop."
-        actions={<Button href={href('/products/new')} icon="plus">Add product</Button>}
+        title={t('Products')}
+        description={t('Products shown in the website shop.')}
+        actions={<Button href={href('/products/new')} icon="plus">{t('Add product')}</Button>}
       />
 
       <Card bodyClassName="p-0">
         <div className="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
-          <SearchInput value={q} onChange={filterChange(setQ)} placeholder="Search by name or URL" label="Search products" className="sm:col-span-2 lg:col-span-1" />
-          <FilterSelect label="Category" value={cat} onChange={filterChange(setCat)} options={[{ value: 'all', label: 'All categories' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} />
-          <FilterSelect label="Status" value={status} onChange={filterChange(setStatus)} options={[{ value: 'all', label: 'All statuses' }, { value: 'published', label: 'Published' }, { value: 'draft', label: 'Draft' }, { value: 'out', label: 'Out of stock' }]} />
-          <FilterSelect label="Sort" value={sort} onChange={setSort} options={[{ value: 'order', label: 'Shop order' }, { value: 'updated', label: 'Recently updated' }, { value: 'name', label: 'Name A–Z' }, { value: 'priceAsc', label: 'Price: low to high' }, { value: 'priceDesc', label: 'Price: high to low' }]} />
+          <SearchInput value={q} onChange={filterChange(setQ)} placeholder={t('Search by name or URL')} label={t('Search products')} className="sm:col-span-2 lg:col-span-1" />
+          <FilterSelect label={t('Category')} value={cat} onChange={filterChange(setCat)} options={[{ value: 'all', label: t('All categories') }, ...categories.map((c) => ({ value: c.id, label: c.name }))]} />
+          <FilterSelect label={t('Status')} value={status} onChange={filterChange(setStatus)} options={[{ value: 'all', label: t('All statuses') }, { value: 'published', label: t('Published') }, { value: 'draft', label: t('Draft') }, { value: 'out', label: t('Out of stock') }]} />
+          <FilterSelect label={t('Sort')} value={sort} onChange={setSort} options={[{ value: 'order', label: t('Shop order') }, { value: 'updated', label: t('Recently updated') }, { value: 'name', label: t('Name A–Z') }, { value: 'priceAsc', label: t('Price: low to high') }, { value: 'priceDesc', label: t('Price: high to low') }]} />
         </div>
 
         <DataTable
           columns={columns}
           rows={rows}
           loading={!ready}
-          caption="Products"
+          caption={t('Products')}
           onRowClick={(p) => router.push(href(`/products/${p.id}`))}
           empty={
             products.length === 0 ? (
-              <EmptyState icon="box" title="No products yet" description="Add your first product to show it in the shop." action={<Button href={href('/products/new')} icon="plus">Add product</Button>} />
+              <EmptyState icon="box" title={t('No products yet')} description={t('Add your first product to show it in the shop.')} action={<Button href={href('/products/new')} icon="plus">{t('Add product')}</Button>} />
             ) : (
-              <EmptyState icon="search" title="No products match" description="Try a different search or filter." />
+              <EmptyState icon="search" title={t('No products match')} description={t('Try a different search or filter.')} />
             )
           }
         />
@@ -160,12 +162,13 @@ export default function ProductsList() {
       <ConfirmDialog
         open={!!toDelete}
         onClose={() => setToDelete(null)}
-        title={`Delete “${toDelete?.name}”?`}
-        message="It will be removed from the shop and from customers’ carts. This can’t be undone. To hide it instead, set it to Draft."
-        confirmLabel="Delete product"
+        title={t('Delete “{name}”?', { name: toDelete?.name })}
+        message={t('It will be removed from the shop and from customers’ carts. This can’t be undone. To hide it instead, set it to Draft.')}
+        confirmLabel={t('Delete product')}
+        cancelLabel={t('Cancel')}
         onConfirm={async () => {
           await deleteProduct(toDelete.id);
-          toast({ title: 'Product deleted', description: toDelete.name });
+          toast({ title: t('Product deleted'), description: toDelete.name });
         }}
       />
     </>

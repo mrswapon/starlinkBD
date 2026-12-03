@@ -9,6 +9,8 @@ import Avatar from '@/user/components/ui/Avatar';
 import UserMenu from '@/user/components/UserMenu';
 import CartButton from '@/user/components/cart/CartButton';
 import { cn } from '@/shared/utils/cn';
+import LanguageSwitch from '@/shared/components/LanguageSwitch';
+import { useT } from '@/shared/i18n/createI18n';
 
 // Fixed "floating" header with a frosted-glass background.
 // Guest: one "Sign in" button. Signed in: avatar + name with a dropdown.
@@ -20,6 +22,7 @@ export default function Navbar() {
   const isHome = pathname === '/';
   const router = useRouter();
   const { status, user, logout } = useAuth();
+  const t = useT();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -52,7 +55,7 @@ export default function Navbar() {
             <span className="ml-2.5 hidden font-bn text-[.85rem] tracking-normal opacity-85 min-[861px]:inline">বাংলাদেশ</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden flex-1 gap-1.5 min-[861px]:flex">
+          <nav aria-label={t('Main')} className="hidden flex-1 gap-1.5 min-[861px]:flex">
             {userNav.map((item) => (
               <Link
                 key={item.label}
@@ -60,7 +63,7 @@ export default function Navbar() {
                 aria-current={item.match && pathname.startsWith(item.match) ? 'page' : undefined}
                 className={cn('rounded-lg px-3.5 py-2 font-medium whitespace-nowrap hover:bg-white/20', item.match && pathname.startsWith(item.match) && 'bg-white/20')}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             ))}
           </nav>
@@ -68,10 +71,11 @@ export default function Navbar() {
           {/* Desktop account area */}
           <div className="ml-auto hidden items-center gap-2 min-[861px]:flex">
             <CartButton />
+            <LanguageSwitch />
             {status === 'loading' && <span className="h-10 w-28 animate-pulse rounded-full bg-white/10" aria-hidden="true" />}
             {status === 'guest' && (
               <Link href={signInHref} className="rounded-lg bg-acc px-5 py-2 font-semibold whitespace-nowrap text-accink hover:brightness-[.94]">
-                Sign in
+                {t('Sign in')}
               </Link>
             )}
             {status === 'authenticated' && <UserMenu user={user} />}
@@ -80,15 +84,16 @@ export default function Navbar() {
           {/* Mobile: avatar shortcut + hamburger */}
           <div className="ml-auto flex items-center gap-1 min-[861px]:hidden">
             <CartButton />
+            <LanguageSwitch />
             {status === 'authenticated' && (
-              <Link href="/profile" aria-label="My profile" className="inline-flex h-11 w-11 items-center justify-center rounded-full">
+              <Link href="/profile" aria-label={t('My profile')} className="inline-flex h-11 w-11 items-center justify-center rounded-full">
                 <Avatar name={user.name} size={32} />
               </Link>
             )}
             <button
               type="button"
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/20"
-              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-label={open ? t('Close menu') : t('Open menu')}
               aria-expanded={open}
               aria-controls="mobile-nav"
               onClick={() => setOpen((v) => !v)}
@@ -101,10 +106,10 @@ export default function Navbar() {
         </div>
 
         {open && (
-          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 px-[clamp(18px,4vw,52px)] pt-2 pb-5 min-[861px]:hidden">
+          <nav id="mobile-nav" aria-label={t('Mobile menu')} className="border-t border-white/10 px-[clamp(18px,4vw,52px)] pt-2 pb-5 min-[861px]:hidden">
             {userNav.map((item) => (
               <Link key={item.label} href={item.href} onClick={() => setOpen(false)} className={cn('block py-3 font-medium', item.match && pathname.startsWith(item.match) && 'text-acc')}>
-                {item.label}
+                {t(item.label)}
               </Link>
             ))}
 
@@ -119,20 +124,20 @@ export default function Navbar() {
                     </div>
                   </div>
                   <Link href="/orders" onClick={() => setOpen(false)} className="mt-4 block rounded-lg border border-white/30 py-3 text-center font-medium hover:bg-white/10">
-                    My orders
+                    {t('My orders')}
                   </Link>
                   <div className="mt-3 grid grid-cols-2 gap-3">
                     <Link href="/profile" onClick={() => setOpen(false)} className="rounded-lg border border-white/30 py-3 text-center font-medium hover:bg-white/10">
-                      My profile
+                      {t('My profile')}
                     </Link>
                     <button type="button" onClick={handleLogout} className="rounded-lg border border-red-300/40 py-3 font-medium text-red-300 hover:bg-white/10">
-                      Sign out
+                      {t('Sign out')}
                     </button>
                   </div>
                 </>
               ) : (
                 <Link href={signInHref} onClick={() => setOpen(false)} className="block rounded-lg bg-acc py-3 text-center font-semibold text-accink">
-                  Sign in
+                  {t('Sign in')}
                 </Link>
               )}
             </div>

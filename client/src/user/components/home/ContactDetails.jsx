@@ -1,6 +1,7 @@
 'use client';
 
 import { useSettings } from '@/shared/services/contentService';
+import { useI18n } from '@/shared/i18n/createI18n';
 
 const icons = {
   phone: <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />,
@@ -10,7 +11,8 @@ const icons = {
 
 // Contact panel (editable in Admin → Site settings)
 export default function ContactDetails() {
-  const { settings } = useSettings();
+  const { lang, t } = useI18n();
+  const { settings } = useSettings({ lang });
   const items = [
     { title: 'Phone / WhatsApp', text: settings.phone, icon: 'phone' },
     { title: 'Email', text: settings.email, icon: 'mail' },
@@ -29,7 +31,7 @@ export default function ContactDetails() {
               </svg>
             </span>
             <span className="min-w-0">
-              <span className="block font-bold">{item.title}</span>
+              <span className="block font-bold">{t(item.title)}</span>
               <span className="block break-words text-mute">{item.text}</span>
             </span>
           </li>
@@ -37,9 +39,9 @@ export default function ContactDetails() {
       </ul>
       {settings.hours && (
         <div className="relative mt-8 border-t border-line pt-6 text-sm text-mute">
-          <span className="block font-semibold text-ink">Support hours</span>
+          <span className="block font-semibold text-ink">{t('Support hours')}</span>
           {settings.hours}
-          <span className="mt-1 block">Help in Bangla and English.</span>
+          <span className="mt-1 block">{t('Help in Bangla and English.')}</span>
         </div>
       )}
     </aside>

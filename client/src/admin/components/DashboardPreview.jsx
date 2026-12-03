@@ -8,8 +8,9 @@ import SalesChart from '@/admin/components/ops/SalesChart';
 import { useAdminAuth } from '@/admin/auth/useAdminAuth';
 import { useAdminHref } from '@/admin/context/AdminPathContext';
 import { useDashboard } from '@/shared/services/opsService';
-import { ORDER_STATUS, REQUEST_STATUS, timeAgo } from '@/admin/config/statuses';
+import { ORDER_STATUS, REQUEST_STATUS, useDates } from '@/admin/config/statuses';
 import { formatPrice } from '@/shared/utils/format';
+import { useI18n } from '@/shared/i18n/createI18n';
 
 function Kpi({ label, value, icon, sub, href }) {
   const body = (
@@ -37,6 +38,8 @@ export default function DashboardPreview() {
   const { admin } = useAdminAuth();
   const href = useAdminHref();
   const d = useDashboard();
+  const { t, lang } = useI18n();
+  const { ago } = useDates();
 
   if (!d.ready) {
     return (
@@ -54,38 +57,38 @@ export default function DashboardPreview() {
   return (
     <>
       <PageHeader
-        title={`Welcome back, ${admin?.name ?? ''}`}
-        description="Here’s what’s happening on the StarlinkBD website."
-        actions={<Button href={href('/products/new')} icon="plus">Add product</Button>}
+        title={t('Welcome back, {name}', { name: admin?.name ?? '' })}
+        description={t('Here’s what’s happening on the StarlinkBD website.')}
+        actions={<Button href={href('/products/new')} icon="plus">{t('Add product')}</Button>}
       />
 
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Orders today" icon="cart" value={d.ordersToday} sub={`${d.pendingOrders} pending in total`} href={href('/orders')} />
+        <Kpi label={t('Orders today')} icon="cart" value={d.ordersToday} sub={t('{n} pending in total', { n: d.pendingOrders })} href={href('/orders')} />
         <Kpi
-          label="Revenue this month"
+          label={t('Revenue this month')}
           icon="money"
           value={formatPrice(d.revenueMonth)}
-          sub={change === null ? 'Excludes cancelled orders' : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs same days last month`}
+          sub={change === null ? t('Excludes cancelled orders') : `${change >= 0 ? '▲' : '▼'} ${t('{n}% vs same days last month', { n: Math.abs(change) })}`}
         />
-        <Kpi label="New customers" icon="users" value={d.newCustomers30d} sub="Last 30 days" href={href('/customers')} />
-        <Kpi label="Open requests" icon="inbox" value={d.openSupport} sub="From the support form" href={href('/requests')} />
+        <Kpi label={t('New customers')} icon="users" value={d.newCustomers30d} sub={t('Last 30 days')} href={href('/customers')} />
+        <Kpi label={t('Open requests')} icon="inbox" value={d.openSupport} sub={t('From the support form')} href={href('/requests')} />
       </ul>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Card title="Revenue, last 14 days" description={`${formatPrice(total14)} from ${d.days.reduce((s, x) => s + x.orders, 0)} orders (excludes cancelled)`}>
+        <Card title={t('Revenue, last 14 days')} description={t('{amount} from {n} orders (excludes cancelled)', { amount: formatPrice(total14), n: d.days.reduce((s, x) => s + x.orders, 0) })}>
           <SalesChart days={d.days} />
         </Card>
 
-        <Card title="Low stock" description="Published products with fewer than 5 left." bodyClassName="p-0">
+        <Card title={t('Low stock')} description={t('Published products with fewer than 5 left.')} bodyClassName="p-0">
           {d.lowStock.length === 0 ? (
-            <p className="p-5 text-sm text-slate-500">All products are well stocked.</p>
+            <p className="p-5 text-sm text-slate-500">{t('All products are well stocked.')}</p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {d.lowStock.map((p) => (
                 <li key={p.id}>
                   <Link href={href(`/products/${p.id}`)} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-slate-50">
-                    <span className="font-medium text-slate-800">{p.name}</span>
-                    {p.stockQty === 0 ? <Badge tone="red">Out of stock</Badge> : <Badge tone="amber">{p.stockQty} left</Badge>}
+                    <span className="font-medium text-slate-800">{lang === 'bn' && p.nameBn ? p.nameBn : p.name}</span>
+                    {p.stockQty === 0 ? <Badge tone="red">{t('Out of stock')}</Badge> : <Badge tone="amber">{t('{n} left', { n: p.stockQty })}</Badge>}
                   </Link>
                 </li>
               ))}
@@ -95,9 +98,9 @@ export default function DashboardPreview() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card title="Recent orders" actions={<Link href={href('/orders')} className="text-sm font-semibold text-amber-700 hover:underline">View all</Link>} bodyClassName="p-0">
+        <Card title={t('Recent orders')} actions={<Link href={href('/orders')} className="text-sm font-semibold text-amber-700 hover:underline">{t('View all')}</Link>} bodyClassName="p-0">
           {d.recentOrders.length === 0 ? (
-            <EmptyState icon="cart" title="No orders yet" />
+            <EmptyState icon="cart" title={t('No orders yet')} />
           ) : (
             <ul className="divide-y divide-slate-100">
               {d.recentOrders.map((o) => {
@@ -107,9 +110,9 @@ export default function DashboardPreview() {
                     <Link href={href(`/orders/${o.id}`)} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50">
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-slate-900">{o.orderNo} · {o.customerName}</span>
-                        <span className="block text-sm text-slate-500">{timeAgo(o.createdAt)} · {formatPrice(o.total)}</span>
+                        <span className="block text-sm text-slate-500">{ago(o.createdAt)} · {formatPrice(o.total)}</span>
                       </span>
-                      <Badge tone={tone}>{label}</Badge>
+                      <Badge tone={tone}>{t(label)}</Badge>
                     </Link>
                   </li>
                 );
@@ -118,9 +121,9 @@ export default function DashboardPreview() {
           )}
         </Card>
 
-        <Card title="Open support requests" actions={<Link href={href('/requests')} className="text-sm font-semibold text-amber-700 hover:underline">View all</Link>} bodyClassName="p-0">
+        <Card title={t('Open support requests')} actions={<Link href={href('/requests')} className="text-sm font-semibold text-amber-700 hover:underline">{t('View all')}</Link>} bodyClassName="p-0">
           {d.openRequests.length === 0 ? (
-            <EmptyState icon="inbox" title="No open requests" description="You’re all caught up." />
+            <EmptyState icon="inbox" title={t('No open requests')} description={t('You’re all caught up.')} />
           ) : (
             <ul className="divide-y divide-slate-100">
               {d.openRequests.map((r) => {
@@ -130,9 +133,9 @@ export default function DashboardPreview() {
                     <Link href={`${href('/requests')}?open=${r.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50">
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-slate-900">{r.name} · {r.location}</span>
-                        <span className="block truncate text-sm text-slate-500">{r.message || 'No message'}</span>
+                        <span className="block truncate text-sm text-slate-500">{r.message || t('No message')}</span>
                       </span>
-                      <Badge tone={tone}>{label}</Badge>
+                      <Badge tone={tone}>{t(label)}</Badge>
                     </Link>
                   </li>
                 );

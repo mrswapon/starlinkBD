@@ -1,69 +1,39 @@
-/* Home page first screen: two cards (reference image).
-   The top card keeps the original hero background layers (day scene + night
-   photo that fades in + dark overlay). */
+/* Home page first screen (reference layout):
+   full-width night background, big headline on the left,
+   two service cards on the right, question buttons + checklist below. */
 
-.wrap {
-  padding: calc(72px + env(safe-area-inset-top, 0px) + 28px) clamp(18px, 4vw, 52px) 40px;
-  display: grid;
-  gap: 22px;
-}
-
-.card {
+.hero {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #fff;
-  min-height: clamp(460px, 64svh, 640px);
+  overflow: hidden;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-  padding: clamp(22px, 4vw, 44px);
+  color: #fff;
+  background: #060912;
+  padding: calc(72px + env(safe-area-inset-top, 0px) + 28px) clamp(18px, 4vw, 52px) 0;
 }
 
-/* Layer 1: day sky + landscape SVG */
-.day {
+/* Background: existing night photo, fades in */
+.bg {
   position: absolute;
   inset: 0;
-  z-index: -3;
-  background: linear-gradient(180deg, #6e8196 0%, #8aa8c6 38%, #a9cdf2 100%);
-}
-.day svg {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: min(78%, 1000px);
-  height: auto;
-}
-
-/* Layer 2: night photo, fades in */
-.night {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 72%;
   z-index: -2;
-  background: #060912;
-  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 58%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0, #000 58%, transparent 100%);
   opacity: 0;
-  animation: dusk 2.8s ease-out 0.3s forwards;
+  animation: dusk 2.4s ease-out 0.2s forwards;
 }
-.nightImg {
+.bgImg {
   object-fit: cover;
-  object-position: 0% 40%;
+  object-position: 20% 40%;
 }
-
-/* Layer 3: overlay so the text stays readable */
-.card::after {
+.hero::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(6, 9, 18, 0.45), rgba(6, 9, 18, 0.05) 35%, rgba(6, 9, 18, 0.15) 60%, rgba(6, 9, 18, 0.7) 100%);
+  background:
+    linear-gradient(90deg, rgba(6, 9, 18, 0.25) 0%, rgba(6, 9, 18, 0.35) 45%, rgba(6, 9, 18, 0.7) 100%),
+    linear-gradient(180deg, rgba(6, 9, 18, 0.55) 0%, rgba(6, 9, 18, 0) 30%, rgba(6, 9, 18, 0.2) 70%, rgba(6, 9, 18, 0.9) 100%);
 }
 
 @keyframes dusk {
@@ -72,76 +42,203 @@
   }
 }
 
-.title {
-  font-size: clamp(2.4rem, 5.5vw, 4.2rem);
-  line-height: 1.04;
-  margin: 0 0 12px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+.grid {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
 }
 
-.sub {
-  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+.headline {
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   margin: 0;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.5);
+  overflow-wrap: anywhere;
+}
+
+.cards {
+  display: grid;
+  gap: 14px;
+}
+
+/* Shared card frame */
+.card,
+.small {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+}
+
+/* Top card: day landscape with the dish */
+.card {
+  min-height: clamp(300px, 42svh, 380px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(18px, 2.4vw, 26px);
+}
+.day {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, #4a5d75 0%, #8aa8c6 45%, #c9a98a 100%);
+}
+.day svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(6, 9, 18, 0.5) 0%, rgba(6, 9, 18, 0.05) 40%, rgba(6, 9, 18, 0.15) 60%, rgba(6, 9, 18, 0.75) 100%);
+}
+
+.title {
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  margin: 0 0 6px;
+  font-weight: 800;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+.sub {
+  margin: 0;
+  font-size: 1rem;
   opacity: 0.92;
 }
 
 /* Bottom card: "Wherever you are" */
 .small {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #fff;
-  min-height: 200px;
+  min-height: 150px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
-  padding: clamp(22px, 4vw, 40px);
-  background: radial-gradient(120% 140% at 85% 20%, #2bb3a3 0%, #11726f 35%, #0b3d45 70%, #082a33 100%);
+  gap: 14px;
+  padding: clamp(18px, 2.4vw, 26px);
+  background: radial-gradient(120% 140% at 85% 20%, #2f7f9a 0%, #1a4f68 35%, #0d2b3d 70%, #081a26 100%);
 }
 .small::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(4, 20, 26, 0.7) 0%, rgba(4, 20, 26, 0.25) 55%, rgba(4, 20, 26, 0) 100%);
+  background: linear-gradient(90deg, rgba(4, 14, 22, 0.75) 0%, rgba(4, 14, 22, 0.3) 55%, rgba(4, 14, 22, 0) 100%);
 }
 .smallArt {
   position: absolute;
   right: 0;
   bottom: 0;
   height: 100%;
-  width: min(60%, 560px);
+  width: min(60%, 520px);
   z-index: -2;
 }
 
-@media (max-width: 860px) {
-  .day svg {
-    width: 130%;
-    opacity: 0.6;
+/* Question buttons under the cards */
+.questions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.question {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 14, 24, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.question:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.question:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Checklist strip at the bottom */
+.points {
+  list-style: none;
+  margin: 0 auto;
+  padding: clamp(28px, 5vh, 56px) 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 28px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+.points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Answer popup */
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 0;
+  background: #0e1420;
+  color: #fff;
+}
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
   }
-  .night {
-    width: 100%;
-    height: 62%;
-    bottom: auto;
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 50%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 0, #000 50%, transparent 100%);
+  .headline {
+    padding-top: 8px;
   }
-  .nightImg {
-    object-position: 60% 40%;
+}
+
+@media (max-width: 600px) {
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
   }
   .smallArt {
     width: 90%;
     opacity: 0.55;
   }
+  .points {
+    justify-content: flex-start;
+    flex-direction: column;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .night {
+  .bg {
     animation: none;
     opacity: 1;
   }

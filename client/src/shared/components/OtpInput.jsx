@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { cn } from '@/shared/utils/cn';
+import { useT } from '@/shared/i18n/createI18n';
 
 // N single-digit boxes. Supports typing, backspace, arrows, paste and SMS/email autofill.
 // `value` is a compact digit string ('', '12', '123456').
@@ -11,6 +12,7 @@ const TONES = {
 };
 
 export default function OtpInput({ value, onChange, onComplete, length = 6, error, disabled, autoFocus, label = 'Verification code', tone = 'dark' }) {
+  const tr = useT();
   const t = TONES[tone];
   const refs = useRef([]);
 
@@ -67,7 +69,7 @@ export default function OtpInput({ value, onChange, onComplete, length = 6, erro
   }
 
   return (
-    <div role="group" aria-label={label} className="flex justify-between gap-2 sm:gap-3">
+    <div role="group" aria-label={tr(label)} className="flex justify-between gap-2 sm:gap-3">
       {Array.from({ length }, (_, i) => (
         <input
           key={i}
@@ -84,7 +86,7 @@ export default function OtpInput({ value, onChange, onComplete, length = 6, erro
           autoComplete={i === 0 ? 'one-time-code' : 'off'}
           autoFocus={autoFocus && i === 0}
           disabled={disabled}
-          aria-label={`Digit ${i + 1} of ${length}`}
+          aria-label={tr('Digit {n} of {length}', { n: i + 1, length })}
           aria-invalid={!!error}
           className={cn(
             'aspect-square w-full min-w-0 rounded-xl border text-center text-2xl font-bold transition-colors focus:outline-none disabled:opacity-60 sm:text-3xl',

@@ -5,6 +5,7 @@ import Icon from './Icon';
 import Button from './Button';
 import { inputClass } from './Field';
 import { cn } from '@/shared/utils/cn';
+import { useT } from '@/shared/i18n/createI18n';
 
 // On/off switch with label + description
 export function Toggle({ id, label, description, checked, onChange, disabled }) {
@@ -32,13 +33,14 @@ export function Toggle({ id, label, description, checked, onChange, disabled }) 
 }
 
 // Editable list of short texts (highlights, features)
-export function ListEditor({ id, label, hint, items, onChange, placeholder = 'Add an item', max = 12 }) {
+export function ListEditor({ id, label, hint, items, onChange, placeholder, max = 12 }) {
+  const t = useT();
   const [draft, setDraft] = useState('');
   const [note, setNote] = useState('');
   const add = () => {
     const v = draft.trim();
     if (!v || items.length >= max) return;
-    if (items.some((i) => i.toLowerCase() === v.toLowerCase())) return setNote('That’s already in the list.');
+    if (items.some((i) => i.toLowerCase() === v.toLowerCase())) return setNote(t('That’s already in the list.'));
     onChange([...items, v]);
     setDraft('');
   };
@@ -55,13 +57,13 @@ export function ListEditor({ id, label, hint, items, onChange, placeholder = 'Ad
           {items.map((item, i) => (
             <li key={item} className="flex items-center gap-2 px-3 py-2 text-sm">
               <span className="min-w-0 flex-1 break-words text-slate-800">{item}</span>
-              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move “${item}” up`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:invisible">
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t('Move “{item}” up', { item })} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:invisible">
                 <Icon name="chevronDown" size={16} className="rotate-180" />
               </button>
-              <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label={`Move “${item}” down`} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:invisible">
+              <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label={t('Move “{item}” down', { item })} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:invisible">
                 <Icon name="chevronDown" size={16} />
               </button>
-              <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={`Remove “${item}”`} className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600">
+              <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} aria-label={t('Remove “{item}”', { item })} className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600">
                 <Icon name="close" size={16} />
               </button>
             </li>
@@ -82,11 +84,11 @@ export function ListEditor({ id, label, hint, items, onChange, placeholder = 'Ad
               add();
             }
           }}
-          placeholder={items.length >= max ? `Maximum ${max} items` : placeholder}
+          placeholder={items.length >= max ? t('Maximum {max} items', { max }) : placeholder ?? t('Add an item')}
           disabled={items.length >= max}
           className={inputClass()}
         />
-        <Button variant="secondary" onClick={add} disabled={!draft.trim() || items.length >= max}>Add</Button>
+        <Button variant="secondary" onClick={add} disabled={!draft.trim() || items.length >= max}>{t('Add')}</Button>
       </div>
       {note ? <p className="mt-1.5 text-sm text-amber-700">{note}</p> : hint && <p className="mt-1.5 text-sm text-slate-500">{hint}</p>}
     </div>
@@ -94,20 +96,21 @@ export function ListEditor({ id, label, hint, items, onChange, placeholder = 'Ad
 }
 
 // Search box with icon + clear button
-export function SearchInput({ value, onChange, placeholder = 'Search…', label = 'Search', className }) {
+export function SearchInput({ value, onChange, placeholder, label, className }) {
+  const t = useT();
   return (
     <div className={cn('relative', className)}>
       <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
       <input
         type="search"
-        aria-label={label}
+        aria-label={label ?? t('Search')}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('Search…')}
         className={cn(inputClass(), 'pl-10 [&::-webkit-search-cancel-button]:hidden')}
       />
       {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700">
+        <button type="button" onClick={() => onChange('')} aria-label={t('Clear search')} className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700">
           <Icon name="close" size={16} />
         </button>
       )}
@@ -130,12 +133,13 @@ export function useUnsavedChanges(dirty) {
 
 // Up / down buttons for ordering rows
 export function MoveButtons({ label, onUp, onDown, first, last }) {
+  const t = useT();
   return (
     <span className="inline-flex">
-      <button type="button" onClick={onUp} disabled={first} aria-label={`Move ${label} up`} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-30">
+      <button type="button" onClick={onUp} disabled={first} aria-label={t('Move {label} up', { label })} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-30">
         <Icon name="chevronDown" size={16} className="rotate-180" />
       </button>
-      <button type="button" onClick={onDown} disabled={last} aria-label={`Move ${label} down`} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-30">
+      <button type="button" onClick={onDown} disabled={last} aria-label={t('Move {label} down', { label })} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-30">
         <Icon name="chevronDown" size={16} />
       </button>
     </span>

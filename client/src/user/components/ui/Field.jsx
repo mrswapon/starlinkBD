@@ -2,17 +2,19 @@
 
 import { useState } from 'react';
 import { cn } from '@/shared/utils/cn';
+import { useT } from '@/shared/i18n/createI18n';
 
-// Label + control + error message
+// Label + control + error message. label and error are English keys (translated here).
 export function Field({ id, label, error, className, aside, children }) {
+  const t = useT();
   return (
     <div className={className}>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="block text-sm font-medium">{label}</label>
+        <label htmlFor={id} className="block text-sm font-medium">{t(label)}</label>
         {aside}
       </div>
       {children}
-      {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-red-400">{error}</p>}
+      {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-red-400">{t(error)}</p>}
     </div>
   );
 }
@@ -27,6 +29,7 @@ export function inputClass(error) {
 // Password input with show/hide toggle
 export function PasswordInput({ id, error, ...props }) {
   const [show, setShow] = useState(false);
+  const t = useT();
   return (
     <div className="relative">
       <input
@@ -40,7 +43,7 @@ export function PasswordInput({ id, error, ...props }) {
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
-        aria-label={show ? 'Hide password' : 'Show password'}
+        aria-label={show ? t('Hide password') : t('Show password')}
         className="absolute top-1/2 right-1.5 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-mute hover:text-ink"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

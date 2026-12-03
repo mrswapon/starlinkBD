@@ -8,6 +8,7 @@ import { useAdminBase } from '@/admin/context/AdminPathContext';
 import { useAdminAuth } from '@/admin/auth/useAdminAuth';
 import { useOpsCounts } from '@/shared/services/opsService';
 import { cn } from '@/shared/utils/cn';
+import { useT } from '@/shared/i18n/createI18n';
 
 // Fixed on lg+, slide-in drawer below that
 export default function Sidebar({ open, onClose }) {
@@ -15,6 +16,7 @@ export default function Sidebar({ open, onClose }) {
   const base = useAdminBase();
   const { admin } = useAdminAuth();
   const counts = useOpsCounts();
+  const t = useT();
   const badges = counts.ready ? { '/orders': [counts.pendingOrders, 'pending'], '/requests': [counts.openRequests, 'open'] } : {};
 
   const isActive = (item) => {
@@ -36,20 +38,20 @@ export default function Sidebar({ open, onClose }) {
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
           <Link href={base || '/'} onClick={onClose} className="flex items-center gap-2.5">
             <span className="font-bold tracking-[.3em] text-white">STARLINK</span>
-            <span className="rounded bg-acc px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-accink uppercase">Admin</span>
+            <span className="rounded bg-acc px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-accink uppercase">{t('Admin')}</span>
           </Link>
-          <button type="button" onClick={onClose} aria-label="Close menu" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10 lg:hidden">
+          <button type="button" onClick={onClose} aria-label={t('Close menu')} className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10 lg:hidden">
             <Icon name="close" size={18} />
           </button>
         </div>
 
-        <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 pb-4">
+        <nav aria-label={t('Admin')} className="flex-1 overflow-y-auto px-3 pb-4">
           {adminNav.map((group) => {
             const items = group.items.filter((i) => !i.roles || (admin && i.roles.includes(admin.role)));
             if (!items.length) return null;
             return (
               <div key={group.group} className="mt-5 first:mt-2">
-                <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{group.group}</p>
+                <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{t(group.group)}</p>
                 <ul className="space-y-0.5">
                   {items.map((item) => {
                     const active = isActive(item);
@@ -66,9 +68,9 @@ export default function Sidebar({ open, onClose }) {
                         >
                           {active && <span className="absolute inset-y-2 left-0 w-1 rounded-r bg-acc" aria-hidden="true" />}
                           <Icon name={item.icon} size={18} className={active ? 'text-acc' : 'text-slate-400'} />
-                          {item.label}
+                          {t(item.label)}
                           {badges[item.href]?.[0] > 0 && (
-                            <span className="ml-auto rounded-full bg-acc px-2 py-0.5 text-[11px] font-bold text-accink" aria-label={`${badges[item.href][0]} ${badges[item.href][1]}`}>
+                            <span className="ml-auto rounded-full bg-acc px-2 py-0.5 text-[11px] font-bold text-accink" aria-label={`${badges[item.href][0]} ${t(badges[item.href][1])}`}>
                               {badges[item.href][0]}
                             </span>
                           )}
@@ -85,7 +87,7 @@ export default function Sidebar({ open, onClose }) {
         <div className="border-t border-white/10 p-3">
           <a href="/" target="_blank" rel="noopener" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-white/5 hover:text-white">
             <Icon name="external" size={18} className="text-slate-400" />
-            View website
+            {t('View website')}
           </a>
         </div>
       </aside>

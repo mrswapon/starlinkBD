@@ -2,6 +2,7 @@
 
 import Icon from './Icon';
 import { cn } from '@/shared/utils/cn';
+import { useT } from '@/shared/i18n/createI18n';
 
 // 1 … 4 5 6 … 10
 function pages(page, count) {
@@ -12,6 +13,7 @@ function pages(page, count) {
 }
 
 export default function Pagination({ page, pageSize, total, onPageChange }) {
+  const t = useT();
   const count = Math.max(1, Math.ceil(total / pageSize));
   if (total === 0) return null;
   const from = (page - 1) * pageSize + 1;
@@ -19,12 +21,12 @@ export default function Pagination({ page, pageSize, total, onPageChange }) {
   const btn = 'inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40';
 
   return (
-    <nav aria-label="Pagination" className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-5 py-3 sm:flex-row">
+    <nav aria-label={t('Pagination')} className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-5 py-3 sm:flex-row">
       <p className="text-sm text-slate-500">
-        Showing <span className="font-medium text-slate-800">{from}–{to}</span> of <span className="font-medium text-slate-800">{total}</span>
+        {t('Showing {range} of {total}', { range: `${from}–${to}`, total })}
       </p>
       <div className="flex items-center gap-1">
-        <button type="button" className={cn(btn, 'hover:bg-slate-100')} onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label="Previous page">
+        <button type="button" className={cn(btn, 'hover:bg-slate-100')} onClick={() => onPageChange(page - 1)} disabled={page <= 1} aria-label={t('Previous page')}>
           <Icon name="chevronLeft" size={18} />
         </button>
         {pages(page, count).map((p, i) =>
@@ -42,7 +44,7 @@ export default function Pagination({ page, pageSize, total, onPageChange }) {
             </button>
           )
         )}
-        <button type="button" className={cn(btn, 'hover:bg-slate-100')} onClick={() => onPageChange(page + 1)} disabled={page >= count} aria-label="Next page">
+        <button type="button" className={cn(btn, 'hover:bg-slate-100')} onClick={() => onPageChange(page + 1)} disabled={page >= count} aria-label={t('Next page')}>
           <Icon name="chevronRight" size={18} />
         </button>
       </div>

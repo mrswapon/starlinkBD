@@ -1,5 +1,6 @@
 import { AdminPathProvider } from '@/admin/context/AdminPathContext';
 import { ToastProvider } from '@/admin/components/ui/Toast';
+import AdminI18n from '@/admin/i18n/AdminI18n';
 
 export const metadata = {
   title: { default: 'Admin', template: '%s · StarlinkBD Admin' },
@@ -13,7 +14,9 @@ export default function AdminRootLayout({ children }) {
   return (
     <div data-admin className="flex min-h-svh flex-1 flex-col bg-slate-100 text-slate-900">
       <AdminPathProvider base={base}>
-        <ToastProvider>{children}</ToastProvider>
+        <AdminI18n>
+          <ToastProvider>{children}</ToastProvider>
+        </AdminI18n>
       </AdminPathProvider>
     </div>
   );

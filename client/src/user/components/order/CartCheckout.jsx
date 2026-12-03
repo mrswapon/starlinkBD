@@ -7,22 +7,24 @@ import { useCart, clearCart } from '@/user/cart/cartStore';
 import { useSettings } from '@/shared/services/contentService';
 import { placeOrder } from '@/shared/services/opsService';
 import { formatPrice } from '@/shared/utils/format';
+import { useI18n } from '@/shared/i18n/createI18n';
 
 // Shop checkout: /cart -> /checkout (same form as plan orders)
 export default function CartCheckout() {
   const { ready, lines, subtotal } = useCart();
-  const { settings } = useSettings();
+  const { lang, t } = useI18n();
+  const { settings } = useSettings({ lang });
   // once the order is placed the cart is emptied — keep showing the form so its
   // "Order submitted" message appears instead of "Your cart is empty"
   const [placed, setPlaced] = useState(false);
 
-  if (!ready) return <div className="h-[700px] animate-pulse rounded-2xl bg-card" aria-label="Loading" />;
+  if (!ready) return <div className="h-[700px] animate-pulse rounded-2xl bg-card" aria-label={t('Loading')} />;
 
   if (!lines.length && !placed) {
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-line bg-card p-8 text-center">
-        <h1 className="text-2xl font-bold">Your cart is empty</h1>
-        <Link href="/shop" className="mt-6 inline-block rounded-lg bg-acc px-6 py-3 font-semibold text-accink">Go to shop</Link>
+        <h1 className="text-2xl font-bold">{t('Your cart is empty')}</h1>
+        <Link href="/shop" className="mt-6 inline-block rounded-lg bg-acc px-6 py-3 font-semibold text-accink">{t('Go to shop')}</Link>
       </div>
     );
   }
@@ -30,9 +32,9 @@ export default function CartCheckout() {
   const outOfStock = lines.some((l) => !l.product.inStock);
   const summary = (
     <>
-      <SummaryGroup title="Items" rows={lines.map((l) => [`${l.product.name}${l.qty > 1 ? ` × ${l.qty}` : ''}`, formatPrice(l.product.price * l.qty)])} />
-      <SummaryGroup title="One-Time Payment" rows={[['Subtotal', formatPrice(subtotal)], ['Shipping & Handling', formatPrice(settings.shippingFee)]]} />
-      {outOfStock && <p className="rounded-lg bg-red-400/10 p-3 text-sm text-red-300">Something in your cart is out of stock. <Link href="/cart" className="underline">Update your cart</Link> to continue.</p>}
+      <SummaryGroup title={t('Items')} rows={lines.map((l) => [`${l.product.name}${l.qty > 1 ? ` × ${l.qty}` : ''}`, formatPrice(l.product.price * l.qty)])} />
+      <SummaryGroup title={t('One-Time Payment')} rows={[[t('Subtotal'), formatPrice(subtotal)], [t('Shipping & Handling'), formatPrice(settings.shippingFee)]]} />
+      {outOfStock && <p className="rounded-lg bg-red-400/10 p-3 text-sm text-red-300">{t('Something in your cart is out of stock.')} <Link href="/cart" className="underline">{t('Update your cart')}</Link> {t('to continue.')}</p>}
     </>
   );
 

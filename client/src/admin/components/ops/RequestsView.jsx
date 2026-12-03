@@ -11,8 +11,8 @@ import { Modal } from '@/admin/components/ui/Modal';
 import { useToast } from '@/admin/components/ui/Toast';
 import Notes from './Notes';
 import { useRequests, useAdmins, updateRequest, addRequestNote, REQUEST_STATUSES } from '@/shared/services/opsService';
-import { REQUEST_STATUS, timeAgo } from '@/admin/config/statuses';
-import { formatDate } from '@/shared/utils/format';
+import { REQUEST_STATUS, useDates, useCatalogNames } from '@/admin/config/statuses';
+import { useT } from '@/shared/i18n/createI18n';
 
 const PAGE_SIZE = 10;
 const KIND = 'support';
@@ -28,6 +28,9 @@ export default function RequestsView() {
   const [status, setStatus] = useState('open');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
+  const t = useT();
+  const { ago } = useDates();
+  const names = useCatalogNames();
   const openId = params.get('open');
   const adminName = (id) => admins.find((a) => a.id === id)?.name;
 
@@ -52,51 +55,51 @@ export default function RequestsView() {
     router.replace(`${pathname}${p.size ? `?${p}` : ''}`, { scroll: false });
   };
 
-  const badge = (s) => <Badge tone={REQUEST_STATUS[KIND][s][0]}>{REQUEST_STATUS[KIND][s][1]}</Badge>;
+  const badge = (s) => <Badge tone={REQUEST_STATUS[KIND][s][0]}>{t(REQUEST_STATUS[KIND][s][1])}</Badge>;
 
   const columns = [
     {
-      key: 'name', header: 'From', primary: true,
+      key: 'name', header: t('From'), primary: true,
       render: (r) => (
         <span>
-          <span className="flex items-center gap-2 font-medium text-slate-900">{r.name} {r.kind === 'setup' && <Badge tone="blue">Setup</Badge>}</span>
+          <span className="flex items-center gap-2 font-medium text-slate-900">{r.name} {r.kind === 'setup' && <Badge tone="blue">{t('Setup')}</Badge>}</span>
           <span className="block text-xs text-slate-500">{r.phone}</span>
         </span>
       ),
     },
-    { key: 'location', header: 'Location' },
-    { key: 'plan', header: 'Interested in', render: (r) => r.plan || '—' },
-    { key: 'message', header: 'Message', hideOnMobile: true, render: (r) => <span className="line-clamp-1 max-w-xs text-slate-600">{r.message || '—'}</span> },
-    { key: 'assigned', header: 'Assigned', render: (r) => adminName(r.assignedTo) ?? <span className="text-slate-400">—</span> },
-    { key: 'date', header: 'Received', render: (r) => timeAgo(r.createdAt) },
-    { key: 'status', header: 'Status', render: (r) => badge(r.status) },
+    { key: 'location', header: t('Location') },
+    { key: 'plan', header: t('Interested in'), render: (r) => names.plan(r.plan) || '—' },
+    { key: 'message', header: t('Message'), hideOnMobile: true, render: (r) => <span className="line-clamp-1 max-w-xs text-slate-600">{r.message || '—'}</span> },
+    { key: 'assigned', header: t('Assigned'), render: (r) => adminName(r.assignedTo) ?? <span className="text-slate-400">—</span> },
+    { key: 'date', header: t('Received'), render: (r) => ago(r.createdAt) },
+    { key: 'status', header: t('Status'), render: (r) => badge(r.status) },
   ];
 
   const statusOptions = [
-    { value: 'open', label: 'Open' },
-    ...REQUEST_STATUSES[KIND].map((s) => ({ value: s, label: REQUEST_STATUS[KIND][s][1] })),
-    { value: 'all', label: 'All' },
+    { value: 'open', label: t('Open') },
+    ...REQUEST_STATUSES[KIND].map((s) => ({ value: s, label: t(REQUEST_STATUS[KIND][s][1]) })),
+    { value: 'all', label: t('All') },
   ];
 
   return (
     <>
       <PageHeader
-        title="Requests"
-        description={`Messages from the website’s “Talk to our team” form.${ready && openCount ? ` ${openCount} open.` : ''}`}
+        title={t('Requests')}
+        description={`${t('Messages from the website’s “Talk to our team” form.')}${ready && openCount ? ` ${t('{n} open.', { n: openCount })}` : ''}`}
       />
 
       <Card bodyClassName="p-0">
         <div className="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-[minmax(0,1fr)_200px]">
-          <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search name, phone, place or message" label="Search requests" />
-          <Select id="req-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} options={statusOptions} aria-label="Status" />
+          <SearchInput value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder={t('Search name, phone, place or message')} label={t('Search requests')} />
+          <Select id="req-status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} options={statusOptions} aria-label={t('Status')} />
         </div>
         <DataTable
           columns={columns}
           rows={rows}
           loading={!ready}
-          caption="Support requests"
+          caption={t('Support requests')}
           onRowClick={(r) => setOpen(r.id)}
-          empty={<EmptyState icon="inbox" title={status === 'open' ? 'Nothing open' : 'No requests match'} description={status === 'open' ? 'You’re all caught up.' : 'Try another filter.'} />}
+          empty={<EmptyState icon="inbox" title={status === 'open' ? t('Nothing open') : t('No requests match')} description={status === 'open' ? t('You’re all caught up.') : t('Try another filter.')} />}
         />
         <Pagination page={current} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setPage} />
       </Card>
@@ -109,6 +112,9 @@ export default function RequestsView() {
 function RequestModal({ kind, request: r, admins, onClose }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const t = useT();
+  const { date } = useDates();
+  const names = useCatalogNames();
 
   async function patch(p, msg) {
     setBusy(true);
@@ -116,55 +122,55 @@ function RequestModal({ kind, request: r, admins, onClose }) {
       await updateRequest(kind, r.id, p);
       toast({ title: msg });
     } catch (err) {
-      toast({ title: 'Could not update', description: err.message, tone: 'error' });
+      toast({ title: 'Could not update', description: t(err.message), tone: 'error' });
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Modal open onClose={onClose} size="lg" title={`Request from ${r.name}`} description={`Received ${formatDate(r.createdAt, true)}`}>
+    <Modal open onClose={onClose} size="lg" title={t('Request from {name}', { name: r.name })} description={t('Received {date}', { date: date(r.createdAt, true) })}>
       <div className="grid gap-6 pb-4 md:grid-cols-[minmax(0,1fr)_240px]">
         <div className="space-y-4">
             <>
               {r.kind === 'setup' && (
-                <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600"><Badge tone="blue">Setup request</Badge> from the website’s Start flow · ref <span className="font-mono font-semibold text-slate-900">{r.ref}</span></p>
+                <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600"><Badge tone="blue">{t('Setup request')}</Badge> {t('from the website’s Start flow · ref')} <span className="font-mono font-semibold text-slate-900">{r.ref}</span></p>
               )}
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                <dt className="text-slate-500">Phone</dt>
+                <dt className="text-slate-500">{t('Phone')}</dt>
                 <dd><a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`} className="font-semibold text-amber-700 hover:underline">{r.phone}</a></dd>
-                {r.kind === 'setup' && <><dt className="text-slate-500">Service</dt><dd className="text-slate-800">{r.service === 'anywhere' ? 'Wherever you are (mobile)' : 'Home'}</dd></>}
-                <dt className="text-slate-500">{r.kind === 'setup' ? 'District' : 'Location'}</dt><dd className="text-slate-800">{r.location}</dd>
-                {r.kind === 'setup' && <><dt className="text-slate-500">Address</dt><dd className="text-slate-800">{r.address}</dd></>}
-                <dt className="text-slate-500">{r.kind === 'setup' ? 'Plan' : 'Interested in'}</dt><dd className="text-slate-800">{r.plan || '—'}</dd>
-                {r.kind === 'setup' && <><dt className="text-slate-500">Installation</dt><dd className="text-slate-800">{r.installation ? 'Yes' : 'No'}</dd></>}
+                {r.kind === 'setup' && <><dt className="text-slate-500">{t('Service')}</dt><dd className="text-slate-800">{r.service === 'anywhere' ? t('Wherever you are (mobile)') : t('Home')}</dd></>}
+                <dt className="text-slate-500">{r.kind === 'setup' ? t('District') : t('Location')}</dt><dd className="text-slate-800">{r.location}</dd>
+                {r.kind === 'setup' && <><dt className="text-slate-500">{t('Address')}</dt><dd className="text-slate-800">{r.address}</dd></>}
+                <dt className="text-slate-500">{r.kind === 'setup' ? t('Plan') : t('Interested in')}</dt><dd className="text-slate-800">{names.plan(r.plan) || '—'}</dd>
+                {r.kind === 'setup' && <><dt className="text-slate-500">{t('Installation')}</dt><dd className="text-slate-800">{r.installation ? t('Yes') : t('No')}</dd></>}
               </dl>
               <div>
-                <p className="mb-1 text-sm font-medium text-slate-700">Message</p>
-                <p className="rounded-lg bg-slate-50 p-3 text-sm whitespace-pre-wrap text-slate-800">{r.message || 'No message.'}</p>
+                <p className="mb-1 text-sm font-medium text-slate-700">{t('Message')}</p>
+                <p className="rounded-lg bg-slate-50 p-3 text-sm whitespace-pre-wrap text-slate-800">{r.message || t('No message.')}</p>
               </div>
             </>
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-700">Internal notes</p>
-            <Notes notes={r.notes} onAdd={(t) => addRequestNote(kind, r.id, t)} />
+            <p className="mb-2 text-sm font-medium text-slate-700">{t('Internal notes')}</p>
+            <Notes notes={r.notes} onAdd={(text) => addRequestNote(kind, r.id, text)} />
           </div>
         </div>
         <div className="space-y-4">
           <Select
             id="req-modal-status"
-            label="Status"
+            label={t('Status')}
             value={r.status}
             disabled={busy}
-            onChange={(e) => patch({ status: e.target.value }, `Marked as ${REQUEST_STATUS[kind][e.target.value][1].toLowerCase()}`)}
-            options={REQUEST_STATUSES[kind].map((s) => ({ value: s, label: REQUEST_STATUS[kind][s][1] }))}
+            onChange={(e) => patch({ status: e.target.value }, t('Marked as {status}', { status: t(REQUEST_STATUS[kind][e.target.value][1]).toLowerCase() }))}
+            options={REQUEST_STATUSES[kind].map((s) => ({ value: s, label: t(REQUEST_STATUS[kind][s][1]) }))}
           />
           <Select
             id="req-modal-assign"
-            label="Assigned to"
+            label={t('Assigned to')}
             value={r.assignedTo ?? ''}
             disabled={busy}
-            placeholder="Unassigned"
-            onChange={(e) => patch({ assignedTo: e.target.value }, e.target.value ? `Assigned to ${admins.find((a) => a.id === e.target.value)?.name}` : 'Unassigned')}
+            placeholder={t('Unassigned')}
+            onChange={(e) => patch({ assignedTo: e.target.value }, e.target.value ? t('Assigned to {name}', { name: admins.find((a) => a.id === e.target.value)?.name }) : t('Unassigned'))}
             options={admins.filter((a) => a.status === 'active').map((a) => ({ value: a.id, label: a.name }))}
           />
         </div>

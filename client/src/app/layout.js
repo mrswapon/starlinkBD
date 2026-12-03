@@ -2,7 +2,7 @@ import { Barlow, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
 
 const barlow = Barlow({ variable: '--font-barlow', subsets: ['latin'], weight: ['400', '500', '600', '700'] });
-const bengali = Noto_Sans_Bengali({ variable: '--font-bengali', subsets: ['bengali'], weight: ['400'] });
+const bengali = Noto_Sans_Bengali({ variable: '--font-bengali', subsets: ['bengali'], weight: ['400', '500', '600', '700'] });
 
 export const metadata = {
   title: 'Starlink Bangladesh – Fast internet, anywhere in Bangladesh',

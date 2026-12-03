@@ -2,17 +2,19 @@
 
 import { CartIcon } from './CartEmpty';
 import { useCart, openCart } from '@/user/cart/cartStore';
+import { useT } from '@/shared/i18n/createI18n';
 
 // Header cart icon with item count badge
 export default function CartButton() {
   const { count, ready } = useCart();
+  const t = useT();
   // Only shown when the cart has something in it (keeps the header to Shop + Sign in)
   if (!ready || count === 0) return null;
   return (
     <button
       type="button"
       onClick={openCart}
-      aria-label={count ? `Open cart, ${count} ${count === 1 ? 'item' : 'items'}` : 'Open cart'}
+      aria-label={count ? t(count === 1 ? 'Open cart, {count} item' : 'Open cart, {count} items', { count }) : t('Open cart')}
       className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/20"
     >
       <CartIcon />

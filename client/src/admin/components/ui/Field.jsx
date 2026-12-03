@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Icon from './Icon';
 import { cn } from '@/shared/utils/cn';
+import { useT } from '@/shared/i18n/createI18n';
 
 export function inputClass(error) {
   return cn(
@@ -69,6 +70,7 @@ export function Select({ id, label, hint, error, required, className, options = 
 
 export function PasswordInput({ id, label, hint, error, required, aside, className, ...props }) {
   const [show, setShow] = useState(false);
+  const t = useT();
   return (
     <Field id={id} label={label} hint={hint} error={error} required={required} aside={aside} className={className}>
       <div className="relative">
@@ -84,7 +86,7 @@ export function PasswordInput({ id, label, hint, error, required, aside, classNa
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          aria-label={show ? 'Hide password' : 'Show password'}
+          aria-label={show ? t('Hide password') : t('Show password')}
           className="absolute top-1/2 right-1 inline-flex h-9 w-10 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:text-slate-800"
         >
           <Icon name={show ? 'eyeOff' : 'eye'} size={18} />

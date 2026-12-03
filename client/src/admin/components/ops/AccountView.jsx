@@ -10,6 +10,7 @@ import { useAdminAuth, ROLE_LABELS } from '@/admin/auth/useAdminAuth';
 import { useAdminHref } from '@/admin/context/AdminPathContext';
 import { changePassword } from '@/admin/auth/adminAuthService';
 import { ADMIN_MIN_PASSWORD } from '@/admin/config/adminConfig';
+import { useT } from '@/shared/i18n/createI18n';
 
 export default function AccountView() {
   const { admin, updateProfile, logout } = useAdminAuth();
@@ -22,6 +23,7 @@ export default function AccountView() {
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
   const [pwErr, setPwErr] = useState({});
   const [savingPw, setSavingPw] = useState(false);
+  const t = useT();
 
   if (!admin) return null;
 
@@ -32,7 +34,7 @@ export default function AccountView() {
       await updateProfile({ name });
       toast({ title: 'Name updated' });
     } catch (err) {
-      setNameErr(err.message);
+      setNameErr(t(err.message));
     } finally {
       setSavingName(false);
     }
@@ -40,7 +42,7 @@ export default function AccountView() {
 
   async function savePassword(e) {
     e.preventDefault();
-    if (pw.next !== pw.confirm) return setPwErr({ confirm: 'Passwords do not match.' });
+    if (pw.next !== pw.confirm) return setPwErr({ confirm: t('Passwords do not match.') });
     setSavingPw(true);
     try {
       await changePassword(pw);
@@ -48,7 +50,7 @@ export default function AccountView() {
       toast({ title: 'Password changed', description: 'Use it next time you sign in.' });
     } catch (err) {
       // adminAuthService marks the field in err.code ('current' | 'next')
-      setPwErr(['current', 'next'].includes(err.code) ? { [err.code]: err.message } : { current: err.message });
+      setPwErr(['current', 'next'].includes(err.code) ? { [err.code]: t(err.message) } : { current: t(err.message) });
     } finally {
       setSavingPw(false);
     }
@@ -58,34 +60,34 @@ export default function AccountView() {
 
   return (
     <>
-      <PageHeader title="My account" description="Your profile and password." />
+      <PageHeader title={t('My account')} description={t('Your profile and password.')} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Profile">
+        <Card title={t('Profile')}>
           <form onSubmit={saveName} className="space-y-5">
-            <Input id="acc-name" label="Name" value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} error={nameErr} maxLength={80} />
+            <Input id="acc-name" label={t('Name')} value={name} onChange={(e) => { setName(e.target.value); setNameErr(''); }} error={nameErr} maxLength={80} />
             <div className="text-sm">
-              <p className="text-slate-500">Email</p>
+              <p className="text-slate-500">{t('Email')}</p>
               <p className="font-medium text-slate-900">{admin.email}</p>
-              <p className="mt-3 text-slate-500">Role</p>
-              <Badge tone="amber">{ROLE_LABELS[admin.role]}</Badge>
+              <p className="mt-3 text-slate-500">{t('Role')}</p>
+              <Badge tone="amber">{t(ROLE_LABELS[admin.role])}</Badge>
             </div>
-            <Button type="submit" loading={savingName} disabled={name.trim() === admin.name}>Save name</Button>
+            <Button type="submit" loading={savingName} disabled={name.trim() === admin.name}>{t('Save name')}</Button>
           </form>
         </Card>
 
-        <Card title="Change password">
+        <Card title={t('Change password')}>
           <form onSubmit={savePassword} noValidate className="space-y-5">
-            <PasswordInput id="acc-current" label="Current password" autoComplete="current-password" value={pw.current} onChange={setP('current')} error={pwErr.current} />
-            <PasswordInput id="acc-next" label="New password" autoComplete="new-password" value={pw.next} onChange={setP('next')} error={pwErr.next} hint={`At least ${ADMIN_MIN_PASSWORD} characters, with letters and a number.`} />
-            <PasswordInput id="acc-confirm" label="Confirm new password" autoComplete="new-password" value={pw.confirm} onChange={setP('confirm')} error={pwErr.confirm} />
-            <Button type="submit" loading={savingPw} disabled={!pw.current || !pw.next}>Change password</Button>
+            <PasswordInput id="acc-current" label={t('Current password')} autoComplete="current-password" value={pw.current} onChange={setP('current')} error={pwErr.current} />
+            <PasswordInput id="acc-next" label={t('New password')} autoComplete="new-password" value={pw.next} onChange={setP('next')} error={pwErr.next} hint={t('At least {n} characters, with letters and a number.', { n: ADMIN_MIN_PASSWORD })} />
+            <PasswordInput id="acc-confirm" label={t('Confirm new password')} autoComplete="new-password" value={pw.confirm} onChange={setP('confirm')} error={pwErr.confirm} />
+            <Button type="submit" loading={savingPw} disabled={!pw.current || !pw.next}>{t('Change password')}</Button>
           </form>
         </Card>
 
-        <Card title="Sign out" className="lg:col-span-2">
+        <Card title={t('Sign out')} className="lg:col-span-2">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-600">Sign out of this device. (Signing out of all devices at once comes with the backend in Phase 4.)</p>
-            <Button variant="secondary" icon="logout" onClick={async () => { await logout(); router.replace(href('/login')); }}>Sign out</Button>
+            <p className="text-sm text-slate-600">{t('Sign out of this device. (Signing out of all devices at once comes with the backend in Phase 4.)')}</p>
+            <Button variant="secondary" icon="logout" onClick={async () => { await logout(); router.replace(href('/login')); }}>{t('Sign out')}</Button>
           </div>
         </Card>
       </div>
