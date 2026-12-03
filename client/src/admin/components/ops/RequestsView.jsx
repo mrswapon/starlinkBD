@@ -17,7 +17,7 @@ import { cn } from '@/shared/utils/cn';
 
 const PAGE_SIZE = 10;
 const KINDS = {
-  support: { label: 'Support requests', hint: 'From the “Talk to our team” form.' },
+  support: { label: 'Support requests', hint: 'From the “Talk to our team” form and the home page Start flow (marked Setup).' },
   coverage: { label: 'Coverage checks', hint: 'Addresses entered in the home page “Get started” box.' },
 };
 
@@ -62,7 +62,15 @@ export default function RequestsView() {
 
   const columns = kind === 'support'
     ? [
-        { key: 'name', header: 'From', primary: true, render: (r) => <span><span className="block font-medium text-slate-900">{r.name}</span><span className="block text-xs text-slate-500">{r.phone}</span></span> },
+        {
+          key: 'name', header: 'From', primary: true,
+          render: (r) => (
+            <span>
+              <span className="flex items-center gap-2 font-medium text-slate-900">{r.name} {r.kind === 'setup' && <Badge tone="blue">Setup</Badge>}</span>
+              <span className="block text-xs text-slate-500">{r.phone}</span>
+            </span>
+          ),
+        },
         { key: 'location', header: 'Location' },
         { key: 'plan', header: 'Interested in', render: (r) => r.plan || '—' },
         { key: 'message', header: 'Message', hideOnMobile: true, render: (r) => <span className="line-clamp-1 max-w-xs text-slate-600">{r.message || '—'}</span> },
@@ -147,10 +155,17 @@ function RequestModal({ kind, request: r, admins, onClose }) {
         <div className="space-y-4">
           {kind === 'support' ? (
             <>
+              {r.kind === 'setup' && (
+                <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600"><Badge tone="blue">Setup request</Badge> from the website’s Start flow · ref <span className="font-mono font-semibold text-slate-900">{r.ref}</span></p>
+              )}
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                <dt className="text-slate-500">Phone</dt><dd className="font-medium text-slate-900">{r.phone}</dd>
-                <dt className="text-slate-500">Location</dt><dd className="text-slate-800">{r.location}</dd>
-                <dt className="text-slate-500">Interested in</dt><dd className="text-slate-800">{r.plan || '—'}</dd>
+                <dt className="text-slate-500">Phone</dt>
+                <dd><a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`} className="font-semibold text-amber-700 hover:underline">{r.phone}</a></dd>
+                {r.kind === 'setup' && <><dt className="text-slate-500">Service</dt><dd className="text-slate-800">{r.service === 'anywhere' ? 'Wherever you are (mobile)' : 'Home'}</dd></>}
+                <dt className="text-slate-500">{r.kind === 'setup' ? 'District' : 'Location'}</dt><dd className="text-slate-800">{r.location}</dd>
+                {r.kind === 'setup' && <><dt className="text-slate-500">Address</dt><dd className="text-slate-800">{r.address}</dd></>}
+                <dt className="text-slate-500">{r.kind === 'setup' ? 'Plan' : 'Interested in'}</dt><dd className="text-slate-800">{r.plan || '—'}</dd>
+                {r.kind === 'setup' && <><dt className="text-slate-500">Installation</dt><dd className="text-slate-800">{r.installation ? 'Yes' : 'No'}</dd></>}
               </dl>
               <div>
                 <p className="mb-1 text-sm font-medium text-slate-700">Message</p>

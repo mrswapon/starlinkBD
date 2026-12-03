@@ -10,7 +10,7 @@ import { useToast } from '@/admin/components/ui/Toast';
 import { usePlans, savePlan, deletePlan, movePlan } from '@/shared/services/contentService';
 import { formatPrice } from '@/shared/utils/format';
 
-const BLANK = { title: '', description: '', price: '', billingPeriod: 'month', ctaType: 'order', features: [], popular: false, status: 'published' };
+const BLANK = { title: '', description: '', price: '', billingPeriod: 'month', ctaType: 'order', features: [], hardwareUpfront: '0', kitMonthly: '0', popular: false, status: 'published' };
 const priceText = (p) => (p.price === null ? 'Contact us' : `${formatPrice(p.price)}/${p.billingPeriod === 'year' ? 'yr' : 'mo'}`);
 
 // Internet plans on the home page
@@ -76,7 +76,7 @@ export default function PlansManager() {
 
 function PlanModal({ plan, onClose }) {
   const toast = useToast();
-  const [form, setForm] = useState(plan.id ? { ...BLANK, ...plan, price: plan.price === null ? '' : String(plan.price) } : BLANK);
+  const [form, setForm] = useState(plan.id ? { ...BLANK, ...plan, price: plan.price === null ? '' : String(plan.price), hardwareUpfront: String(plan.hardwareUpfront ?? 0), kitMonthly: String(plan.kitMonthly ?? 0) } : BLANK);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const set = (key) => (v) => {
@@ -94,7 +94,8 @@ function PlanModal({ plan, onClose }) {
         setSaving(false);
         return;
       }
-      await savePlan({ ...form, price, id: plan.id });
+      const plain = (x) => String(x ?? '').replace(/[,\s]/g, '');
+      await savePlan({ ...form, price, hardwareUpfront: plain(form.hardwareUpfront), kitMonthly: plain(form.kitMonthly), id: plan.id });
       toast({ title: plan.id ? 'Plan updated' : 'Plan added', description: form.title.trim() });
       onClose();
     } catch (err) {
@@ -126,6 +127,14 @@ function PlanModal({ plan, onClose }) {
               <input id="plan-price" inputMode="numeric" value={form.price} onChange={(e) => set('price')(e.target.value.replace(/[^\d,.\s]/g, ''))} className={inputClass(errors.price)} placeholder="Contact us" />
             </Field>
             <Select id="plan-period" label="Billed per" value={form.billingPeriod} onChange={set('billingPeriod')} options={[{ value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="plan-hw" label="Upfront hardware cost (৳)" error={errors.hardwareUpfront} hint="One-time, due at checkout. 0 for rental.">
+              <input id="plan-hw" inputMode="numeric" value={form.hardwareUpfront} onChange={(e) => set('hardwareUpfront')(e.target.value.replace(/[^\d,.\s]/g, ''))} className={inputClass(errors.hardwareUpfront)} />
+            </Field>
+            <Field id="plan-kit" label="Monthly kit fee (৳)" error={errors.kitMonthly} hint="Hardware rental per month. 0 if none.">
+              <input id="plan-kit" inputMode="numeric" value={form.kitMonthly} onChange={(e) => set('kitMonthly')(e.target.value.replace(/[^\d,.\s]/g, ''))} className={inputClass(errors.kitMonthly)} />
+            </Field>
           </div>
           <Select id="plan-cta" label="Button" value={form.ctaType} onChange={set('ctaType')} options={[{ value: 'order', label: 'Order' }, { value: 'quote', label: 'Get a quote' }]} hint="Both open the support form for now. Ordering plans online comes with checkout (Phase 5)." />
           <ListEditor id="plan-features" label="Features (optional)" items={form.features} onChange={set('features')} placeholder="e.g. Unlimited data" max={8} />

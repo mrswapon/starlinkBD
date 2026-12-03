@@ -61,11 +61,11 @@ export const SEED = {
   // price: number (৳ per billing period) or null = "Contact us"
   plans: [
     { id: 'pl1', title: 'Home', description: 'For families and remote work.', price: 4500, billingPeriod: 'month', ctaType: 'order',
-      features: [], popular: false, status: 'published', sortOrder: 1 },
+      features: [], hardwareUpfront: 0, kitMonthly: 0, popular: false, status: 'published', sortOrder: 1 },
     { id: 'pl2', title: 'Business', description: 'Priority speeds for offices and shops.', price: 9900, billingPeriod: 'month', ctaType: 'order',
-      features: [], popular: false, status: 'published', sortOrder: 2 },
+      features: [], hardwareUpfront: 0, kitMonthly: 0, popular: false, status: 'published', sortOrder: 2 },
     { id: 'pl3', title: 'Fixed site', description: 'Dedicated service for factories, farms and resorts.', price: null, billingPeriod: 'month', ctaType: 'quote',
-      features: [], popular: false, status: 'published', sortOrder: 3 },
+      features: [], hardwareUpfront: 0, kitMonthly: 0, popular: false, status: 'published', sortOrder: 3 },
   ].map((p) => ({ ...p, createdAt: T, updatedAt: T })),
 
   // images: uploaded pictures [{ url, alt }] shown as slides; none -> the `bg` gradient
@@ -82,10 +82,13 @@ export const SEED = {
     email: 'hello@starlinkbangladesh.com',
     office: 'Your address, Dhaka',
     hours: 'Sat – Thu, 9:00 am – 8:00 pm',
-    heroTitle: 'Starlink for Bangladesh',
-    heroSubtitle: 'Reliable high-speed internet for homes, businesses and remote sites.',
+    heroTitle: 'Home',
+    heroSubtitle: 'Reliable, high-speed home internet.',
     footerCopyright: '© 2026 starlinkbangladesh.com',
     footerNote: 'Starlink is a trademark of SpaceX. Add your authorization or affiliation statement here.',
+    // Orders (Admin → Site settings → Orders)
+    shippingFee: 2800,
+    deliveryDays: 5,
     updatedAt: T,
   },
 };

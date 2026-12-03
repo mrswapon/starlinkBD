@@ -12,7 +12,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { subscribe, snapshot, serverSnapshot, commit, resetDemoDb, readDb } from './demoDb';
 import { slugify } from '@/shared/utils/format';
-import { STORY_GRADIENTS } from '@/shared/data/seed';
+import { STORY_GRADIENTS, SEED } from '@/shared/data/seed';
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 const now = () => new Date().toISOString();
@@ -75,9 +75,15 @@ export function getPublishedProduct(slug) {
   return p ? enrich(p, db.categories) : null;
 }
 
+// Plans saved before hardware pricing existed: no hardware cost, no kit fee
+export const withPlanDefaults = (p) => ({ hardwareUpfront: 0, kitMonthly: 0, ...p });
+
 export function usePlans({ all = false } = {}) {
   const { db, ready } = useDb();
-  const plans = useMemo(() => [...(all ? db.plans : db.plans.filter((p) => p.status === 'published'))].sort(bySort), [db.plans, all]);
+  const plans = useMemo(
+    () => [...(all ? db.plans : db.plans.filter((p) => p.status === 'published'))].sort(bySort).map(withPlanDefaults),
+    [db.plans, all]
+  );
   return { plans, ready };
 }
 
@@ -98,9 +104,11 @@ export function useStories({ all = false } = {}) {
   return { stories, ready };
 }
 
+// Settings saved before a field existed fall back to the seed default
 export function useSettings() {
   const { db, ready } = useDb();
-  return { settings: db.settings, ready };
+  const settings = useMemo(() => ({ ...SEED.settings, ...db.settings }), [db.settings]);
+  return { settings, ready };
 }
 
 // ── helpers for writing ──────────────────────────────────────────────────────
@@ -203,6 +211,10 @@ export async function savePlan(input) {
   if (!title) throw fail('Enter a plan name.', 'title');
   const price = input.price === '' || input.price === null || input.price === undefined ? null : Number(input.price);
   if (price !== null && (!Number.isInteger(price) || price < 0)) throw fail('Enter a price in whole taka, or leave empty for “Contact us”.', 'price');
+  const hardwareUpfront = Number(input.hardwareUpfront || 0);
+  const kitMonthly = Number(input.kitMonthly || 0);
+  if (!Number.isInteger(hardwareUpfront) || hardwareUpfront < 0) throw fail('Enter the hardware cost in whole taka (0 if none).', 'hardwareUpfront');
+  if (!Number.isInteger(kitMonthly) || kitMonthly < 0) throw fail('Enter the monthly kit fee in whole taka (0 if none).', 'kitMonthly');
   let saved;
   commit((db) => {
     saved = upsert(db.plans, {
@@ -213,6 +225,8 @@ export async function savePlan(input) {
       billingPeriod: input.billingPeriod === 'year' ? 'year' : 'month',
       ctaType: input.ctaType === 'quote' ? 'quote' : 'order',
       features: cleanList(input.features),
+      hardwareUpfront,
+      kitMonthly,
       popular: !!input.popular,
       status: input.status === 'draft' ? 'draft' : 'published',
     }, 'pl');
@@ -274,8 +288,14 @@ export async function saveSettings(input) {
   await delay();
   if (!text(input.heroTitle)) throw fail('Enter the hero title.', 'heroTitle');
   if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text(input.email))) throw fail('Enter a valid email address.', 'email');
+  const shippingFee = Number(String(input.shippingFee ?? '').replace(/[,\s]/g, '') || 0);
+  const deliveryDays = Number(input.deliveryDays || 0);
+  if (!Number.isInteger(shippingFee) || shippingFee < 0) throw fail('Enter the shipping fee in whole taka (0 for free).', 'shippingFee');
+  if (!Number.isInteger(deliveryDays) || deliveryDays < 1 || deliveryDays > 60) throw fail('Enter delivery time in days (1–60).', 'deliveryDays');
   commit((db) => {
     for (const f of SETTINGS_FIELDS) db.settings[f] = text(input[f]);
+    db.settings.shippingFee = shippingFee;
+    db.settings.deliveryDays = deliveryDays;
     db.settings.updatedAt = now();
   });
 }

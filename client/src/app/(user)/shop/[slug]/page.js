@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import ProductDetail from '@/user/components/shop/ProductDetail';
 import { SEED } from '@/shared/data/seed';
 
@@ -15,7 +16,16 @@ export async function generateMetadata({ params }) {
     : { title: 'Shop | StarlinkBD' };
 }
 
-export default async function ProductPage({ params }) {
+// Read the URL param inside <Suspense> so navigation can show the page shell instantly
+async function Detail({ params }) {
   const { slug } = await params;
   return <ProductDetail slug={slug} />;
+}
+
+export default function ProductPage({ params }) {
+  return (
+    <Suspense fallback={<div className="mx-auto my-16 h-96 max-w-6xl animate-pulse rounded-2xl bg-card" aria-label="Loading product" />}>
+      <Detail params={params} />
+    </Suspense>
+  );
 }

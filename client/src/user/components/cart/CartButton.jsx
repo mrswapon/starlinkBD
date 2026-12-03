@@ -6,6 +6,8 @@ import { useCart, openCart } from '@/user/cart/cartStore';
 // Header cart icon with item count badge
 export default function CartButton() {
   const { count, ready } = useCart();
+  // Only shown when the cart has something in it (keeps the header to Shop + Sign in)
+  if (!ready || count === 0) return null;
   return (
     <button
       type="button"

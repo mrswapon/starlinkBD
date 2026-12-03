@@ -1,15 +1,26 @@
-/* Ported 1:1 from the reference hero (layers, mask, dusk fade-in). */
-.hero {
+/* Home page first screen: two cards (reference image).
+   The top card keeps the original hero background layers (day scene + night
+   photo that fades in + dark overlay). */
+
+.wrap {
+  padding: calc(72px + env(safe-area-inset-top, 0px) + 28px) clamp(18px, 4vw, 52px) 40px;
+  display: grid;
+  gap: 22px;
+}
+
+.card {
   position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 0 clamp(18px, 6vw, 120px) 11vh;
   overflow: hidden;
   isolation: isolate;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
+  min-height: clamp(460px, 64svh, 640px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(22px, 4vw, 44px);
 }
 
 /* Layer 1: day sky + landscape SVG */
@@ -23,7 +34,7 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  width: min(78vw, 1100px);
+  width: min(78%, 1000px);
   height: auto;
 }
 
@@ -46,13 +57,13 @@
   object-position: 0% 40%;
 }
 
-/* Layer 3: dark overlay blending into the page */
-.hero::after {
+/* Layer 3: overlay so the text stays readable */
+.card::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(6, 9, 18, 0.35), rgba(6, 9, 18, 0) 20%, rgba(6, 9, 18, 0) 62%, var(--color-bg) 100%);
+  background: linear-gradient(180deg, rgba(6, 9, 18, 0.45), rgba(6, 9, 18, 0.05) 35%, rgba(6, 9, 18, 0.15) 60%, rgba(6, 9, 18, 0.7) 100%);
 }
 
 @keyframes dusk {
@@ -61,33 +72,56 @@
   }
 }
 
-.inner {
-  width: min(100%, 560px);
-  margin-left: max(0px, calc(40% - 60px));
-}
-
 .title {
-  font-size: clamp(2.6rem, 6vw, 4.4rem);
+  font-size: clamp(2.4rem, 5.5vw, 4.2rem);
   line-height: 1.04;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   font-weight: 700;
   letter-spacing: -0.01em;
   text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
 }
 
 .sub {
-  font-size: 1.2rem;
-  margin: 0 0 28px;
-  opacity: 0.9;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  margin: 0;
+  opacity: 0.92;
+}
+
+/* Bottom card: "Wherever you are" */
+.small {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(22px, 4vw, 40px);
+  background: radial-gradient(120% 140% at 85% 20%, #2bb3a3 0%, #11726f 35%, #0b3d45 70%, #082a33 100%);
+}
+.small::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(4, 20, 26, 0.7) 0%, rgba(4, 20, 26, 0.25) 55%, rgba(4, 20, 26, 0) 100%);
+}
+.smallArt {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: min(60%, 560px);
+  z-index: -2;
 }
 
 @media (max-width: 860px) {
-  .inner {
-    margin-left: 0;
-    width: 100%;
-  }
   .day svg {
-    width: 130vw;
+    width: 130%;
     opacity: 0.6;
   }
   .night {
@@ -100,8 +134,9 @@
   .nightImg {
     object-position: 60% 40%;
   }
-  .hero::after {
-    background: linear-gradient(180deg, rgba(6, 9, 18, 0.35), rgba(6, 9, 18, 0) 20%, rgba(6, 9, 18, 0.35) 62%, var(--color-bg) 100%);
+  .smallArt {
+    width: 90%;
+    opacity: 0.55;
   }
 }
 

@@ -1,12 +1,13 @@
 import Section from '@/user/components/ui/Section';
-import CheckoutGate from '@/user/components/cart/CheckoutGate';
+import CartCheckout from '@/user/components/order/CartCheckout';
 
 export const metadata = { title: 'Checkout | StarlinkBD' };
 
+// Shop cart checkout: contact + shipping address -> Submit
 export default function CheckoutPage() {
   return (
-    <Section title="Checkout" className="pt-12 sm:pt-16">
-      <CheckoutGate />
+    <Section className="pt-10 sm:pt-14">
+      <CartCheckout />
     </Section>
   );
 }

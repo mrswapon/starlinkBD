@@ -183,12 +183,20 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 - [x] `src/shared/services/opsService.js` (orders, requests, customers, admins, activity log, dashboard numbers); demo database v2 with sample operations data generated relative to today (`src/shared/data/opsSeed.js`)
 - [x] Dashboard: orders today, revenue this month (vs same days last month), new customers, open requests, 14-day revenue chart (hover + screen-reader table), low stock, recent orders, open requests; sidebar count badges
 - [x] Orders: status tabs with counts, search, pagination; detail with items/totals, customer, **handled by phone**: Call customer button, status pending → confirmed → completed with a simple **Yes / No** (no delivery tracking, no payment management); **cancel with an optional reason** (preset + details) that the customer sees; cancelling restocks items; history, internal notes
-- [x] Website profile: **My orders** (status + cancel reason), done early
+- [x] Website **My orders** (2026-12-03): `/orders` list with tabs All · Pending · Confirmed · Completed · Cancelled (with counts); `/orders/[id]` details (progress Order received → Confirmed → Completed with dates, or cancel reason; items, plan monthly fees, summary, shipping address, contact, help). Customers only see their own orders. Links: account menu, profile card (latest 3 + View all), checkout success
 - [x] Requests: support requests + coverage checks, status, assign to admin, internal notes. **The website’s support form and “Get started” box now create these**
 - [x] Customers: list, filters, detail (orders, requests), block/unblock — **registration/verification create customers; blocked customers can’t sign in**
 - [x] Admins (super admin): invite → accept-invite page (`/<ADMIN_PATH>/invite/[token]`) → sign in; change role, deactivate/reactivate, cancel invite; can’t change yourself; always ≥ 1 active super admin; activity log
 - [x] My account: change name, change password (checks current password)
 - [x] Admin sign-in now reads admin accounts from the data: deactivated admins lose access immediately
+
+### Home page redesign + "Start" setup flow ✅ (2026-12-03)
+- [x] First screen = 2 cards (reference image): **top** card keeps the original hero background (title/subtitle from Site settings, “TO OFFICIALLY SET UP STARLINK THROUGH US,” + **Start** → setup for Home); **bottom** card “Wherever you are” with **Select ›** → setup for Wherever you are. (The “✓ Selected” badge was removed on request.)
+- [x] Header: logo · **Shop** · **Sign in** / account. Cart icon only when the cart has items
+- [x] **Order flow** (reference screens “Order Residential” + “Checkout”, 2026-12-03): **/start** = order page (delivery + ID notes, plan tabs from Admin → Plans with service price, upfront hardware cost and monthly kit fee, **Total Due Today**, Checkout, FAQ) → **/start/checkout** = Checkout (**Contact Information + Shipping Address**, Order Summary, **Submit**; **no payment section**). Guests sign in at Submit and come back with everything kept
+- [x] The **cart uses the same checkout** (/cart → /checkout). Both create a **Pending order** via `placeOrder()` (prices, shipping fee and stock worked out from the catalog, not the browser) → Admin → Orders + website My orders; the team calls to confirm
+- [x] Admin: plans have **upfront hardware cost** + **monthly kit fee**; Site settings → **Orders**: shipping & handling fee, delivery days; order page shows the plan's monthly fees and the full shipping address
+- [x] Home “Choose a plan” → **Order** opens /start with that plan selected
 
 ### Phase 4: Backend (Express + MongoDB)
 - [ ] Server setup: security middleware (helmet, CORS, rate limit, mongo-sanitize, hpp), error handler, Zod validation, logger
@@ -201,7 +209,7 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 - [ ] Remove all demo-only code (`DemoCodeNotice`, demo stores)
 
 ### Phase 5: Checkout & orders
-- [ ] Checkout page: address, phone, installation option, delivery fee → order is created as **Pending**; the team calls the customer to confirm
+- [x] Checkout page: contact + shipping address, shipping fee → order is created as **Pending**; the team calls the customer to confirm (done 2026-12-03, see “Order flow”)
 - [ ] No online payment and no payment tracking (D9)
 - [ ] Order emails (placed, confirmed, cancelled)
 - [ ] User profile: My support requests (My orders is done)

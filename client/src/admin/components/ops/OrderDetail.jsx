@@ -72,6 +72,16 @@ export default function OrderDetail({ id }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
+          {order.monthly && (
+            <Card title="Plan" description={`Ordered from the website’s Start flow${order.service ? ` · ${order.service === 'anywhere' ? 'Wherever you are (mobile)' : 'Home'}` : ''}`}>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between"><dt className="text-slate-500">Service plan</dt><dd className="font-medium text-slate-900">{order.monthly.plan} · {order.monthly.service === null ? 'Contact us' : `${formatPrice(order.monthly.service)}/${order.monthly.period === 'year' ? 'yr' : 'mo'}`}</dd></div>
+                <div className="flex justify-between"><dt className="text-slate-500">Hardware rental</dt><dd className="text-slate-900">{formatPrice(order.monthly.kit)}/{order.monthly.period === 'year' ? 'yr' : 'mo'}</dd></div>
+              </dl>
+              <p className="mt-3 text-xs text-slate-500">Recurring fees start on activation. Total below is what’s due today.</p>
+            </Card>
+          )}
+
           <Card title="Items" bodyClassName="p-0">
             <ul className="divide-y divide-slate-100">
               {order.items.map((it) => (
@@ -86,8 +96,8 @@ export default function OrderDetail({ id }) {
             </ul>
             <dl className="space-y-2 border-t border-slate-200 px-5 py-4 text-sm">
               <div className="flex justify-between"><dt className="text-slate-500">Subtotal</dt><dd>{formatPrice(order.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt className="text-slate-500">Delivery</dt><dd>{order.deliveryFee ? formatPrice(order.deliveryFee) : 'Free'}</dd></div>
-              <div className="flex justify-between"><dt className="text-slate-500">Installation</dt><dd>{order.installation ? formatPrice(order.installationFee) : 'Not requested'}</dd></div>
+              <div className="flex justify-between"><dt className="text-slate-500">{order.kind ? 'Shipping & handling' : 'Delivery'}</dt><dd>{order.deliveryFee ? formatPrice(order.deliveryFee) : 'Free'}</dd></div>
+              {order.kind !== 'plan' && order.kind !== 'shop' && <div className="flex justify-between"><dt className="text-slate-500">Installation</dt><dd>{order.installation ? formatPrice(order.installationFee) : 'Not requested'}</dd></div>}
               <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-semibold text-slate-900"><dt>Total</dt><dd>{formatPrice(order.total)}</dd></div>
             </dl>
           </Card>
@@ -113,8 +123,16 @@ export default function OrderDetail({ id }) {
               <Icon name="phone" size={15} /> {order.phone}
             </a>
             <p className="text-sm break-all text-slate-600">{order.email}</p>
-            <p className="mt-3 text-sm font-medium text-slate-700">Delivery address</p>
-            <p className="text-sm text-slate-600">{order.address}</p>
+            <p className="mt-3 text-sm font-medium text-slate-700">Shipping address</p>
+            {order.shippingAddress ? (
+              <address className="text-sm text-slate-600 not-italic">
+                {[order.shippingAddress.line1, order.shippingAddress.line2, order.shippingAddress.line3].filter(Boolean).map((l) => <span key={l} className="block">{l}</span>)}
+                <span className="block">{order.shippingAddress.city}, {order.shippingAddress.district}{order.shippingAddress.postcode ? ` ${order.shippingAddress.postcode}` : ''}</span>
+                <span className="block">{order.shippingAddress.country}</span>
+              </address>
+            ) : (
+              <p className="text-sm text-slate-600">{order.address}</p>
+            )}
             {order.customerId && (
               <Link href={href(`/customers/${order.customerId}`)} className="mt-3 inline-block text-sm font-semibold text-amber-700 hover:underline">View customer →</Link>
             )}

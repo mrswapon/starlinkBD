@@ -118,7 +118,10 @@ export default function Navbar() {
                       <p className="truncate text-sm text-mute">{user.email}</p>
                     </div>
                   </div>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
+                  <Link href="/orders" onClick={() => setOpen(false)} className="mt-4 block rounded-lg border border-white/30 py-3 text-center font-medium hover:bg-white/10">
+                    My orders
+                  </Link>
+                  <div className="mt-3 grid grid-cols-2 gap-3">
                     <Link href="/profile" onClick={() => setOpen(false)} className="rounded-lg border border-white/30 py-3 text-center font-medium hover:bg-white/10">
                       My profile
                     </Link>

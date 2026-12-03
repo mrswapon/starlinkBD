@@ -11,7 +11,7 @@ import { useSettings, saveSettings, resetContent } from '@/shared/services/conte
 import { formatDate } from '@/shared/utils/format';
 
 const FIELDS = ['phone', 'email', 'office', 'hours', 'heroTitle', 'heroSubtitle', 'footerCopyright', 'footerNote'];
-const pick = (s) => Object.fromEntries(FIELDS.map((f) => [f, s[f] ?? '']));
+const pick = (s) => ({ ...Object.fromEntries(FIELDS.map((f) => [f, s[f] ?? ''])), shippingFee: String(s.shippingFee ?? 0), deliveryDays: String(s.deliveryDays ?? 5) });
 
 export default function SettingsForm() {
   const { settings, ready } = useSettings();
@@ -68,6 +68,12 @@ function Editor({ settings }) {
             <div className="space-y-5">
               <Input id="heroTitle" label="Title" required value={form.heroTitle} onChange={set('heroTitle')} error={errors.heroTitle} maxLength={60} />
               <Textarea id="heroSubtitle" label="Subtitle" rows={2} value={form.heroSubtitle} onChange={set('heroSubtitle')} maxLength={140} />
+            </div>
+          </Card>
+          <Card title="Orders" description="Used on the order and checkout pages.">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Input id="shippingFee" label="Shipping & handling (৳)" inputMode="numeric" value={form.shippingFee} onChange={set('shippingFee')} error={errors.shippingFee} hint="Added to every order. 0 = free." />
+              <Input id="deliveryDays" label="Delivery time (days)" inputMode="numeric" value={form.deliveryDays} onChange={set('deliveryDays')} error={errors.deliveryDays} hint="Shown as “Delivery in N days.”" />
             </div>
           </Card>
           <Card title="Footer">

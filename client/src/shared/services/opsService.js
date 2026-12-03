@@ -9,7 +9,8 @@
 
 import { useMemo } from 'react';
 import { commit, readDb } from './demoDb';
-import { useDb } from './contentService';
+import { useDb, withPlanDefaults } from './contentService';
+import { SEED } from '@/shared/data/seed';
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 const now = () => new Date().toISOString();
@@ -92,6 +93,13 @@ export function useMyOrders(email) {
     return c ? db.orders.filter((o) => o.customerId === c.id).sort(byNewest) : [];
   }, [db.customers, db.orders, email]);
   return { orders, ready };
+}
+
+// One of the signed-in customer's own orders (null if it isn't theirs)
+// Phase 4: GET /api/v1/orders/mine/:id (the server checks ownership)
+export function useMyOrder(email, id) {
+  const { orders, ready } = useMyOrders(email);
+  return { order: useMemo(() => orders.find((o) => o.id === id) ?? null, [orders, id]), ready };
 }
 
 export function useCustomer(id) {
@@ -349,6 +357,91 @@ export async function submitSupportRequest({ name, phone, location, plan, messag
       message: clean(message, 1000), customerId, status: 'new', assignedTo: null, notes: [], createdAt: now(),
     });
   });
+}
+
+// ── customer orders (website checkout) ───────────────────────────────────────
+// kind 'plan': a plan from the Start flow (/start -> /start/checkout)
+// kind 'shop': the cart (/cart -> /checkout)
+// Prices, fees and stock are worked out HERE from the catalog — never trusted
+// from the browser. No payment: the team calls the customer to confirm.
+// Phase 4: POST /api/v1/orders (the server does exactly this).
+export async function placeOrder({ kind, service = '', planId = '', cart = [], contact, address }) {
+  await delay(500);
+  const email = clean(contact?.email, 120).toLowerCase();
+  const name = [clean(contact?.firstName, 40), clean(contact?.lastName, 40)].filter(Boolean).join(' ');
+  const phone = clean(contact?.phone, 20);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name || !phone) throw fail('Please complete your contact information.');
+  if (!clean(address?.line1) || !clean(address?.city) || !clean(address?.district)) throw fail('Please complete your shipping address.');
+
+  let placed;
+  commit((db) => {
+    const settings = { ...SEED.settings, ...db.settings };
+    let items = [];
+    let monthly = null;
+
+    if (kind === 'plan') {
+      const found = db.plans.find((p) => p.id === planId && p.status === 'published');
+      if (!found) throw fail('This plan is no longer available. Please choose another one.');
+      const plan = withPlanDefaults(found);
+      items = [{ productId: `plan:${plan.id}`, slug: '', name: `${plan.title} — Starlink kit`, price: plan.hardwareUpfront, qty: 1 }];
+      monthly = { plan: plan.title, service: plan.price, kit: plan.kitMonthly, period: plan.billingPeriod };
+    } else {
+      for (const line of cart) {
+        const p = db.products.find((x) => x.slug === line.slug && x.status === 'published');
+        const qty = Math.max(1, Math.min(10, Number(line.qty) || 1));
+        if (!p) throw fail('An item in your cart is no longer available. Please check your cart.');
+        if (p.stockQty < qty) throw fail(`Only ${p.stockQty} × ${p.name} left in stock. Please update your cart.`);
+        items.push({ productId: p.id, slug: p.slug, name: p.name, price: p.price, qty });
+      }
+      if (!items.length) throw fail('Your cart is empty.');
+      for (const it of items) db.products.find((x) => x.id === it.productId).stockQty -= it.qty;
+    }
+
+    // customer record (created if new)
+    let customer = db.customers.find((c) => c.email === email);
+    if (!customer) {
+      customer = { id: newId('u'), email, name, phone, district: '', status: 'active', emailVerified: false, createdAt: now(), lastLoginAt: null };
+      db.customers.push(customer);
+    }
+    if (customer.status === 'blocked') throw fail('This account can’t place orders. Please contact support.');
+    customer.phone = customer.phone || phone;
+    customer.district = clean(address.district, 60);
+
+    const subtotal = items.reduce((sum, it) => sum + it.price * it.qty, 0);
+    const deliveryFee = settings.shippingFee;
+    const lastNo = Math.max(1000, ...db.orders.map((o) => Number(String(o.orderNo).replace(/\D/g, '')) || 0));
+    const shippingAddress = {
+      line1: clean(address.line1, 120), line2: clean(address.line2, 120), line3: clean(address.line3, 120),
+      city: clean(address.city, 60), district: clean(address.district, 60), postcode: clean(address.postcode, 10), country: 'Bangladesh',
+    };
+    placed = {
+      id: newId('o'),
+      orderNo: `SB-${lastNo + 1}`,
+      kind: kind === 'plan' ? 'plan' : 'shop',
+      service: kind === 'plan' ? clean(service, 20) : '',
+      customerId: customer.id,
+      customerName: name,
+      email,
+      phone,
+      address: [shippingAddress.line1, shippingAddress.line2, shippingAddress.line3, shippingAddress.city, shippingAddress.district, shippingAddress.postcode].filter(Boolean).join(', '),
+      shippingAddress,
+      items,
+      monthly,
+      subtotal,
+      deliveryFee,
+      installation: false,
+      installationFee: 0,
+      total: subtotal + deliveryFee,
+      status: 'pending',
+      cancelReason: '',
+      statusHistory: [{ status: 'pending', at: now(), by: 'Customer', note: '' }],
+      notes: [],
+      createdAt: now(),
+      updatedAt: now(),
+    };
+    db.orders.unshift(placed);
+  });
+  return { orderNo: placed.orderNo, total: placed.total };
 }
 
 export async function submitCoverageRequest({ address, email = '' }) {

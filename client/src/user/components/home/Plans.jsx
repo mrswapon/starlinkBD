@@ -30,7 +30,7 @@ export default function Plans() {
               </ul>
             )}
             <a
-              href="#support"
+              href={plan.ctaType === 'quote' ? '#support' : `/start?plan=${plan.id}`}
               className="mt-4 inline-block rounded-lg bg-acc px-[18px] py-2.5 font-semibold text-accink hover:brightness-[.94]"
             >
               {plan.ctaType === 'quote' ? 'Get a quote' : 'Order'}
