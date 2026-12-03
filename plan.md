@@ -209,6 +209,7 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 - [x] Automated review: 38/38 checks passed, no console errors, all admin pages fit on phones
 
 ### Phase 4: Backend (Express + MongoDB)
+> **Step-by-step guide, models, API list and flows: [backend.md](backend.md).** Suggested: Cloudinary (D7), Resend/Brevo + Mailpit for dev (D8), separate `customers` and `admins` collections, API on the same domain via a Next.js rewrite.
 - [ ] Server setup: security middleware (helmet, CORS, rate limit, mongo-sanitize, hpp), error handler, Zod validation, logger
 - [ ] Models from §5, seed script for the first super admin
 - [ ] Auth: user register/verify/login/forgot, admin login (+ OTP), refresh tokens, logout-all
@@ -267,8 +268,8 @@ server/src/
 | D4 | No public admin registration; seed + invite only | ✅ Decided |
 | D5 | Admin theme: light content area, dark navy sidebar, gold accent | ✅ Decided (Phase 1) |
 | D6 | Admin login with email OTP as 2nd step (`ADMIN_LOGIN_OTP` in `admin/config/adminConfig.js`) | ✅ Decided (Phase 1) |
-| D7 | Image storage: Cloudinary vs S3 | ⏳ Decide before Phase 4 |
-| D8 | Email provider for OTP / order emails | ⏳ Decide before Phase 4 |
+| D7 | Image storage: Cloudinary vs S3 | ⏳ Suggested: Cloudinary (see backend.md §2) |
+| D8 | Email provider for OTP / order emails | ⏳ Suggested: Resend or Brevo; Mailpit locally (see backend.md §2) |
 | D9 | Payment & delivery are arranged **by phone**; the system does not track payment or delivery steps | ✅ Decided (2026-12-01) |
 | D10 | Hosting for frontend + backend + MongoDB | ⏳ Decide before Phase 6 |
 | D11 | Bangla language version of the user site | ⏳ Later |
