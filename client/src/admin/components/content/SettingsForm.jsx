@@ -134,14 +134,13 @@ function Editor({ settings }) {
               <Input id="heroHeadline" label={t('Big headline')} {...tx('heroHeadline')} maxLength={60} hint={bnHint} />
             </div>
           </Card>
-          <Card title={t('Home page — top card')} description={t('The big card on the right (Start button).')}>
+          <Card title={t('Home page — top card')} description={t('The big card on the right (address field → setup price).')}>
             <div className="space-y-5">
               <Input id="heroTitle" label={t('Title')} required={req} {...tx('heroTitle')} error={errors.heroTitle} maxLength={60} hint={bnHint} />
               <Textarea id="heroSubtitle" label={t('Subtitle')} rows={2} {...tx('heroSubtitle')} maxLength={140} />
-              <Input id="setupPrompt" label={t('Line above the Start button')} {...tx('setupPrompt')} maxLength={80} />
             </div>
           </Card>
-          <Card title={t('Home page — second card')} description={t('The smaller card below it (Select button → Order Mobile).')}>
+          <Card title={t('Home page — second card')} description={t('The smaller card below it (Choose Plan button → Order Mobile).')}>
             <div className="space-y-5">
               <Input id="anywhereTitle" label={t('Title')} required={req} {...tx('anywhereTitle')} error={errors.anywhereTitle} maxLength={40} hint={bnHint} />
               <Textarea id="anywhereText" label={t('Text')} rows={2} {...tx('anywhereText')} maxLength={140} />

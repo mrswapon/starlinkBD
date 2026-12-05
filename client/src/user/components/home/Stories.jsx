@@ -18,7 +18,7 @@ export default function Stories() {
   return (
     <Section id="stories" title={settings.storiesTitle} lead={settings.storiesLead}>
       {/* Mobile/tablet: swipeable strip bleeding to the screen edge. Desktop (lg+): cards share the row; scrolls if there are many. */}
-      <ul className="-mx-[clamp(18px,8vw,160px)] flex snap-x snap-mandatory scroll-px-[clamp(18px,8vw,160px)] gap-4 overflow-x-auto px-[clamp(18px,8vw,160px)] pb-2 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-(--gutter) flex snap-x snap-mandatory scroll-px-(--gutter) gap-4 overflow-x-auto px-(--gutter) pb-2 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
         {items.map((story, i) => (
           <li key={story.id} className="w-[min(62vw,240px)] shrink-0 snap-start lg:w-auto lg:min-w-[190px] lg:flex-1">
             <button

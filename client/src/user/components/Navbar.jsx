@@ -49,7 +49,7 @@ export default function Navbar() {
           glassy ? 'border-white/10 bg-bg/55 shadow-[0_8px_30px_rgba(0,0,0,.25)]' : 'border-transparent bg-bg/10'
         )}
       >
-        <div className="flex h-[72px] items-center gap-6 px-[clamp(18px,4vw,52px)]">
+        <div className="flex h-[72px] items-center gap-6 page-x">
           <Link href="/" className="shrink-0 text-[1.25rem] font-bold tracking-[.38em]">
             STARLINK
             <span className="ml-2.5 hidden font-bn text-[.85rem] tracking-normal opacity-85 min-[861px]:inline">বাংলাদেশ</span>
@@ -106,7 +106,7 @@ export default function Navbar() {
         </div>
 
         {open && (
-          <nav id="mobile-nav" aria-label={t('Mobile menu')} className="border-t border-white/10 px-[clamp(18px,4vw,52px)] pt-2 pb-5 min-[861px]:hidden">
+          <nav id="mobile-nav" aria-label={t('Mobile menu')} className="border-t border-white/10 page-x pt-2 pb-5 min-[861px]:hidden">
             {userNav.map((item) => (
               <Link key={item.label} href={item.href} onClick={() => setOpen(false)} className={cn('block py-3 font-medium', item.match && pathname.startsWith(item.match) && 'text-acc')}>
                 {t(item.label)}

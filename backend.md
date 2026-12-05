@@ -4,7 +4,7 @@ How to build the Express + MongoDB API and connect it to the website and the adm
 
 > **Read with:** [plan.md](plan.md) (phases, rules, decisions). This file is the detailed "how" for Phase 4.
 > **Status:** the frontend is complete and runs on demo data in the browser. `server/` only has placeholder files, so the backend starts from zero.
-> Tick each `[ ]` as you finish it.
+> Tick each `[ ]` as you finish it. **Hosting, deployment and launch:** [deploy.md](deploy.md).
 
 ---
 

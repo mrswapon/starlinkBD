@@ -11,7 +11,7 @@ export default function Section({ id, band, title, lead, className, children }) 
     <section
       id={id}
       className={cn(
-        'px-[clamp(18px,8vw,160px)] py-[84px]',
+        'page-x py-[84px]',
         band && 'border-y border-line bg-band',
         className
       )}

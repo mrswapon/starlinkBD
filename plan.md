@@ -228,6 +228,7 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 - [ ] Sync cart to server for signed-in users
 
 ### Phase 6: Launch
+> **Full setup, deployment and launch guide: [deploy.md](deploy.md).**
 - [ ] Security review (OWASP checklist, rate limits, headers, CSP), dependency audit
 - [ ] Performance (images, caching), SEO (metadata, sitemap; admin stays `noindex`)
 - [ ] Error monitoring + uptime check, database backups
@@ -272,5 +273,5 @@ server/src/
 | D7 | Image storage: Cloudinary vs S3 | ⏳ Suggested: Cloudinary (see backend.md §2) |
 | D8 | Email provider for OTP / order emails | ⏳ Suggested: Resend or Brevo; Mailpit locally (see backend.md §2) |
 | D9 | Payment & delivery are arranged **by phone**; the system does not track payment or delivery steps | ✅ Decided (2026-12-01) |
-| D10 | Hosting for frontend + backend + MongoDB | ⏳ Decide before Phase 6 |
+| D10 | Hosting for frontend + backend + MongoDB | ⏳ Suggested: one Singapore VPS (Nginx + PM2) + MongoDB Atlas + Cloudflare; client owns all accounts — see [deploy.md](deploy.md) |
 | D11 | Bangla language version of the user site | ⏳ Later |

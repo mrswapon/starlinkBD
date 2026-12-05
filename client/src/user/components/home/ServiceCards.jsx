@@ -1,11 +1,14 @@
 'use client';
 
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import DayScene from './DayScene';
 import { SkyLayer, Orbits, DishSignal } from './HeroSky';
 import { useSettings } from '@/shared/services/contentService';
+import { pricingHref } from '@/shared/services/pricingService';
+import { useAuth } from '@/user/auth/useAuth';
 import { useI18n } from '@/shared/i18n/createI18n';
 import { SERVICES } from '@/user/config/setup';
 import nightPhoto from '@/user/assets/hero-night.jpg';
@@ -55,6 +58,53 @@ function Headline({ text }) {
         </Fragment>
       ))}
     </h1>
+  );
+}
+
+// Address -> pricing. Signed in: go to the pricing page. Guest: sign in first,
+// then the login page sends them on to the pricing page (?next=).
+function AddressForm() {
+  const router = useRouter();
+  const { status } = useAuth();
+  const { t } = useI18n();
+  const [address, setAddress] = useState('');
+  const [error, setError] = useState('');
+
+  function submit(e) {
+    e.preventDefault();
+    if (address.trim().length < 3) {
+      setError(t('Please enter your address.'));
+      return;
+    }
+    const target = pricingHref(address);
+    router.push(status === 'guest' ? `/login?next=${encodeURIComponent(target)}` : target);
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className={styles.addressForm}>
+      <label htmlFor="hero-address" className={styles.prompt}>{t('Enter your address to see the pricing')}</label>
+      <div className={styles.addressRow}>
+        <div className={styles.addressField}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" />
+          </svg>
+          <input
+            id="hero-address"
+            value={address}
+            onChange={(e) => { setAddress(e.target.value); if (error) setError(''); }}
+            autoComplete="street-address"
+            placeholder={t('House, road, area, district')}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'hero-address-error' : undefined}
+            className={styles.addressInput}
+          />
+        </div>
+        <button type="submit" className={styles.primary}>
+          {t('Get Started')} {chevron}
+        </button>
+      </div>
+      {error && <p id="hero-address-error" role="alert" className={styles.addressError}>{error}</p>}
+    </form>
   );
 }
 
@@ -128,12 +178,7 @@ export default function ServiceCards() {
               <h2 className={styles.title}>{settings.heroTitle}</h2>
               {settings.heroSubtitle && <p className={styles.sub}>{settings.heroSubtitle}</p>}
             </div>
-            <div>
-              {settings.setupPrompt && <p className={styles.prompt}>{settings.setupPrompt}</p>}
-              <Link href="/start?service=home" className={`${styles.primary} w-full sm:w-auto`}>
-                {t('Start')} {chevron}
-              </Link>
-            </div>
+            <AddressForm />
           </div>
 
           {/* Bottom card — Wherever you are */}
@@ -147,13 +192,13 @@ export default function ServiceCards() {
               </div>
               <Link
                 href="/start?service=anywhere"
-                aria-label={`${t('Select')} ${settings.anywhereTitle || t(SERVICES.anywhere.label)}`}
+                aria-label={`${t('Choose Plan')}: ${settings.anywhereTitle || t(SERVICES.anywhere.label)}`}
                 className={styles.secondary}
               >
-                {t('Select')} {chevron}
+                {t('Choose Plan')} {chevron}
               </Link>
             </div>
-            <p className="max-w-sm text-white/85">{settings.anywhereText}</p>
+            <p className="max-w-md text-[clamp(1rem,1.15vw,1.15rem)] text-white/85">{settings.anywhereText}</p>
           </div>
 
         </div>

@@ -16,6 +16,10 @@
 }
 
 :root {
+  /* One page edge for the whole website: navbar, home first screen, sections, footer.
+     Content is at most --page-max wide and centred; small screens keep --gutter. */
+  --page-max: 1680px;
+  --gutter: clamp(16px, 3.2vw, 56px);
   color-scheme: dark;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -62,4 +66,9 @@ body:has([data-admin]) {
 :focus-visible {
   outline: 3px solid var(--color-acc);
   outline-offset: 2px;
+}
+
+/* Side padding that lines up with every other part of the page (--gutter, --page-max) */
+@utility page-x {
+  padding-inline: max(var(--gutter), calc((100% - var(--page-max)) / 2));
 }

@@ -13,7 +13,9 @@
   flex-direction: column;
   color: #fff;
   background: #050811;
-  padding: calc(72px + env(safe-area-inset-top, 0px) + 32px) clamp(18px, 4vw, 56px) clamp(40px, 7vh, 72px);
+  padding: calc(72px + env(safe-area-inset-top, 0px) + 32px) 0 clamp(28px, 5vh, 56px);
+  /* same side edge as the navbar and the sections below (globals.css --page-x) */
+  padding-inline: max(var(--gutter), calc((100% - var(--page-max)) / 2));
 }
 
 /* ── Background: existing night photo, slow cinematic zoom ─────────────── */
@@ -92,11 +94,9 @@
 .grid {
   flex: 1;
   width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: clamp(28px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 4.5vw, 72px);
   align-items: center;
 }
 
@@ -139,8 +139,8 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  margin: 0 0 22px;
-  font-size: 0.8rem;
+  margin: 0 0 26px;
+  font-size: clamp(0.8rem, 0.9vw, 0.95rem);
   font-weight: 600;
   letter-spacing: 0.42em;
   text-transform: uppercase;
@@ -155,7 +155,7 @@
 
 .headline {
   margin: 0;
-  font-size: clamp(3rem, 6.6vw, 6rem);
+  font-size: clamp(3.2rem, 6.6vw, 7rem);
   font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.015em;
@@ -186,8 +186,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 28px;
-  width: min(220px, 60%);
+  margin-top: 36px;
+  width: min(260px, 60%);
   color: var(--gold);
 }
 .ornament::before,
@@ -207,7 +207,7 @@
 /* ── Right column: cards ─────────────────────────────────────────────────── */
 .cards {
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .card,
@@ -215,7 +215,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 14px;
+  border-radius: 18px;
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
@@ -229,9 +229,9 @@
 .small::before {
   content: "";
   position: absolute;
-  inset: 7px;
+  inset: 8px;
   z-index: 2;
-  border-radius: 9px;
+  border-radius: 12px;
   border: 1px solid rgba(233, 194, 122, 0);
   pointer-events: none;
   transition: border-color 0.45s;
@@ -272,12 +272,12 @@
 
 /* Top card: day landscape with the dish */
 .card {
-  min-height: clamp(300px, 42svh, 390px);
+  min-height: clamp(330px, 46svh, 440px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  padding: clamp(22px, 2.6vw, 32px);
+  padding: clamp(24px, 2.8vw, 40px);
 }
 .day {
   position: absolute;
@@ -306,32 +306,89 @@
 
 .label {
   display: inline-block;
-  margin-bottom: 10px;
-  font-size: 0.72rem;
+  margin-bottom: 12px;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--gold);
 }
 .title {
-  margin: 0 0 6px;
-  font-size: clamp(2rem, 3.2vw, 2.7rem);
+  margin: 0 0 8px;
+  font-size: clamp(2.3rem, 3.8vw, 3.6rem);
   font-weight: 600;
   line-height: 1.12;
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
 }
 .sub {
   margin: 0;
-  font-size: 1.02rem;
-  opacity: 0.9;
+  font-size: clamp(1.02rem, 1.2vw, 1.2rem);
+  opacity: 0.92;
 }
 .prompt {
-  margin: 0 0 14px;
-  font-size: 0.86rem;
+  margin: 0 0 16px;
+  font-size: clamp(0.86rem, 0.95vw, 0.98rem);
   font-weight: 600;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* Address -> pricing (Home card) */
+.addressForm {
+  width: 100%;
+}
+.addressForm .prompt {
+  display: block;
+}
+.addressRow {
+  display: flex;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.addressRow:focus-within {
+  border-color: rgba(233, 194, 122, 0.75);
+  box-shadow: 0 0 0 4px rgba(233, 194, 122, 0.18);
+}
+.addressField {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  color: var(--gold);
+}
+.addressField svg {
+  flex-shrink: 0;
+}
+.addressInput {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1.02rem;
+}
+.addressInput::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+.addressRow .primary {
+  flex-shrink: 0;
+  padding: 0 30px;
+  white-space: nowrap;
+}
+.addressError {
+  margin: 10px 0 0 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffb4a8;
 }
 
 /* Buttons */
@@ -346,7 +403,8 @@
   transition: transform 0.2s, box-shadow 0.25s, background-color 0.25s, color 0.25s;
 }
 .primary {
-  padding: 14px 34px;
+  padding: 16px 42px;
+  font-size: 1.05rem;
   color: #1a1204;
   background: linear-gradient(180deg, #f6d491 0%, #e9b65a 100%);
   box-shadow: 0 10px 30px -8px rgba(233, 182, 90, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
@@ -357,7 +415,7 @@
 }
 .secondary {
   flex-shrink: 0;
-  padding: 9px 20px;
+  padding: 11px 24px;
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.7);
   background: rgba(255, 255, 255, 0.06);
@@ -384,12 +442,12 @@
 
 /* Bottom card: "Wherever you are" */
 .small {
-  min-height: 160px;
+  min-height: clamp(190px, 24svh, 250px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
-  padding: clamp(22px, 2.6vw, 30px);
+  gap: 16px;
+  padding: clamp(24px, 2.8vw, 36px);
   background: radial-gradient(120% 140% at 85% 20%, #2f7f9a 0%, #1a4f68 35%, #0d2b3d 70%, #081a26 100%);
 }
 .small::after {
@@ -401,7 +459,7 @@
 }
 .smallTitle {
   margin: 0;
-  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
   font-weight: 600;
   line-height: 1.15;
 }
@@ -447,6 +505,18 @@
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
+/* Desktop: the two cards fill the screen height under the navbar */
+@media (min-width: 961px) {
+  .cards {
+    height: clamp(560px, calc(100svh - 104px - env(safe-area-inset-top, 0px) - clamp(28px, 5vh, 56px)), 860px);
+    grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+  .card,
+  .small {
+    min-height: 0;
+  }
+}
+
 @media (max-width: 960px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
@@ -462,6 +532,14 @@
 }
 
 @media (max-width: 600px) {
+  /* stack the address field and the button */
+  .addressRow {
+    flex-direction: column;
+    border-radius: 18px;
+  }
+  .addressRow .primary {
+    padding: 15px 24px;
+  }
   .smallArt {
     width: 90%;
     opacity: 0.55;
