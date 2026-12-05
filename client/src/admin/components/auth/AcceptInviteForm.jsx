@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import AuthHeading from './AuthHeading';
 import Button from '@/admin/components/ui/Button';
 import { Input, PasswordInput } from '@/admin/components/ui/Field';
@@ -11,16 +11,20 @@ import { ROLE_LABELS } from '@/admin/auth/useAdminAuth';
 import { useAdminHref } from '@/admin/context/AdminPathContext';
 import { useT } from '@/shared/i18n/createI18n';
 
-const noop = () => () => {};
 
 // Invited admin sets their name + password, then signs in normally
 export default function AcceptInviteForm({ token }) {
   const href = useAdminHref();
   const t = useT();
-  // undefined on the server, then the invite (or null if invalid)
-  // (compared as a string so React sees a stable value between renders)
-  const raw = useSyncExternalStore(noop, () => JSON.stringify(getInvite(token)), () => undefined);
-  const invite = useMemo(() => (raw === undefined ? undefined : JSON.parse(raw)), [raw]);
+  // undefined while loading, then the invite (or null if the link is invalid / expired / used)
+  const [invite, setInvite] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    getInvite(token).then((i) => live && setInvite(i), () => live && setInvite(null));
+    return () => {
+      live = false;
+    };
+  }, [token]);
   const [name, setName] = useState(null);
   const [pw, setPw] = useState({ password: '', confirm: '' });
   const [errors, setErrors] = useState({});

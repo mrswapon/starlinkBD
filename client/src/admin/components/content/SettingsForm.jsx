@@ -4,10 +4,9 @@ import { useMemo, useState } from 'react';
 import Button from '@/admin/components/ui/Button';
 import { Input, Textarea } from '@/admin/components/ui/Field';
 import { Alert, Card, PageHeader, Skeleton } from '@/admin/components/ui/Display';
-import { ConfirmDialog } from '@/admin/components/ui/Modal';
 import { useUnsavedChanges, MoveButtons } from '@/admin/components/ui/Controls';
 import { useToast } from '@/admin/components/ui/Toast';
-import { useSettings, saveSettings, resetContent } from '@/shared/services/contentService';
+import { useSettings, saveSettings } from '@/shared/services/contentService';
 import { formatDate } from '@/shared/utils/format';
 import { useT, useLang } from '@/shared/i18n/createI18n';
 import LangTabs from './LangTabs';
@@ -30,7 +29,7 @@ const pick = (s) => ({
 });
 
 export default function SettingsForm() {
-  const { settings, ready } = useSettings();
+  const { settings, ready } = useSettings({ admin: true });
   if (!ready) return <Skeleton className="h-96 rounded-xl" />;
   return <Editor key={settings.updatedAt} settings={settings} />;
 }
@@ -44,7 +43,6 @@ function Editor({ settings }) {
   const [lang, setLang] = useState('en'); // which language's texts are being edited
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   useUnsavedChanges(dirty && !saving);
   const bn = lang === 'bn';
@@ -201,12 +199,6 @@ function Editor({ settings }) {
         <QaList key={`faq-${lang}`} id="faqs" items={list('faqs')} hints={bn ? form.faqs : null} onChange={setList('faqs')} error={errors.faqs} max={8} qMax={120} aMax={500} />
       </Card>
 
-      <Card title={t('Demo data')} className="mt-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-600">{t('Until the backend is connected, content is saved in this browser only. Reset puts back the original products, plans, stories and settings.')}</p>
-          <Button variant="secondary" icon="trash" className="text-red-600" onClick={() => setConfirmReset(true)}>{t('Reset demo content')}</Button>
-        </div>
-      </Card>
 
       <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-end gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         {dirty && <span className="mr-auto text-sm text-slate-500 sm:mr-0">{t('Unsaved changes')}</span>}
@@ -214,18 +206,6 @@ function Editor({ settings }) {
         <Button type="submit" loading={saving} disabled={!dirty} icon="check">{t('Save settings')}</Button>
       </div>
 
-      <ConfirmDialog
-        open={confirmReset}
-        onClose={() => setConfirmReset(false)}
-        title={t('Reset all demo content?')}
-        message={t('All products, categories, plans, stories and settings go back to the starting content. Your changes and uploaded images are removed.')}
-        confirmLabel={t('Reset content')}
-        cancelLabel={t('Cancel')}
-        onConfirm={async () => {
-          await resetContent();
-          toast({ title: t('Demo content reset') });
-        }}
-      />
     </form>
   );
 }

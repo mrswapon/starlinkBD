@@ -17,7 +17,7 @@ export default function QuickAdd({ product }) {
     <div className="grid grid-cols-2 gap-2">
       <button
         type="button"
-        onClick={() => addToCart(product.slug, 1) && openCart()}
+        onClick={() => addToCart(product.slug, 1, product) && openCart()}
         aria-label={t('Add {name} to cart', { name: product.name })}
         className={`${btn} border border-line hover:border-acc/60 hover:text-acc`}
       >
@@ -26,7 +26,7 @@ export default function QuickAdd({ product }) {
       </button>
       <button
         type="button"
-        onClick={() => addToCart(product.slug, 1) && router.push('/cart')}
+        onClick={() => addToCart(product.slug, 1, product) && router.push('/cart')}
         aria-label={t('Buy {name}', { name: product.name })}
         className={`${btn} bg-acc text-accink hover:brightness-[.94]`}
       >

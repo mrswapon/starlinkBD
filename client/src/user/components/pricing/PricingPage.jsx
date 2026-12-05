@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/user/auth/useAuth';
 import { usePlans } from '@/shared/services/contentService';
-import { getSetupQuote, pricingHref, recordPriceCheck, usePricing } from '@/shared/services/pricingService';
+import { getSetupQuote, pricingHref, recordPriceCheck } from '@/shared/services/pricingService';
 import { formatPrice } from '@/shared/utils/format';
 import { inputClass } from '@/user/components/ui/Field';
 import { useI18n } from '@/shared/i18n/createI18n';
@@ -21,12 +21,11 @@ const pin = (
 export default function PricingPage() {
   const router = useRouter();
   const address = (useSearchParams().get('address') ?? '').trim();
-  const { status, user } = useAuth();
+  const { status } = useAuth();
   const { lang, t } = useI18n();
   const { plans } = usePlans({ lang });
-  const { pricing } = usePricing();
-  const note = (lang === 'bn' && pricing.noteBn) || pricing.note;
   const [quote, setQuote] = useState(null);
+  const note = quote ? (lang === 'bn' && quote.noteBn) || quote.note : '';
   const [draft, setDraft] = useState(address);
   const [editing, setEditing] = useState(!address);
 
@@ -42,14 +41,14 @@ export default function PricingPage() {
         if (!live) return;
         setQuote(q);
         // sales lead for the team (Admin → Requests → Price checks)
-        recordPriceCheck({ address: q.address, customer: user, total: q.total });
+        recordPriceCheck({ address: q.address });
       },
       () => live && setQuote(null)
     );
     return () => {
       live = false;
     };
-  }, [status, address, user, pricing]);
+  }, [status, address]);
 
   function changeAddress(e) {
     e.preventDefault();

@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { formatPrice } from '@/shared/utils/format';
 import { useI18n } from '@/shared/i18n/createI18n';
 
-// Revenue per day (single series -> no legend; the card title names it).
+// Revenue per period (single series -> no legend; the card title names it).
+// days: [{ date, revenue, orders }]. Optional label(iso, long) for months/years,
+// title + caption for screen readers.
 // Thin bars (<= 24px) with 4px rounded tops on one baseline, hairline gridlines,
 // hover/focus tooltip, and a table for screen readers.
 const W = 640;
@@ -20,9 +22,12 @@ function niceMax(v) {
 const short = (n, t) => (n >= 1000 ? t('{n}k', { n: n >= 100000 ? Math.round(n / 1000) : (n / 1000).toFixed(n % 1000 ? 1 : 0) }) : String(n));
 const dayLabel = (iso, opts, lang) => new Date(iso).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', opts);
 
-export default function SalesChart({ days }) {
+export default function SalesChart({ days, label, title, caption }) {
   const [hover, setHover] = useState(null);
   const { t, lang } = useI18n();
+  // default: days ("3 Dec" / long "Wed, 3 Dec")
+  const fmt = label ?? ((iso, long) => dayLabel(iso, long ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' }, lang));
+  const step = Math.max(1, Math.ceil(days.length / (days.length > 14 ? 8 : 7)));
   const max = niceMax(Math.max(...days.map((d) => d.revenue)));
   const innerW = W - PAD.left - PAD.right;
   const innerH = H - PAD.top - PAD.bottom;
@@ -35,7 +40,7 @@ export default function SalesChart({ days }) {
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={t('Revenue per day for the last 14 days')}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={title ?? t('Revenue per day for the last 14 days')}>
         {ticks.map((v) => (
           <g key={v}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="#e2e8f0" strokeWidth="1" />
@@ -62,16 +67,16 @@ export default function SalesChart({ days }) {
                 height={innerH}
                 fill="transparent"
                 tabIndex={0}
-                aria-label={`${dayLabel(d.date, { weekday: 'short', day: 'numeric', month: 'short' }, lang)}: ${formatPrice(d.revenue)}, ${t(d.orders === 1 ? '{n} order' : '{n} orders', { n: d.orders })}`}
+                aria-label={`${fmt(d.date, true)}: ${formatPrice(d.revenue)}, ${t(d.orders === 1 ? '{n} order' : '{n} orders', { n: d.orders })}`}
                 onMouseEnter={() => setHover(i)}
                 onMouseLeave={() => setHover(null)}
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}
                 className="cursor-default outline-none"
               />
-              {(i % 2 === 1 || days.length <= 7) && (
+              {(days.length <= 12 || i % step === step - 1) && (
                 <text x={PAD.left + i * slot + slot / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="#64748b">
-                  {dayLabel(d.date, { day: 'numeric', month: 'short' }, lang)}
+                  {fmt(d.date, false)}
                 </text>
               )}
             </g>
@@ -90,17 +95,17 @@ export default function SalesChart({ days }) {
           className="pointer-events-none absolute top-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm whitespace-nowrap shadow-lg"
           style={{ left: `${((PAD.left + hover * slot + slot / 2) / W) * 100}%`, transform: `translateX(${hover > days.length / 2 ? '-100%' : '0'})` }}
         >
-          <p className="font-semibold text-slate-900">{dayLabel(h.date, { weekday: 'short', day: 'numeric', month: 'short' }, lang)}</p>
+          <p className="font-semibold text-slate-900">{fmt(h.date, true)}</p>
           <p className="text-slate-600">{formatPrice(h.revenue)} · {t(h.orders === 1 ? '{n} order' : '{n} orders', { n: h.orders })}</p>
         </div>
       )}
 
       <table className="sr-only">
-        <caption>{t('Revenue per day, last 14 days')}</caption>
-        <thead><tr><th>{t('Day')}</th><th>{t('Revenue')}</th><th>{t('Orders')}</th></tr></thead>
+        <caption>{caption ?? t('Revenue per day, last 14 days')}</caption>
+        <thead><tr><th>{t('Period')}</th><th>{t('Revenue')}</th><th>{t('Orders')}</th></tr></thead>
         <tbody>
           {days.map((d) => (
-            <tr key={d.date}><td>{dayLabel(d.date, { day: 'numeric', month: 'short' }, lang)}</td><td>{formatPrice(d.revenue)}</td><td>{d.orders}</td></tr>
+            <tr key={d.date}><td>{fmt(d.date, true)}</td><td>{formatPrice(d.revenue)}</td><td>{d.orders}</td></tr>
           ))}
         </tbody>
       </table>

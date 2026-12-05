@@ -16,6 +16,13 @@ import { useI18n } from '@/shared/i18n/createI18n';
 // Shared checkout (reference: "Checkout"): Contact Information + Shipping Address,
 // Order Summary on the right, "Submit". No payment — the team calls the customer.
 // summary: rows for the Order Summary; totalDue: number; onSubmit(values) -> { orderNo }
+// Server messages with numbers/names inside are translated by pattern
+function orderError(message, t) {
+  const stock = /^Only (\d+) × (.+) left in stock\. Please update your cart\.$/.exec(message);
+  if (stock) return t('Only {n} × {name} left in stock. Please update your cart.', { n: stock[1], name: stock[2] });
+  return t(message);
+}
+
 export default function CheckoutForm(props) {
   const saved = checkoutForm.useValue();
   const { status, user } = useAuth();
@@ -182,7 +189,7 @@ function Form({ initial, guest, backHref, summary, totalDue, onSubmit, disabled 
         </div>
         <p className="text-sm text-mute">{t('Estimated total. Nothing is charged online — our team confirms the final amount when they call you.')}</p>
         {guest && <p className="rounded-lg border border-acc/40 bg-acc/10 p-3 text-sm">{t('You’ll sign in (or create an account) first, then come right back here. Your details are kept.')}</p>}
-        {errors.form && <p role="alert" className="rounded-lg border border-red-400/40 bg-red-400/10 p-3 text-sm text-red-300">{t(errors.form)}</p>}
+        {errors.form && <p role="alert" className="rounded-lg border border-red-400/40 bg-red-400/10 p-3 text-sm text-red-300">{orderError(errors.form, t)}</p>}
         <button type="submit" disabled={busy || disabled} className="w-full rounded-lg bg-acc p-4 text-[1.05rem] font-bold text-accink hover:brightness-[.94] disabled:cursor-not-allowed disabled:opacity-60">
           {busy ? t('Submitting…') : t('Submit')}
         </button>

@@ -13,7 +13,7 @@ import { ADMIN_MIN_PASSWORD } from '@/admin/config/adminConfig';
 import { useT } from '@/shared/i18n/createI18n';
 
 export default function AccountView() {
-  const { admin, updateProfile, logout } = useAdminAuth();
+  const { admin, updateProfile, logout, logoutAll } = useAdminAuth();
   const toast = useToast();
   const router = useRouter();
   const href = useAdminHref();
@@ -86,8 +86,11 @@ export default function AccountView() {
 
         <Card title={t('Sign out')} className="lg:col-span-2">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-600">{t('Sign out of this device. (Signing out of all devices at once comes with the backend in Phase 4.)')}</p>
-            <Button variant="secondary" icon="logout" onClick={async () => { await logout(); router.replace(href('/login')); }}>{t('Sign out')}</Button>
+            <p className="text-sm text-slate-600">{t('Sign out of this device, or of every device where you are signed in (for example a lost phone).')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" icon="logout" onClick={async () => { await logout(); router.replace(href('/login')); }}>{t('Sign out')}</Button>
+              <Button variant="secondary" icon="shield" className="text-red-600" onClick={async () => { await logoutAll(); router.replace(href('/login')); }}>{t('Sign out of all devices')}</Button>
+            </div>
           </div>
         </Card>
       </div>

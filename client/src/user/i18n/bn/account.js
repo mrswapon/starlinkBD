@@ -74,6 +74,16 @@ const bn = {
   'You don’t have an active plan yet.': 'আপনার এখনো কোনো সক্রিয় প্ল্যান নেই।',
   'Support requests': 'সাপোর্ট অনুরোধ',
   'No requests yet. Need help?': 'এখনো কোনো অনুরোধ নেই। সাহায্য দরকার?',
+  // Step 7 — messages from the API
+  'Invalid email or password.': 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
+  'We couldn’t send the email right now. Please try again in a minute.': 'এই মুহূর্তে ইমেইল পাঠানো যায়নি। এক মিনিট পরে আবার চেষ্টা করুন।',
+  'Your session has expired. Please sign in again.': 'আপনার সেশনের মেয়াদ শেষ। আবার সাইন ইন করুন।',
+  'Your session has ended. Please sign in again.': 'আপনার সেশন শেষ হয়েছে। আবার সাইন ইন করুন।',
+  'Too many attempts. Please wait a few minutes and try again.': 'অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
+  'Too many codes requested. Please wait and try again later.': 'অনেকবার কোড চাওয়া হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+  'Too many sign-in attempts. Please wait 15 minutes and try again.': 'অনেকবার সাইন ইনের চেষ্টা হয়েছে। ১৫ মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
+  'Enter all 6 digits.': '৬টি সংখ্যাই লিখুন।',
+  'Can’t reach the server. Check your connection and try again.': 'সার্ভারে পৌঁছানো যাচ্ছে না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
 };
 
 export default bn;

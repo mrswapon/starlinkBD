@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { usePlans } from '@/shared/services/contentService';
-import { submitSupportRequest, customerByEmail } from '@/shared/services/opsService';
-import { useAuth } from '@/user/auth/useAuth';
+import { submitSupportRequest } from '@/shared/services/opsService';
 import { cn } from '@/shared/utils/cn';
 import { Field, inputClass as input } from '@/user/components/ui/Field';
 import { useI18n } from '@/shared/i18n/createI18n';
@@ -17,7 +16,7 @@ export default function SupportForm() {
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
-  const { user } = useAuth();
+  const honeypot = useRef(null);
   const { lang, t } = useI18n();
   // Plan names go to the admin in English (the team's working language)
   const { plans } = usePlans({ lang });
@@ -40,7 +39,7 @@ export default function SupportForm() {
     setSending(true);
     try {
       // Admin sees it in Admin → Requests. Phase 4: POST /api/v1/support-requests
-      await submitSupportRequest({ ...form, customerId: user ? customerByEmail(user.email)?.id ?? null : null });
+      await submitSupportRequest({ ...form, website: honeypot.current?.value ?? '' });
       setSent(true);
     } catch {
       setErrors({ form: 'Could not send your request. Please try again or call us.' });
@@ -92,6 +91,8 @@ export default function SupportForm() {
         </Field>
       </div>
       {errors.form && <p role="alert" className="mt-4 text-sm text-red-400">{t(errors.form)}</p>}
+      {/* honeypot: hidden from people, bots fill it in (the server ignores those) */}
+      <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <button type="submit" disabled={sending} className="mt-6 w-full cursor-pointer rounded-lg bg-acc p-4 text-[1.05rem] font-bold text-accink hover:brightness-[.94] disabled:opacity-70 sm:w-auto sm:px-10">
         {sending ? t('Sending…') : t('Send request')}
       </button>

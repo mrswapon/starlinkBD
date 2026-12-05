@@ -8,6 +8,8 @@ const nextConfig = {
   async rewrites() {
     return [{ source: '/api/v1/:path*', destination: `${API_ORIGIN}/api/v1/:path*` }];
   },
+  // product / story photos uploaded to Cloudinary (backend.md §8.3)
+  images: { remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' }] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

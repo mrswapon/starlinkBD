@@ -37,7 +37,7 @@ export default function ProductsList() {
   const toast = useToast();
   const t = useT();
   const { products, ready } = useProducts({ all: true });
-  const { categories } = useCategories();
+  const { categories } = useCategories({ admin: true });
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
   const [status, setStatus] = useState('all');

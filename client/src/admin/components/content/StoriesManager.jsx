@@ -144,6 +144,7 @@ function StoryModal({ story, onClose }) {
       <form onSubmit={save} noValidate className="space-y-5">
         {errors.form && <Alert tone="error">{errors.form}</Alert>}
         <MultiImageUploader
+          folder="stories"
           label={t('Photos')}
           images={form.images}
           onChange={set('images')}

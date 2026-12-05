@@ -14,7 +14,7 @@ import { useT } from '@/shared/i18n/createI18n';
 export default function CategoriesManager() {
   const toast = useToast();
   const t = useT();
-  const { categories, ready } = useCategories();
+  const { categories, ready } = useCategories({ admin: true });
   const { products } = useProducts({ all: true });
   const [editing, setEditing] = useState(null); // {} = new, category = rename
   const [name, setName] = useState('');

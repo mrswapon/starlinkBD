@@ -8,7 +8,6 @@ import { Input, PasswordInput } from '@/admin/components/ui/Field';
 import { Alert } from '@/admin/components/ui/Display';
 import OtpInput from '@/shared/components/OtpInput';
 import ResendCode from '@/shared/components/ResendCode';
-import DemoCodeNotice from '@/shared/components/DemoCodeNotice';
 import { OTP_LENGTH, requestPasswordReset, verifyResetCode, resetPassword } from '@/admin/auth/adminAuthService';
 import { ADMIN_MIN_PASSWORD } from '@/admin/config/adminConfig';
 import { useAdminHref } from '@/admin/context/AdminPathContext';
@@ -121,7 +120,6 @@ export default function ForgotPasswordForm() {
             {t('If')} <span className="font-semibold text-slate-900">{maskEmail(email.trim().toLowerCase())}</span> {t('is an admin account, a code is on its way.')}
           </AuthHeading>
           <form onSubmit={(e) => { e.preventDefault(); sendCode(); }} noValidate className="space-y-5">
-            <DemoCodeNotice purpose="admin_reset" email={email} tone="light" />
             <OtpInput tone="light" value={code} onChange={(v) => { setCode(v); setErrors({}); }} onComplete={sendCode} length={OTP_LENGTH} error={errors.code || errors.form} disabled={busy} autoFocus />
             {errors.code && <p className="text-sm text-red-600">{errors.code}</p>}
             <Button type="submit" size="lg" loading={busy} className="w-full">{t('Continue')}</Button>

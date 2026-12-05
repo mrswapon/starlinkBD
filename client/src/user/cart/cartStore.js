@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
-import { getPublishedProduct as getProduct, useProducts } from '@/shared/services/contentService';
+import { useProductsBySlugs } from '@/shared/services/contentService';
 import { useLang } from '@/shared/i18n/createI18n';
 
 // Global cart store, saved in localStorage (works for guests, syncs across tabs).
@@ -39,7 +39,8 @@ function save(items) {
 }
 
 function setItems(next) {
-  const items = next.filter((i) => getProduct(i.slug)); // drop products that no longer exist
+  // products that no longer exist are hidden by useCart (it asks the API)
+  const items = next.filter((i) => i.slug && i.qty > 0);
   state = { ...state, items };
   save(items);
   emit();
@@ -61,8 +62,8 @@ function subscribe(listener) {
 }
 
 // ── actions ──────────────────────────────────────────────────────────────────
-export function addToCart(slug, qty = 1) {
-  const product = getProduct(slug);
+// product: the product shown on the page (the cart re-checks it with the API)
+export function addToCart(slug, qty = 1, product) {
   if (!product || !product.inStock) return false;
   const existing = state.items.find((i) => i.slug === slug);
   const items = existing
@@ -98,7 +99,8 @@ export function closeCart() {
 // ── hook ─────────────────────────────────────────────────────────────────────
 export function useCart() {
   const snap = useSyncExternalStore(subscribe, () => state, () => SERVER);
-  const { products } = useProducts({ lang: useLang() }); // re-derive when admin changes products/prices; names in the visitor's language
+  // only the products in the cart, fresh from the API (prices, stock, names in the visitor's language)
+  const { products, ready: productsReady } = useProductsBySlugs(snap.items.map((i) => i.slug), { lang: useLang() });
 
   const derived = useMemo(() => {
     const lines = snap.items
@@ -111,5 +113,5 @@ export function useCart() {
     };
   }, [snap.items, products]);
 
-  return { ready: snap.ready, open: snap.open, ...derived };
+  return { ready: snap.ready && productsReady, open: snap.open, ...derived };
 }

@@ -54,7 +54,7 @@ function Editor({ initial, id }) {
   const toast = useToast();
   const t = useT();
   const uiLang = useLang();
-  const { categories } = useCategories();
+  const { categories } = useCategories({ admin: true });
   const [textLang, setTextLang] = useState('en');
   const [form, setForm] = useState(initial);
   const [slugEdited, setSlugEdited] = useState(!!id);

@@ -3,15 +3,16 @@
 import { useRef, useState } from 'react';
 import Icon from './Icon';
 import { Spinner } from './Button';
-import { readImage, ACCEPTED, MAX_FILE_MB } from '@/admin/lib/imageFile';
+import { uploadImage, ACCEPTED, MAX_FILE_MB } from '@/admin/lib/imageFile';
 import { cn } from '@/shared/utils/cn';
 import { useT } from '@/shared/i18n/createI18n';
 
 // "photo.png: use a JPG..." -> translated, keeping the file name
 function imageError(t, message = '') {
-  const m = message.match(/^(.*): (use a JPG, PNG or WebP image\.|image is larger than (\d+) MB\.)$/);
+  const m = message.match(/^(.*): (use a JPG, PNG or WebP image\.|image is larger than (\d+) MB\.|upload failed\. .*|could not read this image\.)$/);
   if (!m) return t(message);
-  return m[3] ? t('{file}: image is larger than {mb} MB.', { file: m[1], mb: m[3] }) : t('{file}: use a JPG, PNG or WebP image.', { file: m[1] });
+  if (m[3]) return t('{file}: image is larger than {mb} MB.', { file: m[1], mb: m[3] });
+  return `${m[1]}: ${t(m[2].charAt(0).toUpperCase() + m[2].slice(1))}`;
 }
 
 function useDropzone(onFiles) {
@@ -35,7 +36,8 @@ function useDropzone(onFiles) {
 
 // Several images (products). First image = cover. images: [{ url, alt }]
 // tall: 9:16 tiles (stories) instead of squares. maxSize: longest side in px after resizing.
-export function MultiImageUploader({ label, images, onChange, max = 8, error, onError, tall = false, maxSize = 1400, hint, coverLabel }) {
+// folder: where the files go on Cloudinary ('products' | 'stories')
+export function MultiImageUploader({ label, images, onChange, max = 8, error, onError, tall = false, maxSize = 1400, hint, coverLabel, folder = 'products' }) {
   const t = useT();
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -47,7 +49,7 @@ export function MultiImageUploader({ label, images, onChange, max = 8, error, on
     const added = [];
     for (const file of files.slice(0, room)) {
       try {
-        added.push({ url: await readImage(file, { maxSize }), alt: '' });
+        added.push(await uploadImage(file, { folder, maxSize }));
       } catch (e) {
         onError?.(imageError(t, e.message));
       }
@@ -110,54 +112,6 @@ export function MultiImageUploader({ label, images, onChange, max = 8, error, on
       <p className="mt-1.5 text-sm text-slate-500">
         {hint ?? t('JPG, PNG or WebP, up to {mb} MB each, max {max}. The first image is the cover. Square images look best.', { mb: MAX_FILE_MB, max })}
       </p>
-    </div>
-  );
-}
-
-// One image with a fixed-ratio preview (stories: 9/16). value: data URL | null
-export function SingleImageUploader({ label, value, onChange, ratio = '9 / 16', fallback, onError, hint }) {
-  const t = useT();
-  const input = useRef(null);
-  const [busy, setBusy] = useState(false);
-
-  async function pick(files) {
-    if (!files[0]) return;
-    setBusy(true);
-    try {
-      onChange(await readImage(files[0], { maxSize: 1080 }));
-    } catch (e) {
-      onError?.(imageError(t, e.message));
-    } finally {
-      setBusy(false);
-    }
-  }
-  const drop = useDropzone(pick);
-
-  return (
-    <div>
-      <p className="mb-1.5 text-sm font-medium text-slate-700">{label ?? t('Image')}</p>
-      <div
-        {...drop.props}
-        className={cn('relative w-full overflow-hidden rounded-xl border bg-slate-100', drop.over ? 'border-amber-500 ring-2 ring-amber-200' : 'border-slate-200')}
-        style={{ aspectRatio: ratio, background: value ? undefined : fallback }}
-      >
-        {value && (
-          // eslint-disable-next-line @next/next/no-img-element -- local preview of a data URL
-          <img src={value} alt={t('Selected')} className="absolute inset-0 h-full w-full object-cover" />
-        )}
-        <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 bg-gradient-to-t from-black/70 to-transparent p-3">
-          <button type="button" onClick={() => input.current?.click()} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 shadow hover:bg-slate-100">
-            {busy ? <Spinner /> : <Icon name="image" size={16} />} {value ? t('Replace') : t('Upload image')}
-          </button>
-          {value && (
-            <button type="button" onClick={() => onChange(null)} className="inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-3 py-1.5 text-sm font-semibold text-red-600 shadow hover:bg-white">
-              <Icon name="trash" size={16} /> {t('Remove')}
-            </button>
-          )}
-        </div>
-      </div>
-      <input ref={input} type="file" accept={ACCEPTED.join(',')} hidden onChange={(e) => { pick([...e.target.files]); e.target.value = ''; }} />
-      {hint && <p className="mt-1.5 text-sm text-slate-500">{hint}</p>}
     </div>
   );
 }

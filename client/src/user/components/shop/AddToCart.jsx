@@ -26,7 +26,7 @@ export default function AddToCart({ product }) {
   }
 
   function handleAdd() {
-    if (addToCart(product.slug, qty)) {
+    if (addToCart(product.slug, qty, product)) {
       setAdded(true);
       setTimeout(() => setAdded(false), 2000);
       openCart();
@@ -34,7 +34,7 @@ export default function AddToCart({ product }) {
   }
 
   function handleBuyNow() {
-    if (addToCart(product.slug, qty)) router.push('/cart');
+    if (addToCart(product.slug, qty, product)) router.push('/cart');
   }
 
   return (

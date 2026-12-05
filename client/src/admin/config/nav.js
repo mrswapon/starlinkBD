@@ -1,7 +1,13 @@
 // Sidebar. Hrefs are RELATIVE to the secret admin base — build links with useAdminHref().
 // `roles` limits an item to those roles; `phase` = when the module gets built (plan.md §7).
 export const adminNav = [
-  { group: 'Overview', items: [{ label: 'Dashboard', href: '', icon: 'dashboard', exact: true, phase: 3 }] },
+  {
+    group: 'Overview',
+    items: [
+      { label: 'Dashboard', href: '', icon: 'dashboard', exact: true, phase: 3 },
+      { label: 'Earnings', href: '/earnings', icon: 'money', phase: 3 },
+    ],
+  },
   {
     group: 'Catalog',
     items: [

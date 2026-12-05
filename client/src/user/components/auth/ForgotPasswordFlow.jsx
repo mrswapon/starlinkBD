@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Field, PasswordInput, inputClass } from '@/user/components/ui/Field';
 import OtpInput from '@/shared/components/OtpInput';
 import ResendCode from '@/shared/components/ResendCode';
-import DemoCodeNotice from '@/shared/components/DemoCodeNotice';
 import AuthBadge from './AuthBadge';
 import { emailError, passwordError } from '@/shared/utils/validation';
 import { OTP_LENGTH, requestPasswordReset, verifyResetCode, resetPassword } from '@/user/auth/authService';
@@ -132,7 +131,6 @@ export default function ForgotPasswordFlow() {
             {t('If an account exists for')} <span className="font-semibold break-all text-ink">{email.trim()}</span>{t(', we sent a {n}-digit code to it.', { n: OTP_LENGTH })}
           </p>
           <form onSubmit={(e) => { e.preventDefault(); submitCode(); }} noValidate className="mt-8 space-y-5">
-            <DemoCodeNotice purpose="reset" email={email} />
             {formError}
             <OtpInput
               value={code}

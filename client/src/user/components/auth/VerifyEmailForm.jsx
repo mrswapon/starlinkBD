@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import OtpInput from '@/shared/components/OtpInput';
 import ResendCode from '@/shared/components/ResendCode';
-import DemoCodeNotice from '@/shared/components/DemoCodeNotice';
 import AuthBadge from './AuthBadge';
 import { useAuth, safeNext } from '@/user/auth/useAuth';
 import { OTP_LENGTH, resendVerification } from '@/user/auth/authService';
@@ -59,7 +58,6 @@ export default function VerifyEmailForm() {
       </p>
 
       <form onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate className="mt-8 space-y-5">
-        <DemoCodeNotice purpose="verify" email={email} />
 
         <OtpInput
           value={code}

@@ -89,4 +89,18 @@ const bn = {
 for (const n of [8, 10, 12]) bn[`Use at least ${n} characters.`] = `কমপক্ষে ${n}টি অক্ষর ব্যবহার করুন।`;
 for (let m = 1; m <= 60; m++) bn[`Too many failed attempts. Try again in ${m} minute${m > 1 ? 's' : ''}.`] = `অনেকবার ব্যর্থ চেষ্টা হয়েছে। ${m} মিনিট পরে আবার চেষ্টা করুন।`;
 
+
+// Step 5 — messages from the API + My account
+Object.assign(bn, {
+  'Sign out of all devices': 'সব ডিভাইস থেকে সাইন আউট',
+  'Sign out of this device, or of every device where you are signed in (for example a lost phone).': 'এই ডিভাইস থেকে সাইন আউট করুন, অথবা যেসব ডিভাইসে সাইন ইন আছেন সবগুলো থেকে (যেমন হারানো ফোন)।',
+  'Your session has ended. Please sign in again.': 'আপনার সেশন শেষ হয়েছে। আবার সাইন ইন করুন।',
+  'Your session has expired. Please sign in again.': 'আপনার সেশনের মেয়াদ শেষ। আবার সাইন ইন করুন।',
+  'We couldn’t send the email right now. Please try again in a minute.': 'এই মুহূর্তে ইমেইল পাঠানো যায়নি। এক মিনিট পরে আবার চেষ্টা করুন।',
+  'Enter all 6 digits.': '৬টি সংখ্যাই লিখুন।',
+  'Too many sign-in attempts. Please wait 15 minutes and try again.': 'অনেকবার সাইন ইনের চেষ্টা হয়েছে। ১৫ মিনিট অপেক্ষা করে আবার চেষ্টা করুন।',
+  'Too many codes requested. Please wait and try again later.': 'অনেকবার কোড চাওয়া হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+  'This account can no longer sign in.': 'এই অ্যাকাউন্ট দিয়ে আর সাইন ইন করা যাবে না।',
+});
+
 export default bn;

@@ -36,8 +36,19 @@ export function useAdminAuth() {
     verifyLogin: async (code) => set(await service.verifyLogin(code)),
     updateProfile: async (data) => set(await service.updateProfile(data)),
     logout: async () => {
-      await service.logout();
-      set(null);
+      try {
+        await service.logout();
+      } finally {
+        set(null);
+      }
+    },
+    // every device, this one included
+    logoutAll: async () => {
+      try {
+        await service.logoutAll();
+      } finally {
+        set(null);
+      }
     },
     hasRole: (...roles) => !!snap.admin && roles.includes(snap.admin.role),
   };

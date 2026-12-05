@@ -8,7 +8,6 @@ import Button from '@/admin/components/ui/Button';
 import { Input, PasswordInput } from '@/admin/components/ui/Field';
 import { Alert } from '@/admin/components/ui/Display';
 import { useAdminAuth } from '@/admin/auth/useAdminAuth';
-import { DEMO_ADMIN } from '@/admin/auth/adminAuthService';
 import { useAdminBase, useAdminHref, safeAdminNext } from '@/admin/context/AdminPathContext';
 import { emailError } from '@/shared/utils/validation';
 import { useT } from '@/shared/i18n/createI18n';
@@ -75,18 +74,6 @@ export default function LoginForm() {
         <Button type="submit" size="lg" loading={busy} className="w-full">{busy ? t('Signing in…') : t('Sign in')}</Button>
       </form>
 
-      {/* DEMO ONLY — remove with the demo service in Phase 4 */}
-      <div className="mt-6 rounded-lg border border-dashed border-amber-400 bg-amber-50 p-3.5 text-sm text-slate-700">
-        <p><span className="font-semibold text-amber-800">{t('Demo mode:')}</span> {t('no backend yet. Use')}</p>
-        <p className="mt-1 font-mono text-slate-900">{DEMO_ADMIN.email} · {DEMO_ADMIN.password}</p>
-        <button
-          type="button"
-          onClick={() => setForm({ email: DEMO_ADMIN.email, password: DEMO_ADMIN.password })}
-          className="mt-2 font-semibold text-amber-800 hover:underline"
-        >
-          {t('Fill in demo login')}
-        </button>
-      </div>
     </>
   );
 }

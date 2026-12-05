@@ -81,6 +81,16 @@ const bn = {
   '{count}/300 · Empty = English is shown.': '{count}/300 · খালি রাখলে ইংরেজি দেখানো হবে।',
   '{count}/300 · Shown on the product card and page.': '{count}/300 · পণ্যের কার্ড ও পাতায় দেখানো হয়।',
   'Name in Bangla': 'বাংলায় নাম',
+  // Step 6 — uploads + server messages
+  'Image uploads are not set up yet. Add the Cloudinary keys in server/.env.': 'ছবি আপলোড এখনো চালু হয়নি। server/.env-এ Cloudinary কী যোগ করুন।',
+  'Upload images with the image picker.': 'ছবি বাছাইয়ের ঘর দিয়ে ছবি আপলোড করুন।',
+  'Images are not in the right format.': 'ছবিগুলো সঠিক ফরম্যাটে নেই।',
+  'Use at most 8 images.': 'সর্বোচ্চ ৮টি ছবি ব্যবহার করুন।',
+  'Use at most 10 images.': 'সর্বোচ্চ ১০টি ছবি ব্যবহার করুন।',
+  'Upload failed. Check your connection and try again.': 'আপলোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+  'Upload failed. Please try again.': 'আপলোড হয়নি। আবার চেষ্টা করুন।',
+  'Could not read this image.': 'এই ছবিটি পড়া যায়নি।',
+  'Product not found.': 'পণ্যটি পাওয়া যায়নি।',
 };
 
 export default bn;

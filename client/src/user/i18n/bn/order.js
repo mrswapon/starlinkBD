@@ -149,6 +149,10 @@ const bn = {
   '{n} min ago': '{n} মিনিট আগে',
   '{n} h ago': '{n} ঘণ্টা আগে',
   '{n} d ago': '{n} দিন আগে',
+  // Step 8 — messages from the API
+  'Only {n} × {name} left in stock. Please update your cart.': 'স্টকে মাত্র {n} × {name} আছে। অনুগ্রহ করে কার্ট আপডেট করুন।',
+  'Order not found.': 'অর্ডারটি পাওয়া যায়নি।',
+  'Too many submissions. Please try again later.': 'অনেকবার পাঠানো হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
 };
 
 export default bn;

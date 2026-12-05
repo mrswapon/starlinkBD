@@ -2,19 +2,13 @@
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Customer notifications — "your order was received / confirmed / completed /
-// cancelled". Created when the order is placed and whenever the team changes
-// its status in the admin. The website bell (NotificationBell.jsx) shows them.
-// Phase 4: the server creates these in the same places AND emails / texts the
-// customer (backend.md → Step 10, §8.7). GET /notifications, POST /notifications/read
+// cancelled". The server creates them when the order is placed and whenever the
+// team changes its status (backend.md §8.7). The website bell shows them.
+//   GET /api/v1/notifications · POST /api/v1/notifications/read
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useMemo } from 'react';
-import { commit } from './demoDb';
-import { useDb } from './contentService';
-
-const MAX_PER_CUSTOMER = 50;
-const now = () => new Date().toISOString();
-const newId = (p) => `${p}-${crypto.randomUUID().slice(0, 8)}`;
+import useSWR, { mutate } from 'swr';
+import { api, fetcher } from '@/shared/lib/api';
 
 // Texts per order status (English = translation key; {no} = order number)
 export const ORDER_NOTICE = {
@@ -24,33 +18,15 @@ export const ORDER_NOTICE = {
   cancelled: { title: 'Order {no} cancelled', text: 'Your order was cancelled. Tap to see the reason.' },
 };
 
-// Call INSIDE a commit() (placeOrder / updateOrderStatus)
-export function pushCustomerNotification(db, order, status) {
-  if (!order.customerId) return;
-  const list = db.notifications ?? [];
-  const item = { id: newId('n'), customerId: order.customerId, orderId: order.id, orderNo: order.orderNo, status, reason: status === 'cancelled' ? order.cancelReason ?? '' : '', createdAt: now(), readAt: null };
-  const mine = list.filter((n) => n.customerId === order.customerId);
-  const others = list.filter((n) => n.customerId !== order.customerId);
-  db.notifications = [item, ...mine].slice(0, MAX_PER_CUSTOMER).concat(others);
-}
-
-// The signed-in customer's notifications (newest first) + unread count
+// The signed-in customer's notifications (newest first) + unread count.
+// email only switches it on; the server knows who is signed in.
 export function useMyNotifications(email) {
-  const { db, ready } = useDb();
-  return useMemo(() => {
-    const c = email ? db.customers.find((x) => x.email === email.trim().toLowerCase()) : null;
-    const items = c ? (db.notifications ?? []).filter((n) => n.customerId === c.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : [];
-    return { items, unread: items.filter((n) => !n.readAt).length, customerId: c?.id ?? null, ready };
-  }, [db.customers, db.notifications, email, ready]);
+  const { data } = useSWR(email ? '/notifications' : null, fetcher, { refreshInterval: 60_000, revalidateOnFocus: true });
+  const items = data ?? [];
+  return { items, unread: items.filter((n) => !n.readAt).length, customerId: email ?? null, ready: !email || data !== undefined };
 }
 
-export function markNotificationsRead(customerId) {
-  if (!customerId) return;
-  try {
-    commit((db) => {
-      for (const n of db.notifications ?? []) if (n.customerId === customerId && !n.readAt) n.readAt = now();
-    });
-  } catch {
-    // marking as read must never break the page
-  }
+export async function markNotificationsRead() {
+  await api('/notifications/read', { method: 'POST' }).catch(() => {});
+  await mutate('/notifications');
 }

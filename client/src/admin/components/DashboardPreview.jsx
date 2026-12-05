@@ -69,6 +69,7 @@ export default function DashboardPreview() {
           icon="money"
           value={formatPrice(d.revenueMonth)}
           sub={change === null ? t('Excludes cancelled orders') : `${change >= 0 ? '▲' : '▼'} ${t('{n}% vs same days last month', { n: Math.abs(change) })}`}
+          href={href('/earnings')}
         />
         <Kpi label={t('New customers')} icon="users" value={d.newCustomers30d} sub={t('Last 30 days')} href={href('/customers')} />
         <Kpi label={t('Open requests')} icon="inbox" value={d.openSupport} sub={t('From the support form')} href={href('/requests')} />

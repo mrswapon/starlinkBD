@@ -8,7 +8,6 @@ import Button from '@/admin/components/ui/Button';
 import { Alert } from '@/admin/components/ui/Display';
 import OtpInput from '@/shared/components/OtpInput';
 import ResendCode from '@/shared/components/ResendCode';
-import DemoCodeNotice from '@/shared/components/DemoCodeNotice';
 import { useAdminAuth } from '@/admin/auth/useAdminAuth';
 import { OTP_LENGTH, pendingLoginEmail, resendLoginCode, cancelPendingLogin } from '@/admin/auth/adminAuthService';
 import { useAdminBase, useAdminHref, safeAdminNext } from '@/admin/context/AdminPathContext';
@@ -60,7 +59,6 @@ export default function LoginVerifyForm() {
       </AuthHeading>
 
       <form onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate className="space-y-5">
-        <DemoCodeNotice purpose="admin_login" email={email} tone="light" />
         <OtpInput tone="light" value={code} onChange={(v) => { setCode(v); setError(''); }} onComplete={submit} length={OTP_LENGTH} error={error} disabled={busy} autoFocus />
         {error && <Alert tone="error">{error}</Alert>}
         <Button type="submit" size="lg" loading={busy} className="w-full">{busy ? t('Verifying…') : t('Verify and sign in')}</Button>
