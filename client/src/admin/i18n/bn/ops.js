@@ -322,6 +322,8 @@ const bn = {
   'Check the email address: {value}': 'ইমেইল ঠিকানাটি দেখুন: {value}',
   'Check the phone number: {value}': 'ফোন নম্বরটি দেখুন: {value}',
   'Up to 10 emails and 10 phone numbers.': 'সর্বোচ্চ ১০টি ইমেইল ও ১০টি ফোন নম্বর।',
+  'The customer is notified.': 'গ্রাহককে জানানো হবে।',
+  'The customer is notified, with the reason.': 'কারণসহ গ্রাহককে জানানো হবে।',
 };
 
 export default bn;

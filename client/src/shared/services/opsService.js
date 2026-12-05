@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import { commit, readDb } from './demoDb';
 import { useDb, withPlanDefaults } from './contentService';
 import { pushAlert } from './alertService';
+import { pushCustomerNotification } from './notificationService';
 import { SEED } from '@/shared/data/seed';
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
@@ -197,6 +198,8 @@ export async function updateOrderStatus(id, status, reason = '') {
         if (p) p.stockQty += it.qty;
       }
     }
+    // the customer sees it in the website bell (Phase 4: + email / SMS)
+    pushCustomerNotification(db, o, status);
     log(db, 'Updated order status', `${o.orderNo} → ${status}`);
   });
 }
@@ -442,6 +445,7 @@ export async function placeOrder({ kind, service = '', planId = '', cart = [], c
       updatedAt: now(),
     };
     db.orders.unshift(placed);
+    pushCustomerNotification(db, placed, 'pending');
     pushAlert(db, { type: 'order', title: `${placed.orderNo} · ${name}`, detail: `৳ ${new Intl.NumberFormat('en-IN').format(placed.total)} · ${shippingAddress.district}`, href: `/orders/${placed.id}` });
   });
   return { orderNo: placed.orderNo, total: placed.total };

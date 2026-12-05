@@ -8,6 +8,7 @@ import { useAuth } from '@/user/auth/useAuth';
 import Avatar from '@/user/components/ui/Avatar';
 import UserMenu from '@/user/components/UserMenu';
 import CartButton from '@/user/components/cart/CartButton';
+import NotificationBell from '@/user/components/NotificationBell';
 import { cn } from '@/shared/utils/cn';
 import LanguageSwitch from '@/shared/components/LanguageSwitch';
 import { useT } from '@/shared/i18n/createI18n';
@@ -78,6 +79,7 @@ export default function Navbar() {
                 {t('Sign in')}
               </Link>
             )}
+            {status === 'authenticated' && <NotificationBell email={user.email} />}
             {status === 'authenticated' && <UserMenu user={user} />}
           </div>
 
@@ -85,6 +87,7 @@ export default function Navbar() {
           <div className="ml-auto flex items-center gap-1 min-[861px]:hidden">
             <CartButton />
             <LanguageSwitch />
+            {status === 'authenticated' && <NotificationBell email={user.email} />}
             {status === 'authenticated' && (
               <Link href="/profile" aria-label={t('My profile')} className="inline-flex h-11 w-11 items-center justify-center rounded-full">
                 <Avatar name={user.name} size={32} />

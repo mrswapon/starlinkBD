@@ -20,6 +20,8 @@ export const SEED = {
   priceChecks: [],
   // New order / request / price check events: admin bell now, email + SMS in Phase 4
   alerts: [],
+  // Customer notifications: order received / confirmed / completed / cancelled (website bell)
+  notifications: [],
   // Who gets email / SMS alerts (Admin → Alerts). Used by the server in Phase 4.
   alertSettings: {
     emails: [],

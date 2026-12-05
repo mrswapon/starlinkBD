@@ -154,7 +154,7 @@ export default function OrderDetail({ id }) {
         onClose={() => setPending(null)}
         tone="primary"
         title={pending && pending !== 'cancelled' ? `${t(ACTION_LABEL[pending])}?` : ''}
-        message={pending && pending !== 'cancelled' ? t('{no} will change from {from} to {to}.', { no: order.orderNo, from: t(label), to: t(ORDER_STATUS[pending][1]) }) : ''}
+        message={pending && pending !== 'cancelled' ? `${t('{no} will change from {from} to {to}.', { no: order.orderNo, from: t(label), to: t(ORDER_STATUS[pending][1]) })} ${t('The customer is notified.')}` : ''}
         confirmLabel={t('Yes')}
         cancelLabel={t('No')}
         onConfirm={() => changeStatus()}
@@ -196,7 +196,7 @@ function CancelOrderModal({ order, onClose, onCancel }) {
       onClose={busy ? undefined : onClose}
       size="sm"
       title={t('Cancel order {no}?', { no: order.orderNo })}
-      description={t('The items go back into stock. A cancelled order can’t be reopened.')}
+      description={`${t('The items go back into stock. A cancelled order can’t be reopened.')} ${t('The customer is notified, with the reason.')}`}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={busy} data-autofocus>{t('Keep order')}</Button>

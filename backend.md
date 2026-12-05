@@ -170,7 +170,7 @@ Build in this order. Each step ends with something you can **see working**. Don'
 **Done when:** you confirm and cancel an order in the admin and the customer sees the new status (and the cancel reason) in **My orders**.
 
 ### Step 10: Order emails + team alerts by email / SMS (Phase 5)
-- [ ] Customer emails for placed, confirmed and cancelled orders (with reason)
+- [ ] **Customer updates (§8.7):** email (+ optional SMS) when the order is received, confirmed, completed or cancelled (with the reason); the same events fill the website bell (`notifications`)
 - [ ] **Team alerts (§8.6):** for each new order, support request and price check, send an email and/or SMS to the recipients in **Admin → Alerts** (`alertSettings`)
 - [ ] Send **after** the database write succeeds; a failed email/SMS must never fail the order (log it on the alert instead and retry)
 
@@ -258,6 +258,7 @@ Every collection has `timestamps: true` (`createdAt`, `updatedAt`). Fields endin
 | **alerts** | type `order\|request\|priceCheck`, title, detail, href (admin path), entityId, channels[] `email\|sms`, deliveries[{channel, to, status `queued\|sent\|failed`, error, at}] | `{createdAt: -1}`; keep 90 days (TTL) |
 | **alertSettings** | **one document**: emails[] (max 10), phones[] (max 10, BD format), events{order, request, priceCheck: {email, sms}} | super admin only |
 | *(on admins)* | alertsSeenAt | unread bell count = alerts newer than this |
+| **notifications** | customer (ref), order (ref), orderNo, status `pending\|confirmed\|completed\|cancelled`, reason, readAt, deliveries[{channel, status, at}] | `{customer, createdAt: -1}`; keep the last 50 per customer |
 | **auditLogs** | admin (ref), adminName, action, entity, entityId, summary, changes, ip, at | `{at: -1}`; keep 1 year (TTL optional) |
 
 **Money:** store whole taka as integers (`52000`), never floats. The frontend already formats them with `formatPrice`.
@@ -362,6 +363,8 @@ Base URL is `/api/v1`. "Frontend" is the function whose **body** you replace. **
 | GET `/settings/public` | — | `useSettings` | everything except internal fields |
 | POST `/support-requests` | — (optional C) | `submitSupportRequest` | rate limit 5/hour/IP + honeypot |
 | GET `/pricing/quote?address=` | C | `getSetupQuote` | price for the address from the `pricing` document |
+| GET `/notifications` | C | `useMyNotifications` | the signed-in customer's order updates (bell) |
+| POST `/notifications/read` | C | `markNotificationsRead` | marks all as read |
 | POST `/price-checks` `{ address }` | C | `recordPriceCheck` | saves the lead + alert; 24 h duplicate check; rate limit |
 
 ### 7.2 Customer auth and orders
@@ -537,6 +540,15 @@ On the server:
 5. Admin → Alerts → Recent alerts shows per alert what was sent (today it shows "Will send").
 
 Cost/abuse guards: price checks and support requests are rate-limited (so nobody can trigger hundreds of SMS); SMS is off by default for requests and price checks.
+
+### 8.7 Customer order updates (bell + email / SMS)
+Frontend today (demo): `notificationService.js` → `pushCustomerNotification()` runs in `placeOrder` (status `pending` = "Order received") and in `updateOrderStatus` (confirmed / completed / cancelled + reason). The website bell (`NotificationBell.jsx`) shows them; opening it marks them read.
+
+On the server, in the same two places, **after** the commit:
+1. Create the `notifications` document (the bell reads `GET /notifications`).
+2. Email the customer (template per status; the cancel email includes the reason and the support phone). Link to `APP_URL/orders/<id>`.
+3. Optional SMS for confirmed / cancelled (short, no links needed): `StarlinkBD: Your order SB-1043 is confirmed. We'll call you about delivery.`
+4. Record each delivery as sent / failed; a failed email/SMS never undoes the status change.
 
 ---
 

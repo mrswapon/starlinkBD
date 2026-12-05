@@ -58,7 +58,7 @@ function addDemoProducts(raw) {
 // v5 -> v6: setup pricing, price checks (leads), admin alerts
 function addPricingAndAlerts(raw) {
   const next = { ...raw, version: SEED.version };
-  for (const key of ['priceChecks', 'alerts', 'alertSettings', 'pricing']) if (next[key] === undefined) next[key] = structuredClone(SEED[key]);
+  for (const key of ['priceChecks', 'alerts', 'alertSettings', 'pricing', 'notifications']) if (next[key] === undefined) next[key] = structuredClone(SEED[key]);
   return next;
 }
 

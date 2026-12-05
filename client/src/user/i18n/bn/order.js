@@ -131,6 +131,24 @@ const bn = {
   'Address outside our delivery area': 'ঠিকানা আমাদের ডেলিভারি এলাকার বাইরে',
   'Could not reach the customer': 'গ্রাহকের সাথে যোগাযোগ করা যায়নি',
   'Payment not received': 'পেমেন্ট পাওয়া যায়নি',
+  // notifications bell (order updates)
+  Notifications: 'নোটিফিকেশন',
+  'Notifications, {n} new': 'নোটিফিকেশন, {n}টি নতুন',
+  New: 'নতুন',
+  'No notifications yet. We’ll let you know here when your order is confirmed or completed.': 'এখনো কোনো নোটিফিকেশন নেই। আপনার অর্ডার নিশ্চিত বা সম্পন্ন হলে এখানে জানাবো।',
+  'Order {no} received': 'অর্ডার {no} গ্রহণ করা হয়েছে',
+  'Order {no} confirmed': 'অর্ডার {no} নিশ্চিত হয়েছে',
+  'Order {no} completed': 'অর্ডার {no} সম্পন্ন হয়েছে',
+  'Order {no} cancelled': 'অর্ডার {no} বাতিল হয়েছে',
+  'Thanks! Our team will call you soon to confirm it.': 'ধন্যবাদ! নিশ্চিত করতে আমাদের টিম শীঘ্রই আপনাকে কল করবে।',
+  'Our team confirmed your order. We’ll keep you updated.': 'আমাদের টিম আপনার অর্ডার নিশ্চিত করেছে। আমরা আপনাকে জানাতে থাকব।',
+  'Your order is complete. Thank you for choosing StarlinkBD!': 'আপনার অর্ডার সম্পন্ন হয়েছে। StarlinkBD বেছে নেওয়ার জন্য ধন্যবাদ!',
+  'Your order was cancelled. Tap to see the reason.': 'আপনার অর্ডার বাতিল হয়েছে। কারণ দেখতে ট্যাপ করুন।',
+  'Reason: {reason}': 'কারণ: {reason}',
+  'just now': 'এইমাত্র',
+  '{n} min ago': '{n} মিনিট আগে',
+  '{n} h ago': '{n} ঘণ্টা আগে',
+  '{n} d ago': '{n} দিন আগে',
 };
 
 export default bn;
