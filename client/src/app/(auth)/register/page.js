@@ -1,7 +1,7 @@
-import Placeholder from '@/shared/components/Placeholder';
+import RegisterForm from '@/user/components/auth/RegisterForm';
 
-export const metadata = { title: 'Register | StarlinkBD' };
+export const metadata = { title: 'Create account | StarlinkBD' };
 
-export default function Page() {
-  return <Placeholder title="Register" description="User register form placeholder." />;
+export default function RegisterPage() {
+  return <RegisterForm />;
 }

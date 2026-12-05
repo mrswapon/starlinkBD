@@ -1,6 +1,11 @@
-import AdminShell from '@/admin/components/AdminShell';
+import AdminGuard from '@/admin/components/layout/AdminGuard';
+import AdminShell from '@/admin/components/layout/AdminShell';
 
-// Every admin page except login gets the sidebar + topbar
+// Every signed-in admin page: session check + sidebar/topbar
 export default function PanelLayout({ children }) {
-  return <AdminShell>{children}</AdminShell>;
+  return (
+    <AdminGuard>
+      <AdminShell>{children}</AdminShell>
+    </AdminGuard>
+  );
 }

@@ -1,15 +1,15 @@
 import Navbar from '@/user/components/Navbar';
 import Footer from '@/user/components/Footer';
-import Container from '@/shared/components/Container';
+import CartDrawer from '@/user/components/cart/CartDrawer';
+import UserI18n from '@/user/i18n/UserI18n';
 
 export default function UserLayout({ children }) {
   return (
-    <>
+    <UserI18n>
       <Navbar />
-      <main className="flex-1 py-8 sm:py-12">
-        <Container>{children}</Container>
-      </main>
+      <main className="flex-1">{children}</main>
       <Footer />
-    </>
+      <CartDrawer />
+    </UserI18n>
   );
 }

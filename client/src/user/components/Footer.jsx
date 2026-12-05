@@ -1,12 +1,18 @@
-import Container from '@/shared/components/Container';
+'use client';
 
+import { useSettings } from '@/shared/services/contentService';
+import { useLang } from '@/shared/i18n/createI18n';
+
+// Footer text (editable in Admin → Site settings)
 export default function Footer() {
+  const { settings } = useSettings({ lang: useLang() });
   return (
-    <footer className="mt-auto border-t border-gray-200 py-6">
-      <Container className="flex flex-col items-center justify-between gap-2 text-sm text-gray-500 sm:flex-row">
-        <p>© StarlinkBD. All rights reserved.</p>
-        <p>Footer placeholder</p>
-      </Container>
+    <footer
+      id="company"
+      className="mt-auto flex flex-wrap justify-between gap-x-9 gap-y-3.5 page-x py-9 text-[.9rem] text-mute"
+    >
+      <span>{settings.footerCopyright}</span>
+      <span>{settings.footerNote}</span>
     </footer>
   );
 }

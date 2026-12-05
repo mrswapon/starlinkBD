@@ -1,7 +1,15 @@
-import Placeholder from '@/shared/components/Placeholder';
+import Hero from '@/user/components/home/Hero';
+import Plans from '@/user/components/home/Plans';
+import Stories from '@/user/components/home/Stories';
+import Contact from '@/user/components/home/Contact';
 
-export const metadata = { title: 'Home | StarlinkBD' };
-
-export default function Page() {
-  return <Placeholder title="Home" description="User website home page placeholder." />;
+export default function HomePage() {
+  return (
+    <>
+      <Hero />
+      <Plans />
+      <Stories />
+      <Contact />
+    </>
+  );
 }

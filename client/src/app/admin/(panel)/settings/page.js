@@ -1,7 +1,11 @@
-import Placeholder from '@/shared/components/Placeholder';
+import SettingsForm from '@/admin/components/content/SettingsForm';
 
-export const metadata = { title: 'Settings | StarlinkBD' };
+// Admin pages render after a session check in the browser, so they can't be
+// "instant" (prerendered). Opt out of Next's instant-navigation check (dev overlay error).
+export const instant = false;
+
+export const metadata = { title: 'Site settings' };
 
 export default function Page() {
-  return <Placeholder title="Settings" description="Admin settings placeholder." />;
+  return <SettingsForm />;
 }

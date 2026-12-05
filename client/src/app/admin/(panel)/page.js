@@ -1,7 +1,11 @@
-import Placeholder from '@/shared/components/Placeholder';
+import DashboardPreview from '@/admin/components/DashboardPreview';
 
-export const metadata = { title: 'Dashboard | StarlinkBD' };
+// Admin pages render after a session check in the browser, so they can't be
+// "instant" (prerendered). Opt out of Next's instant-navigation check (dev overlay error).
+export const instant = false;
 
-export default function Page() {
-  return <Placeholder title="Dashboard" description="Admin dashboard placeholder (stats cards, charts)." />;
+export const metadata = { title: 'Dashboard' };
+
+export default function AdminDashboardPage() {
+  return <DashboardPreview />;
 }
