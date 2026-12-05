@@ -7,6 +7,7 @@
 
 import { SEED } from '@/shared/data/seed';
 import { makeOpsSeed } from '@/shared/data/opsSeed';
+import { DEMO_PRODUCTS } from '@/shared/data/demoProducts';
 
 const KEY = 'sb_demo_db';
 export const DB_CHANGE_EVENT = 'sb-demo-db';
@@ -48,14 +49,21 @@ function addBangla(raw) {
   return next;
 }
 
+// v4 -> v5: add the 120 demo products (shop pagination preview); keeps everything else
+function addDemoProducts(raw) {
+  const have = new Set((raw.products ?? []).map((p) => p.id));
+  return { ...raw, version: SEED.version, products: [...(raw.products ?? []), ...structuredClone(DEMO_PRODUCTS.filter((p) => !have.has(p.id)))] };
+}
+
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
     if (raw?.version === SEED.version) return raw;
     // keep the admin's content when upgrading older demo data
-    if (raw?.version === 3) return addBangla(raw);
-    if (raw?.version === 2) return addBangla({ ...raw, orders: migrateOrders(raw.orders) });
-    if (raw?.version === 1) return addBangla({ ...raw, ...makeOpsSeed() });
+    if (raw?.version === 4) return addDemoProducts(raw);
+    if (raw?.version === 3) return addDemoProducts(addBangla(raw));
+    if (raw?.version === 2) return addDemoProducts(addBangla({ ...raw, orders: migrateOrders(raw.orders) }));
+    if (raw?.version === 1) return addDemoProducts(addBangla({ ...raw, ...makeOpsSeed() }));
   } catch {}
   return fresh();
 }

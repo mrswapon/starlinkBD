@@ -59,6 +59,15 @@ const bn = {
   'Delivery and installation are calculated at checkout.': 'ডেলিভারি ও ইনস্টলেশন খরচ চেকআউটে হিসাব করা হবে।',
   Checkout: 'চেকআউট',
   'View cart': 'কার্ট দেখুন',
+  // pagination
+  Pagination: 'পেজ নম্বর',
+  'Showing {from}–{to} of {total}': '{total}টির মধ্যে {from}–{to} দেখানো হচ্ছে',
+  'Previous page': 'আগের পেজ',
+  'Next page': 'পরের পেজ',
+  Previous: 'আগের',
+  'Page {n}': 'পেজ {n}',
+  Buy: 'কিনুন',
+  'Buy {name}': '{name} কিনুন',
 };
 
 export default bn;

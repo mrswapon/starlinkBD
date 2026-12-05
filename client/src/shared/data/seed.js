@@ -2,10 +2,12 @@
 // panel existed). In Phase 4 this becomes the database seed script.
 // Shapes follow plan.md §5.
 
+import { DEMO_PRODUCTS } from './demoProducts';
+
 const T = '2026-12-01T00:00:00.000Z';
 
 export const SEED = {
-  version: 4,
+  version: 5,
 
   // Operations data (Phase 3). Empty here; sample data is generated in the
   // browser the first time the demo database is created (see opsSeed.js).
@@ -71,7 +73,7 @@ export const SEED = {
       highlights: ['Gigabit port', 'Plug and play', 'Great for offices and CCTV'],
       nameBn: "ইথারনেট অ্যাডাপ্টার", descriptionBn: "তারযুক্ত ডিভাইস, সিসিটিভি বা নিজের রাউটার স্টারলিংক রাউটারের সাথে যুক্ত করুন।",
       highlightsBn: ["গিগাবিট পোর্ট", "প্লাগ অ্যান্ড প্লে", "অফিস ও সিসিটিভির জন্য চমৎকার"] },
-  ].map((p) => ({ ...p, createdAt: T, updatedAt: T })),
+  ].map((p) => ({ ...p, createdAt: T, updatedAt: T })).concat(DEMO_PRODUCTS), // DEMO: remove .concat(...) to drop the 120 demo products
 
   // price: number (৳ per billing period) or null = "Contact us"
   plans: [

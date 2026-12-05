@@ -1,10 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import ProductCard from './ProductCard';
+import Pagination from '@/user/components/ui/Pagination';
 import { useProducts, useCategories } from '@/shared/services/contentService';
 import { cn } from '@/shared/utils/cn';
 import { useI18n } from '@/shared/i18n/createI18n';
+
+const PAGE_SIZE = 12;
 
 const SORTS = {
   featured: { label: 'Featured', fn: (a, b) => Number(!!b.featured) - Number(!!a.featured) || a.sortOrder - b.sortOrder },
@@ -19,6 +22,8 @@ export default function ProductGrid() {
   const { categories } = useCategories({ lang });
   const [category, setCategory] = useState('all');
   const [sort, setSort] = useState('featured');
+  const [page, setPage] = useState(1);
+  const topRef = useRef(null);
 
   // Only show categories that have products
   const chips = useMemo(
@@ -30,17 +35,25 @@ export default function ProductGrid() {
     () => products.filter((p) => category === 'all' || p.categoryId === category).sort(SORTS[sort].fn),
     [products, category, sort]
   );
+  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const pageItems = visible.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+
+  function goTo(p) {
+    setPage(p);
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   return (
     <>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div ref={topRef} className="mb-8 flex scroll-mt-28 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div role="tablist" aria-label={t('Categories')} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
           {chips.map((c) => (
             <button
               key={c.id}
               role="tab"
               aria-selected={category === c.id}
-              onClick={() => setCategory(c.id)}
+              onClick={() => { setCategory(c.id); setPage(1); }}
               className={cn(
                 'shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors',
                 category === c.id ? 'border-acc bg-acc text-accink' : 'border-line bg-card hover:border-white/30'
@@ -56,7 +69,7 @@ export default function ProductGrid() {
           <span className="relative">
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              onChange={(e) => { setSort(e.target.value); setPage(1); }}
               className="appearance-none rounded-lg border border-line bg-card py-2 pr-9 pl-3 text-ink focus:border-acc focus:outline-none"
             >
               {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{t(s.label)}</option>)}
@@ -70,13 +83,15 @@ export default function ProductGrid() {
 
       {visible.length ? (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((p) => (
+          {pageItems.map((p) => (
             <li key={p.id}><ProductCard product={p} /></li>
           ))}
         </ul>
       ) : (
         <p className="rounded-2xl border border-line bg-card p-10 text-center text-mute">{t('No products here yet.')}</p>
       )}
+
+      <Pagination page={current} pageSize={PAGE_SIZE} total={visible.length} onPageChange={goTo} />
     </>
   );
 }

@@ -6,7 +6,7 @@ import QuickAdd from './QuickAdd';
 import { formatPrice } from '@/shared/utils/format';
 import { useT } from '@/shared/i18n/createI18n';
 
-// The image + text link to the product page; the cart button sits beside the price
+// The image + text link to the product page; price, then Add + Buy buttons
 export default function ProductCard({ product }) {
   const t = useT();
   return (
@@ -28,8 +28,8 @@ export default function ProductCard({ product }) {
           <p className="mt-1.5 line-clamp-2 text-sm text-mute">{product.description}</p>
         </div>
       </Link>
-      <div className="flex items-center justify-between gap-3 p-5 pt-4">
-        <span className="text-xl font-bold">{formatPrice(product.price)}</span>
+      <div className="p-5 pt-3">
+        <p className="mb-3 text-xl font-bold">{formatPrice(product.price)}</p>
         <QuickAdd product={product} />
       </div>
     </div>
