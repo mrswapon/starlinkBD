@@ -11,6 +11,7 @@ export const ORDER_STATUS = {
 
 export const REQUEST_STATUS = {
   support: { new: ['amber', 'New'], in_progress: ['blue', 'In progress'], resolved: ['green', 'Resolved'] },
+  priceCheck: { new: ['amber', 'New'], contacted: ['blue', 'Contacted'], closed: ['green', 'Closed'] },
 };
 
 export const ADMIN_STATUS = { active: ['green', 'Active'], invited: ['amber', 'Invited'], disabled: ['gray', 'Deactivated'] };

@@ -55,15 +55,24 @@ function addDemoProducts(raw) {
   return { ...raw, version: SEED.version, products: [...(raw.products ?? []), ...structuredClone(DEMO_PRODUCTS.filter((p) => !have.has(p.id)))] };
 }
 
+// v5 -> v6: setup pricing, price checks (leads), admin alerts
+function addPricingAndAlerts(raw) {
+  const next = { ...raw, version: SEED.version };
+  for (const key of ['priceChecks', 'alerts', 'alertSettings', 'pricing']) if (next[key] === undefined) next[key] = structuredClone(SEED[key]);
+  return next;
+}
+
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
     if (raw?.version === SEED.version) return raw;
     // keep the admin's content when upgrading older demo data
-    if (raw?.version === 4) return addDemoProducts(raw);
-    if (raw?.version === 3) return addDemoProducts(addBangla(raw));
-    if (raw?.version === 2) return addDemoProducts(addBangla({ ...raw, orders: migrateOrders(raw.orders) }));
-    if (raw?.version === 1) return addDemoProducts(addBangla({ ...raw, ...makeOpsSeed() }));
+    const v6 = addPricingAndAlerts;
+    if (raw?.version === 5) return v6(raw);
+    if (raw?.version === 4) return v6(addDemoProducts(raw));
+    if (raw?.version === 3) return v6(addDemoProducts(addBangla(raw)));
+    if (raw?.version === 2) return v6(addDemoProducts(addBangla({ ...raw, orders: migrateOrders(raw.orders) })));
+    if (raw?.version === 1) return v6(addDemoProducts(addBangla({ ...raw, ...makeOpsSeed() })));
   } catch {}
   return fresh();
 }

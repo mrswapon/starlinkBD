@@ -7,7 +7,7 @@ import { DEMO_PRODUCTS } from './demoProducts';
 const T = '2026-12-01T00:00:00.000Z';
 
 export const SEED = {
-  version: 5,
+  version: 6,
 
   // Operations data (Phase 3). Empty here; sample data is generated in the
   // browser the first time the demo database is created (see opsSeed.js).
@@ -16,6 +16,29 @@ export const SEED = {
   supportRequests: [],
   admins: [],
   auditLogs: [],
+  // Home page address → price: each check is a sales lead (Admin → Requests → Price checks)
+  priceChecks: [],
+  // New order / request / price check events: admin bell now, email + SMS in Phase 4
+  alerts: [],
+  // Who gets email / SMS alerts (Admin → Alerts). Used by the server in Phase 4.
+  alertSettings: {
+    emails: [],
+    phones: [],
+    events: { order: { email: true, sms: true }, request: { email: true, sms: false }, priceCheck: { email: true, sms: false } },
+  },
+
+  // Setup price shown on /pricing (Admin → Setup pricing). Amounts in ৳.
+  // Travel: travelInside when the address mentions insideArea (or insideAreaBn), else travelOutside.
+  pricing: {
+    kit: 47500,
+    installation: 3500,
+    travelInside: 0,
+    travelOutside: 1500,
+    insideArea: 'Dhaka',
+    insideAreaBn: 'ঢাকা',
+    note: 'Our team confirms the final price for your address when they call you.',
+    noteBn: 'আমাদের টিম কল করে আপনার ঠিকানার চূড়ান্ত দাম নিশ্চিত করবে।',
+  },
 
   categories: [
     { id: 'c-kits', name: 'Kits', nameBn: 'কিট', slug: 'kits', sortOrder: 1 },

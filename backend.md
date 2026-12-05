@@ -116,7 +116,8 @@ Build in this order. Each step ends with something you can **see working**. Don'
   - copies the starting content (categories, products, plans, stories, settings, including all `*Bn` Bangla fields) from `client/src/shared/data/seed.js`. That file has no imports, so you can import it directly or copy it into `server/src/seed/content.js`;
   - creates the **first super admin** from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` env vars, only if no admin exists;
   - never runs in production unless you pass `--force`.
-- [ ] Don't seed the demo customers, orders and requests (`opsSeed.js`). They are fake data for the demo only.
+- [ ] Don't seed the demo customers, orders and requests (`opsSeed.js`), or the 120 demo products (`demoProducts.js`). They are fake data for the demo only.
+- [ ] Seed the `pricing` defaults and empty `alertSettings` (both in `seed.js`).
 
 **Done when:** `npm run seed` fills the database and you can see the documents in Compass.
 
@@ -153,21 +154,27 @@ Build in this order. Each step ends with something you can **see working**. Don'
 - [ ] `POST /orders`, a port of `placeOrder()`: server-side prices, a stock check inside a **transaction**, an atomic order-number counter, customer upsert
 - [ ] `GET /orders/mine`, `GET /orders/mine/:orderNo`
 - [ ] `POST /support-requests` (rate-limited, honeypot field)
-- [ ] Frontend: `placeOrder`, `submitSupportRequest`, `useMyOrders`, `useMyOrder` in `opsService.js`
+- [ ] `GET /pricing/quote?address=` and `POST /price-checks` (signed-in customer; same customer + address within 24 h counts once) — port of `pricingService.js`
+- [ ] Every new order, support request and price check also creates an **alert** (`alerts` collection, §8.6)
+- [ ] Frontend: `placeOrder`, `submitSupportRequest`, `useMyOrders`, `useMyOrder` in `opsService.js`; `getSetupQuote`, `recordPriceCheck` in `pricingService.js`
 
 **Done when:** a guest is asked to sign in at checkout, places a cart order, and sees it under **My orders**; the product's stock went down; two orders can't oversell the last item.
 
 ### Step 9: Admin operations
 - [ ] Orders list/detail, status change (pending → confirmed → completed, or cancelled + reason → **restock**), notes
-- [ ] Requests, customers (block/unblock), dashboard stats, sidebar counts
+- [ ] Requests (support **and price checks**), customers (block/unblock), dashboard stats, sidebar counts
+- [ ] Setup pricing (`GET/PUT /admin/pricing`), alerts list + "seen" marker, alert settings (super admin)
 - [ ] Admins (super admin only): invite by email, resend, change role, deactivate; accept-invite page; audit log list
 - [ ] Frontend: the remaining `opsService.js` hooks and functions; `getInvite`/`acceptInvite` in `adminAuthService.js`
 
 **Done when:** you confirm and cancel an order in the admin and the customer sees the new status (and the cancel reason) in **My orders**.
 
-### Step 10: Order emails (Phase 5)
-- [ ] Customer emails for placed, confirmed and cancelled orders (with reason); a "new order" email to the team
-- [ ] Send emails **after** the database write succeeds; a failed email must never fail the order (log it instead)
+### Step 10: Order emails + team alerts by email / SMS (Phase 5)
+- [ ] Customer emails for placed, confirmed and cancelled orders (with reason)
+- [ ] **Team alerts (§8.6):** for each new order, support request and price check, send an email and/or SMS to the recipients in **Admin → Alerts** (`alertSettings`)
+- [ ] Send **after** the database write succeeds; a failed email/SMS must never fail the order (log it on the alert instead and retry)
+
+**Done when:** placing a test order sends the customer email and the team email + SMS, and the alert in Admin → Alerts shows "sent".
 
 ### Step 11: Remove the demo layer and test everything
 - [ ] Delete the files in §14; `grep -r "demo" client/src` should only find comments you meant to keep
@@ -246,6 +253,11 @@ Every collection has `timestamps: true` (`createdAt`, `updatedAt`). Fields endin
 | **orders** | orderNo `SB-1001…`, kind `plan\|shop`, service, customer (ref), customerName, email, phone, shippingAddress{line1,line2,line3,city,district,postcode,country}, items[{product, slug, name, price, qty}] (**snapshots**), monthly{plan, service, kit, period}, subtotal, deliveryFee, total, status `pending\|confirmed\|completed\|cancelled`, cancelReason, statusHistory[{status, at, by, note}], notes[{text, by, at}] | `orderNo` unique; `{customer, createdAt}`; `{status, createdAt}` |
 | **counters** | _id `'order'`, seq | `findOneAndUpdate({_id:'order'}, {$inc:{seq:1}}, {upsert:true, new:true})`, so order numbers never repeat |
 | **supportRequests** | name, phone, location, plan, message, customer (optional ref), status `new\|in_progress\|resolved`, assignedTo (admin ref), notes[] | `{status, createdAt}` |
+| **priceChecks** | address, customer (ref), name, email, phone, total (price shown), status `new\|contacted\|closed`, assignedTo (admin ref), notes[] | `{status, createdAt}`; `{customer, address, createdAt}` for the 24 h duplicate check |
+| **pricing** | **one document** (`_id: 'pricing'`): kit, installation, travelInside, travelOutside (integer ৳), insideArea, insideAreaBn, note, noteBn | edited in Admin → Setup pricing |
+| **alerts** | type `order\|request\|priceCheck`, title, detail, href (admin path), entityId, channels[] `email\|sms`, deliveries[{channel, to, status `queued\|sent\|failed`, error, at}] | `{createdAt: -1}`; keep 90 days (TTL) |
+| **alertSettings** | **one document**: emails[] (max 10), phones[] (max 10, BD format), events{order, request, priceCheck: {email, sms}} | super admin only |
+| *(on admins)* | alertsSeenAt | unread bell count = alerts newer than this |
 | **auditLogs** | admin (ref), adminName, action, entity, entityId, summary, changes, ip, at | `{at: -1}`; keep 1 year (TTL optional) |
 
 **Money:** store whole taka as integers (`52000`), never floats. The frontend already formats them with `formatPrice`.
@@ -349,6 +361,8 @@ Base URL is `/api/v1`. "Frontend" is the function whose **body** you replace. **
 | GET `/stories` | — | `useStories` | published |
 | GET `/settings/public` | — | `useSettings` | everything except internal fields |
 | POST `/support-requests` | — (optional C) | `submitSupportRequest` | rate limit 5/hour/IP + honeypot |
+| GET `/pricing/quote?address=` | C | `getSetupQuote` | price for the address from the `pricing` document |
+| POST `/price-checks` `{ address }` | C | `recordPriceCheck` | saves the lead + alert; 24 h duplicate check; rate limit |
 
 ### 7.2 Customer auth and orders
 
@@ -407,7 +421,13 @@ Base URL is `/api/v1`. "Frontend" is the function whose **body** you replace. **
 | GET `/admin/orders/:id` | A | `useOrder` |
 | PATCH `/admin/orders/:id/status` `{ status, reason? }` | A | `updateOrderStatus` (§8.2) |
 | POST `/admin/orders/:id/notes` `{ text }` | A | `addOrderNote` |
-| GET `/admin/requests?status=` | A | `useRequests` |
+| GET `/admin/requests?status=` | A | `useRequests` (support) |
+| GET `/admin/price-checks?status=` | A | `useRequests` (price checks) |
+| PATCH `/admin/price-checks/:id` `{ status?, assignedTo? }`, POST `/admin/price-checks/:id/notes` | A | `updateRequest('priceCheck', …)`, `addRequestNote` |
+| GET `/admin/pricing`, PUT `/admin/pricing` | A | `usePricing`, `savePricing` |
+| GET `/admin/alerts?limit=` | A | `useAlerts` (bell + Recent alerts) |
+| POST `/admin/alerts/seen` | A | `markAlertsSeen` (sets `alertsSeenAt` on the admin) |
+| GET `/admin/alert-settings`, PUT `/admin/alert-settings` | SA | `useAlertSettings`, `saveAlertSettings` |
 | PATCH `/admin/requests/:id` `{ status?, assignedTo? }` | A | `updateRequest` |
 | POST `/admin/requests/:id/notes` | A | `addRequestNote` |
 | GET `/admin/customers?q=&status=&page=` | A | `useCustomers` |
@@ -501,6 +521,22 @@ sequenceDiagram
 - The API always returns **both** languages: `name` + `nameBn`, `settings` + `settings.bn`. The website picks one with `localize()` / `useSettings({ lang })`, so caching works for both languages.
 - Order emails: save the visitor's language (`lang: 'en'|'bn'`) on the order and customer, and send emails in that language.
 - Server error messages must stay **exactly** the English sentences used in the demo services. The frontend translates them with `t(err.message)`, and the Bangla dictionaries use those sentences as keys. For new messages, add the Bangla line to the right dictionary (`user/i18n/bn/*` or `admin/i18n/bn/*`).
+
+### 8.6 New-order alerts (email + SMS to the team)
+Frontend today (demo): `alertService.js` → `pushAlert()` is called inside `placeOrder`, `submitSupportRequest` and `recordPriceCheck`; the admin bell and **Admin → Alerts** read the `alerts` list.
+
+On the server:
+1. The order / request / price check is saved (inside its transaction).
+2. **After** the commit, `notify.alert({ type, title, detail, href, entityId })`:
+   - creates the `alerts` document (the bell picks it up);
+   - reads `alertSettings`; for each enabled channel adds a `deliveries[]` entry per recipient with status `queued`.
+3. A small worker sends the queued deliveries (start simple: an in-process queue with 3 retries + backoff; move to BullMQ/Redis only if volume grows):
+   - **email** via the same provider as Step 10 (Resend / Brevo) — subject e.g. `New order SB-1043 · ৳ 52,500`, with a link to `APP_URL/<ADMIN_PATH>/orders/<id>`. Only send this link to the team addresses, never to customers.
+   - **SMS** via a Bangladeshi gateway (e.g. SSL Wireless, BulkSMSBD or Alpha SMS — needs a registered sender ID / masking, apply early, it takes days). Keep SMS short and without links to the admin, e.g. `StarlinkBD: New order SB-1043, ৳52,500, Sylhet. Check the admin panel.`
+4. Each delivery is marked `sent` or `failed` (+ error). A failure never affects the customer's order.
+5. Admin → Alerts → Recent alerts shows per alert what was sent (today it shows "Will send").
+
+Cost/abuse guards: price checks and support requests are rate-limited (so nobody can trigger hundreds of SMS); SMS is off by default for requests and price checks.
 
 ---
 
@@ -686,6 +722,10 @@ SMTP_URL=smtp://localhost:1025         # dev: Mailpit
 
 SEED_ADMIN_EMAIL=
 SEED_ADMIN_PASSWORD=
+
+SMS_PROVIDER=                          # e.g. sslwireless | bulksmsbd (Step 10)
+SMS_API_KEY=
+SMS_SENDER_ID=                         # registered sender ID / masking name
 ```
 
 To generate secrets, run `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
@@ -719,6 +759,8 @@ After every service calls the API (Step 11):
 |---|---|
 | `client/src/shared/services/demoDb.js` | browser database |
 | `client/src/shared/data/opsSeed.js` | fake customers/orders |
+| `client/src/shared/data/demoProducts.js` + its uses in `seed.js` / `demoDb.js` | the 120 demo shop products |
+| `useAlertsSeen` / `markAlertsSeen` localStorage marker in `alertService.js` | replaced by `alertsSeenAt` on the admin |
 | `client/src/shared/lib/demoOtp.js` | fake codes (move `OTP_LENGTH`/`RESEND_SECONDS` to a small constants file first) |
 | `client/src/shared/components/DemoCodeNotice.jsx` | the yellow "Demo mode" code box, plus every place that renders it |
 | `DEMO_ADMIN` + "Fill in demo login" in `adminAuthService.js` / `LoginForm.jsx` | demo login button |

@@ -207,6 +207,9 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 - [x] Home first screen redesigned like the reference: night background, big headline left, Home + Wherever you are cards right, 3 question buttons (answer popup), checklist strip — headline, checklist and questions editable in Site settings
 - [x] Section headings (Plans, Stories, Support, Shop) and the order page notes (information, bold important notes, service area) are editable in Site settings — no fixed website text left except the checkout's legal line
 - [x] Removed **Coverage checks** from the admin (the website stopped sending them when the address box was removed)
+- [x] (2026-12-05) Home card: **address → Get Started → /pricing** (sign-in first). Admin **Setup pricing** (kit, installation, travel inside/outside the main area, note EN/BN, live preview). Each check is saved as a lead in **Requests → Price checks** (status new / contacted / closed, assign, notes)
+- [x] (2026-12-05) **Alerts**: topbar bell (new orders, support requests, price checks; unread per admin) + **Admin → Alerts** (super admin): email/SMS recipients and which events send what. Email/SMS sending = backend Step 10 (backend.md §8.6)
+- [x] (2026-12-05) Shop pagination (12 per page) + 120 demo products (`demoProducts.js`, remove before launch); product cards have **Add** + **Buy**
 - [x] Automated review: 38/38 checks passed, no console errors, all admin pages fit on phones
 
 ### Phase 4: Backend (Express + MongoDB)

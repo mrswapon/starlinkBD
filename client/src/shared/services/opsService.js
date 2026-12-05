@@ -10,6 +10,7 @@
 import { useMemo } from 'react';
 import { commit, readDb } from './demoDb';
 import { useDb, withPlanDefaults } from './contentService';
+import { pushAlert } from './alertService';
 import { SEED } from '@/shared/data/seed';
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
@@ -69,7 +70,8 @@ export function useOrder(id) {
 export function useRequests() {
   const { db, ready } = useDb();
   const support = useMemo(() => [...db.supportRequests].sort(byNewest), [db.supportRequests]);
-  return { support, ready };
+  const priceChecks = useMemo(() => [...(db.priceChecks ?? [])].sort(byNewest), [db.priceChecks]);
+  return { support, priceChecks, ready };
 }
 
 function withStats(c, orders) {
@@ -132,8 +134,8 @@ export function useOpsCounts() {
   return useMemo(() => ({
     ready,
     pendingOrders: db.orders.filter((o) => o.status === 'pending').length,
-    openRequests: db.supportRequests.filter((r) => r.status !== 'resolved').length,
-  }), [db.orders, db.supportRequests, ready]);
+    openRequests: db.supportRequests.filter((r) => r.status !== 'resolved').length + (db.priceChecks ?? []).filter((p) => p.status === 'new').length,
+  }), [db.orders, db.supportRequests, db.priceChecks, ready]);
 }
 
 // Dashboard numbers. Uses the clock, so only computed in the browser (ready).
@@ -213,9 +215,10 @@ export async function addOrderNote(id, text) {
 }
 
 // ── requests (admin) ─────────────────────────────────────────────────────────
-const REQUEST_LIST = { support: 'supportRequests' };
+const REQUEST_LIST = { support: 'supportRequests', priceCheck: 'priceChecks' };
 export const REQUEST_STATUSES = {
   support: ['new', 'in_progress', 'resolved'],
+  priceCheck: ['new', 'contacted', 'closed'],
 };
 
 export async function updateRequest(kind, id, patch) {
@@ -349,10 +352,12 @@ export function renameAdmin(id, name) {
 export async function submitSupportRequest({ name, phone, location, plan, message, customerId = null }) {
   await delay(400);
   commit((db) => {
-    db.supportRequests.unshift({
+    const request = {
       id: newId('sr'), name: clean(name, 80), phone: clean(phone, 20), location: clean(location, 80), plan: clean(plan, 40),
       message: clean(message, 1000), customerId, status: 'new', assignedTo: null, notes: [], createdAt: now(),
-    });
+    };
+    db.supportRequests.unshift(request);
+    pushAlert(db, { type: 'request', title: request.name, detail: [request.location, request.phone].filter(Boolean).join(' · '), href: `/requests?open=${request.id}` });
   });
 }
 
@@ -437,6 +442,7 @@ export async function placeOrder({ kind, service = '', planId = '', cart = [], c
       updatedAt: now(),
     };
     db.orders.unshift(placed);
+    pushAlert(db, { type: 'order', title: `${placed.orderNo} · ${name}`, detail: `৳ ${new Intl.NumberFormat('en-IN').format(placed.total)} · ${shippingAddress.district}`, href: `/orders/${placed.id}` });
   });
   return { orderNo: placed.orderNo, total: placed.total };
 }

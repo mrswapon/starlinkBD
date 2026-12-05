@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/user/auth/useAuth';
 import { usePlans } from '@/shared/services/contentService';
-import { getSetupQuote, pricingHref } from '@/shared/services/pricingService';
+import { getSetupQuote, pricingHref, recordPriceCheck, usePricing } from '@/shared/services/pricingService';
 import { formatPrice } from '@/shared/utils/format';
 import { inputClass } from '@/user/components/ui/Field';
 import { useI18n } from '@/shared/i18n/createI18n';
@@ -21,9 +21,11 @@ const pin = (
 export default function PricingPage() {
   const router = useRouter();
   const address = (useSearchParams().get('address') ?? '').trim();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const { lang, t } = useI18n();
   const { plans } = usePlans({ lang });
+  const { pricing } = usePricing();
+  const note = (lang === 'bn' && pricing.noteBn) || pricing.note;
   const [quote, setQuote] = useState(null);
   const [draft, setDraft] = useState(address);
   const [editing, setEditing] = useState(!address);
@@ -35,11 +37,19 @@ export default function PricingPage() {
   useEffect(() => {
     let live = true;
     if (status !== 'authenticated' || !address) return undefined;
-    getSetupQuote(address).then((q) => live && setQuote(q), () => live && setQuote(null));
+    getSetupQuote(address).then(
+      (q) => {
+        if (!live) return;
+        setQuote(q);
+        // sales lead for the team (Admin → Requests → Price checks)
+        recordPriceCheck({ address: q.address, customer: user, total: q.total });
+      },
+      () => live && setQuote(null)
+    );
     return () => {
       live = false;
     };
-  }, [status, address]);
+  }, [status, address, user, pricing]);
 
   function changeAddress(e) {
     e.preventDefault();
@@ -86,10 +96,7 @@ export default function PricingPage() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           {/* One-time setup cost */}
           <div className="rounded-2xl border border-line bg-card p-6 sm:p-8">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold">{t('One-time setup cost')}</h2>
-              <span className="rounded-full border border-acc/40 bg-acc/10 px-3 py-1 text-xs font-semibold text-acc">{t('Demo price')}</span>
-            </div>
+            <h2 className="mb-5 text-xl font-semibold">{t('One-time setup cost')}</h2>
             {quote ? (
               <>
                 <ul className="divide-y divide-line">
@@ -104,7 +111,7 @@ export default function PricingPage() {
                   <span className="font-semibold">{t('Total to set up')}</span>
                   <span className="text-[clamp(1.8rem,3.4vw,2.4rem)] leading-none font-bold text-acc">{formatPrice(quote.total)}</span>
                 </div>
-                <p className="mt-5 text-sm text-mute">{t('This is a demo price. Our team confirms the final price for your address when they call you.')}</p>
+                {note && <p className="mt-5 text-sm text-mute">{note}</p>}
               </>
             ) : (
               <div className="h-48 animate-pulse rounded-xl bg-white/5" aria-label={t('Loading')} />

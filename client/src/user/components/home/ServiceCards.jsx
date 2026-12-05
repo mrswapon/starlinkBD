@@ -18,27 +18,65 @@ const chevron = (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
 );
 
-// Boat on water — illustration for the "Wherever you are" card
+// Boat speeding across the sea — illustration for the "Wherever you are" card.
+// Waves scroll backwards (parallax), the boat bobs, foam trails behind it.
+const wave = (y, amp) => {
+  // one long wave line (period 140) so it can scroll and loop seamlessly
+  let d = `M0 ${y} Q35 ${y - amp} 70 ${y}`;
+  for (let x = 70; x < 980; x += 70) d += ` T${x + 70} ${y}`;
+  return d;
+};
+
 function BoatArt({ className }) {
   return (
     <svg viewBox="0 0 560 220" preserveAspectRatio="xMaxYMax slice" className={className} aria-hidden="true">
-      <g fill="none" stroke="#7fe0d4" strokeOpacity=".25" strokeWidth="2">
-        <path d="M0 150 Q70 138 140 150 T280 150 T420 150 T560 150" />
-        <path d="M40 182 Q110 170 180 182 T320 182 T460 182 T600 182" />
-        <path d="M-20 205 Q50 195 120 205 T260 205 T400 205 T540 205" />
-      </g>
       <g fill="#0f5a4f" opacity=".55">
         <path d="M470 0 C 500 40, 520 60, 560 70 L560 0 Z" />
         <path d="M520 0 C 530 50, 545 90, 560 100 L560 0 Z" />
       </g>
-      <g transform="translate(330 96) rotate(-14)">
-        <path d="M0 40 L150 40 L130 62 L18 62 Z" fill="#e9a23b" />
-        <path d="M0 40 L150 40 L145 46 L6 46 Z" fill="#f6c65b" />
-        <rect x="58" y="16" width="44" height="24" rx="3" fill="#f1efe9" />
-        <rect x="64" y="21" width="12" height="9" rx="1.5" fill="#7fb2c9" />
-        <rect x="82" y="21" width="12" height="9" rx="1.5" fill="#7fb2c9" />
-        <polygon points="70,8 92,4 100,10 78,14" fill="#ece7dd" />
-        <rect x="83" y="10" width="3" height="7" fill="#555d66" />
+
+      {/* far wave (slow) */}
+      <g className={`${styles.waves} ${styles.wavesFar}`} fill="none" stroke="#7fe0d4" strokeOpacity=".18" strokeWidth="2">
+        <path d={wave(128, 10)} />
+      </g>
+      {/* wave behind the boat */}
+      <g className={styles.waves} fill="none" stroke="#7fe0d4" strokeOpacity=".28" strokeWidth="2">
+        <path d={wave(152, 12)} />
+      </g>
+
+      {/* wake: foam trails streaming out behind the stern */}
+      <g className={styles.wake} fill="none" stroke="#e8fbff" strokeLinecap="round">
+        <path d="M352 150 C 300 156, 240 150, 150 158" strokeWidth="3" strokeOpacity=".7" />
+        <path d="M356 156 C 300 170, 230 172, 120 182" strokeWidth="2" strokeOpacity=".45" />
+        <path d="M350 146 C 310 140, 260 138, 190 140" strokeWidth="1.6" strokeOpacity=".35" />
+      </g>
+
+      {/* the boat: bobbing + rocking */}
+      <g className={styles.boat}>
+        <g transform="translate(330 96) rotate(-14)">
+          <path d="M0 40 L150 40 L130 62 L18 62 Z" fill="#e9a23b" />
+          <path d="M0 40 L150 40 L145 46 L6 46 Z" fill="#f6c65b" />
+          <rect x="58" y="16" width="44" height="24" rx="3" fill="#f1efe9" />
+          <rect x="64" y="21" width="12" height="9" rx="1.5" fill="#7fb2c9" />
+          <rect x="82" y="21" width="12" height="9" rx="1.5" fill="#7fb2c9" />
+          <polygon points="70,8 92,4 100,10 78,14" fill="#ece7dd" />
+          <rect x="83" y="10" width="3" height="7" fill="#555d66" />
+        </g>
+        {/* spray under the hull */}
+        <g fill="#f2fdff" className={styles.spray}>
+          <circle cx="410" cy="140" r="2.4" style={{ '--d': '0s' }} />
+          <circle cx="430" cy="134" r="1.8" style={{ '--d': '.35s' }} />
+          <circle cx="395" cy="146" r="2" style={{ '--d': '.7s' }} />
+          <circle cx="445" cy="130" r="1.5" style={{ '--d': '1.05s' }} />
+        </g>
+      </g>
+
+      {/* front waves (faster, over the hull's waterline) */}
+      <g className={`${styles.waves} ${styles.wavesNear}`} fill="none" stroke="#7fe0d4" strokeOpacity=".32" strokeWidth="2.2">
+        <path d={wave(176, 12)} />
+      </g>
+      <g className={`${styles.waves} ${styles.wavesNearest}`} fill="none" stroke="#7fe0d4" strokeOpacity=".22" strokeWidth="2">
+        <path d={wave(204, 10)} />
       </g>
     </svg>
   );
@@ -52,7 +90,7 @@ function Headline({ text }) {
       {words.map((w, i) => (
         <Fragment key={i}>
           {i > 0 && ' '}
-          <span className={styles.word} aria-hidden="true">
+          <span className={`${styles.word} ${i === words.length - 1 && words.length > 1 ? styles.accent : ''}`} aria-hidden="true">
             <span style={{ '--i': i }}>{w}</span>
           </span>
         </Fragment>
@@ -127,6 +165,9 @@ function useParallax(ref) {
       frame = requestAnimationFrame(() => {
         el.style.setProperty('--mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
         el.style.setProperty('--my', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--gx', `${Math.round(e.clientX - r.left)}px`);
+        el.style.setProperty('--gy', `${Math.round(e.clientY - r.top)}px`);
       });
     };
     el.addEventListener('pointermove', onMove);
@@ -153,7 +194,14 @@ export default function ServiceCards() {
         </div>
       </div>
       <div className={styles.stars} aria-hidden="true" />
+      <div className={styles.aurora} aria-hidden="true" />
       <SkyLayer />
+      <div className={styles.glow} aria-hidden="true" />
+      {/* Earth's horizon with a sunrise flare */}
+      <div className={styles.horizon} aria-hidden="true">
+        <div className={styles.planet} />
+        <div className={styles.flare} />
+      </div>
 
       <div className={styles.grid}>
         <div className={styles.intro}>
@@ -168,6 +216,7 @@ export default function ServiceCards() {
         <div className={styles.cards}>
           {/* Top card — Home */}
           <div className={`${styles.card} ${styles.rise} ${styles.d2}`} onPointerMove={spotlight}>
+            <span className={styles.ring} aria-hidden="true" />
             <div className={styles.day} aria-hidden="true">
               <DayScene />
               <DishSignal />
@@ -183,6 +232,7 @@ export default function ServiceCards() {
 
           {/* Bottom card — Wherever you are */}
           <div className={`${styles.small} ${styles.rise} ${styles.d3}`} onPointerMove={spotlight}>
+            <span className={`${styles.ring} ${styles.ringLate}`} aria-hidden="true" />
             <BoatArt className={styles.smallArt} />
             <div className={styles.spot} aria-hidden="true" />
             <div className="flex items-start justify-between gap-4">

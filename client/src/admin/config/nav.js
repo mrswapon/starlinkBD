@@ -13,6 +13,7 @@ export const adminNav = [
     group: 'Website content',
     items: [
       { label: 'Plans', href: '/plans', icon: 'layers', phase: 2 },
+      { label: 'Setup pricing', href: '/pricing', icon: 'money', phase: 3 },
       { label: 'Stories', href: '/stories', icon: 'image', phase: 2 },
       { label: 'Site settings', href: '/settings', icon: 'settings', phase: 2 },
     ],
@@ -25,7 +26,13 @@ export const adminNav = [
       { label: 'Customers', href: '/customers', icon: 'users', phase: 3 },
     ],
   },
-  { group: 'Administration', items: [{ label: 'Admins', href: '/admins', icon: 'shield', roles: ['super_admin'], phase: 3 }] },
+  {
+    group: 'Administration',
+    items: [
+      { label: 'Admins', href: '/admins', icon: 'shield', roles: ['super_admin'], phase: 3 },
+      { label: 'Alerts', href: '/alerts', icon: 'bell', roles: ['super_admin'], phase: 3 },
+    ],
+  },
 ];
 
 const extra = { '/account': 'My account', '/ui-kit': 'UI kit' };

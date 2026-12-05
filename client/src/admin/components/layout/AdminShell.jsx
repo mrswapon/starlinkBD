@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Sidebar from './Sidebar';
 import AdminMenu from './AdminMenu';
+import AlertBell from './AlertBell';
 import Icon from '@/admin/components/ui/Icon';
 import { titleFor } from '@/admin/config/nav';
 import { useAdminBase } from '@/admin/context/AdminPathContext';
@@ -42,6 +43,7 @@ export default function AdminShell({ children }) {
             <Icon name="external" size={16} /> {t('View site')}
           </a>
           <LanguageSwitch tone="light" />
+          <AlertBell />
           <AdminMenu />
         </header>
 
