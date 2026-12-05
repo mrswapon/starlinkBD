@@ -1,0 +1,62 @@
+// Cloudinary (backend.md §8.3): signed direct uploads from the admin browser,
+// a check that saved images really are ours, and deleting removed images.
+// Files never pass through this server.
+import { v2 as cloudinary } from 'cloudinary';
+import { config } from '../config/env.js';
+import { ApiError } from './ApiError.js';
+import { logger } from './logger.js';
+
+export const UPLOAD_FOLDERS = ['products', 'stories'];
+export const ALLOWED_FORMATS = 'jpg,png,webp';
+const ROOT = 'starlinkbd';
+
+if (config.cloudinary.enabled) {
+  cloudinary.config({ cloud_name: config.cloudinary.cloudName, api_key: config.cloudinary.apiKey, api_secret: config.cloudinary.apiSecret, secure: true });
+}
+
+function requireEnabled() {
+  if (!config.cloudinary.enabled) {
+    throw new ApiError(503, 'Image uploads are not set up yet. Add the Cloudinary keys in server/.env.', { code: 'UPLOADS_OFF' });
+  }
+}
+
+// What the browser needs to upload ONE file straight to Cloudinary (valid ~1 hour).
+// Only the signed params are accepted by Cloudinary, so the folder and formats can't be changed.
+export function signUpload(folder) {
+  requireEnabled();
+  const params = { timestamp: Math.round(Date.now() / 1000), folder: `${ROOT}/${folder}`, allowed_formats: ALLOWED_FORMATS };
+  const signature = cloudinary.utils.api_sign_request(params, config.cloudinary.apiSecret);
+  return { ...params, signature, apiKey: config.cloudinary.apiKey, cloudName: config.cloudinary.cloudName, uploadUrl: `https://api.cloudinary.com/v1_1/${config.cloudinary.cloudName}/image/upload` };
+}
+
+// Only images uploaded to OUR cloud, in the right folder, can be saved
+export function isOurImage(img, folder) {
+  if (!config.cloudinary.enabled || !img || typeof img.url !== 'string' || typeof img.publicId !== 'string') return false;
+  const prefix = `https://res.cloudinary.com/${config.cloudinary.cloudName}/image/upload/`;
+  return img.url.startsWith(prefix) && img.publicId.startsWith(`${ROOT}/${folder}/`) && img.url.includes(img.publicId) && !/[\s"'<>]/.test(img.url);
+}
+
+// Clean + check an images array from a form: [{ url, publicId, alt }]
+export function cleanImages(list, folder, max) {
+  if (list === undefined || list === null) return [];
+  if (!Array.isArray(list)) throw ApiError.badRequest('Images are not in the right format.', { field: 'images' });
+  if (list.length > max) throw ApiError.badRequest(`Use at most ${max} images.`, { field: 'images' });
+  return list.map((img) => {
+    if (!isOurImage(img, folder)) throw ApiError.badRequest('Upload images with the image picker.', { field: 'images' });
+    return { url: img.url, publicId: img.publicId, alt: String(img.alt ?? '').trim().slice(0, 160) };
+  });
+}
+
+// Delete images from Cloudinary AFTER the database change. Never throws.
+export function destroyImages(publicIds = []) {
+  if (!config.cloudinary.enabled) return;
+  for (const id of new Set(publicIds.filter(Boolean))) {
+    cloudinary.uploader.destroy(id, { invalidate: true }).catch((err) => logger.warn({ err: err.message, id }, 'Cloudinary delete failed'));
+  }
+}
+
+// publicIds in `before` that are not in `after`
+export const removedImages = (before = [], after = []) => {
+  const keep = new Set(after.map((i) => i.publicId));
+  return before.map((i) => i.publicId).filter((id) => id && !keep.has(id));
+};

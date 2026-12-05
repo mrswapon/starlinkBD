@@ -18,13 +18,21 @@ const limiter = (windowMinutes, limit, message, extra = {}) =>
 export const apiLimiter = limiter(15, 300, 'Too many requests. Please wait a moment and try again.');
 
 // Sign-in attempts: per IP + email, so one person can't lock out others
-export const loginLimiter = limiter(15, 5, 'Too many sign-in attempts. Please wait 15 minutes and try again.', {
+// 10 per IP+email: the account itself locks after 5 wrong passwords (clearer message);
+// this is the backstop for unknown emails and scripted guessing.
+export const loginLimiter = limiter(15, 10, 'Too many sign-in attempts. Please wait 15 minutes and try again.', {
   // ipKeyGenerator groups IPv6 addresses by network, so users can't dodge the limit
   keyGenerator: (req) => `${ipKeyGenerator(req.ip)}|${String(req.body?.email ?? '').trim().toLowerCase()}`,
+  skipSuccessfulRequests: true, // only failed attempts count
 });
 
-// Sending codes (verify, reset, admin login)
-export const otpLimiter = limiter(60, 5, 'Too many codes requested. Please wait and try again later.');
+// Sending code emails (register, resend, forgot password, admin login resend): per IP + email
+export const otpLimiter = limiter(60, 8, 'Too many codes requested. Please wait and try again later.', {
+  keyGenerator: (req) => `${ipKeyGenerator(req.ip)}|${String(req.body?.email ?? req.body?.loginToken ?? '').trim().toLowerCase().slice(0, 200)}`,
+});
+
+// Checking codes (each code also locks itself after 5 wrong tries)
+export const verifyLimiter = limiter(15, 30, 'Too many attempts. Please wait a few minutes and try again.');
 
 // Public forms (support requests, orders)
 export const formLimiter = limiter(60, 10, 'Too many submissions. Please try again later.');

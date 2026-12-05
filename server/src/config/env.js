@@ -4,6 +4,8 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
@@ -13,6 +15,49 @@ const schema = z.object({
   // proxy so rate limits see the visitor's IP. 'loopback' = proxy on the same machine.
   TRUST_PROXY: z.string().default('loopback'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+
+  // ── Email (SMTP) — account OTP codes, order emails, team alerts ──────────
+  // Empty SMTP_HOST in development = emails are printed in the server log instead.
+  SMTP_HOST: z.string().trim().default(''),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  // true = TLS from the start (port 465). false = STARTTLS upgrade (port 587/25).
+  SMTP_SECURE: bool.default('false'),
+  SMTP_USER: z.string().trim().default(''),
+  SMTP_PASS: z.string().default(''),
+  // "Name <address>" — the address must belong to the SMTP account / verified domain
+  MAIL_FROM: z.string().trim().default(''),
+  MAIL_REPLY_TO: z.union([z.literal(''), z.email()]).default(''),
+
+  // ── Sign-in (Step 5) ─────────────────────────────────────────────────────
+  JWT_ACCESS_SECRET: z.string().min(32, 'use 32+ random characters (see .env.example)'),
+  OTP_SECRET: z.string().min(16, 'use 16+ random characters (see .env.example)'),
+  ADMIN_LOGIN_OTP: bool.default('true'),
+  // secret admin path (same as client/.env.local) — for invite links in emails
+  ADMIN_PATH: z.string().trim().regex(/^[A-Za-z0-9_-]{6,64}$/, 'letters, numbers, - or _ (6–64), same as client/.env.local').optional(),
+
+  // ── Image uploads (Step 6) — Cloudinary → Settings → API Keys ───────────
+  // Empty = image uploads are switched off (everything else works).
+  CLOUDINARY_CLOUD_NAME: z.string().trim().default(''),
+  CLOUDINARY_API_KEY: z.string().trim().default(''),
+  CLOUDINARY_API_SECRET: z.string().trim().default(''),
+}).superRefine((env, ctx) => {
+  const need = (key, message) => ctx.addIssue({ code: 'custom', path: [key], message });
+  // In production every SMTP setting is required (OTP codes must arrive)
+  if (env.NODE_ENV === 'production') {
+    if (!env.SMTP_HOST) need('SMTP_HOST', 'required in production');
+    if (!env.SMTP_USER) need('SMTP_USER', 'required in production');
+    if (!env.SMTP_PASS) need('SMTP_PASS', 'required in production');
+    if (!env.MAIL_FROM) need('MAIL_FROM', 'required in production');
+  }
+  if (env.NODE_ENV === 'production' && !env.ADMIN_LOGIN_OTP) need('ADMIN_LOGIN_OTP', 'must be true in production');
+  const cl = [env.CLOUDINARY_CLOUD_NAME, env.CLOUDINARY_API_KEY, env.CLOUDINARY_API_SECRET];
+  if (cl.some(Boolean) && !cl.every(Boolean)) need('CLOUDINARY_API_SECRET', 'set all three CLOUDINARY_* values (or none)');
+  if (env.SMTP_HOST && !env.MAIL_FROM) need('MAIL_FROM', 'set it when SMTP_HOST is set, e.g. "StarlinkBD <no-reply@yourdomain.com>"');
+  if (env.SMTP_HOST && env.SMTP_PORT === 465 && !env.SMTP_SECURE) need('SMTP_SECURE', 'port 465 needs SMTP_SECURE=true');
+  if (env.SMTP_HOST && env.SMTP_PORT === 587 && env.SMTP_SECURE) need('SMTP_SECURE', 'port 587 needs SMTP_SECURE=false (STARTTLS)');
+  if (env.MAIL_FROM && !/<[^\s@]+@[^\s@]+\.[^\s@]+>$|^[^\s@<>]+@[^\s@]+\.[^\s@]+$/.test(env.MAIL_FROM)) {
+    need('MAIL_FROM', 'use "Name <address@domain>" or just address@domain');
+  }
 });
 
 const parsed = schema.safeParse(process.env);
@@ -33,4 +78,26 @@ export const config = Object.freeze({
   appUrl: env.APP_URL,
   trustProxy: env.TRUST_PROXY,
   logLevel: env.NODE_ENV === 'test' ? 'silent' : env.LOG_LEVEL,
+  auth: Object.freeze({
+    accessSecret: env.JWT_ACCESS_SECRET,
+    otpSecret: env.OTP_SECRET,
+    adminLoginOtp: env.ADMIN_LOGIN_OTP,
+    adminPath: env.ADMIN_PATH ?? '',
+  }),
+  cloudinary: Object.freeze({
+    enabled: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+    apiKey: env.CLOUDINARY_API_KEY,
+    apiSecret: env.CLOUDINARY_API_SECRET,
+  }),
+  mail: Object.freeze({
+    enabled: Boolean(env.SMTP_HOST),
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_SECURE,
+    user: env.SMTP_USER,
+    pass: env.SMTP_PASS,
+    from: env.MAIL_FROM || 'StarlinkBD <no-reply@localhost>',
+    replyTo: env.MAIL_REPLY_TO || undefined,
+  }),
 });

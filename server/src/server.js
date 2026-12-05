@@ -3,6 +3,7 @@ import { config } from './config/env.js';
 import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { logger } from './utils/logger.js';
+import { closeMail } from './utils/mailer.js';
 
 const app = createApp();
 const server = app.listen(config.port, () => {
@@ -19,6 +20,7 @@ async function shutdown(signal) {
   const force = setTimeout(() => process.exit(1), 10_000).unref();
   server.close(async () => {
     await disconnectDB().catch(() => {});
+    closeMail();
     clearTimeout(force);
     process.exit(0);
   });

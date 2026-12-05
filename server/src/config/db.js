@@ -6,6 +6,8 @@ import { logger } from '../utils/logger.js';
 
 mongoose.set('strictQuery', true); // ignore unknown fields in filters
 mongoose.set('sanitizeFilter', true); // treat user objects like {$gt: ''} as plain values
+// while the database is down, wait at most 3 s before answering 503 (default 10 s)
+mongoose.set('bufferTimeoutMS', 3000);
 
 const STATES = ['disconnected', 'connected', 'connecting', 'disconnecting'];
 export const dbState = () => STATES[mongoose.connection.readyState] ?? 'unknown';

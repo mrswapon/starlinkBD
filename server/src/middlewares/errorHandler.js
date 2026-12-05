@@ -31,7 +31,8 @@ function toApiError(err) {
     const field = Object.keys(err.keyPattern ?? {})[0];
     return new ApiError(409, 'This value is already in use.', { code: 'DUPLICATE', field });
   }
-  if (err instanceof mongoose.Error.MongooseServerSelectionError || err?.name === 'MongoNotConnectedError') {
+  const dbDown = /buffering timed out|before initial connection|Client must be connected/i.test(err?.message ?? '');
+  if (err instanceof mongoose.Error.MongooseServerSelectionError || err?.name === 'MongoNotConnectedError' || dbDown) {
     return new ApiError(503, 'The service is temporarily unavailable. Please try again shortly.', { code: 'DB_UNAVAILABLE' });
   }
   return null;
