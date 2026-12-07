@@ -4,3 +4,6 @@ node_modules/
 .next/
 dist/
 .DS_Store
+
+# database backups (npm run db:backup) — real customer data, never commit
+backups/

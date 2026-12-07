@@ -9,7 +9,7 @@ import { useLang } from '@/shared/i18n/createI18n';
 export default function ShopSection() {
   const { settings } = useSettings({ lang: useLang() });
   return (
-    <Section title={settings.shopTitle} lead={settings.shopLead} className="pt-12 sm:pt-16">
+    <Section level={1} title={settings.shopTitle} lead={settings.shopLead} className="pt-12 sm:pt-16">
       <ProductGrid />
     </Section>
   );

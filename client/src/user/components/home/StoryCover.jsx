@@ -10,7 +10,7 @@ export default function StoryCover({ story, src = story.cover, sizes, priority }
         fill
         sizes={sizes}
         priority={priority}
-        unoptimized={src.startsWith('data:')} // demo uploads (Phase 4: real URLs get optimized)
+        unoptimized={src.startsWith('data:')} // data: URLs can't be optimized; Cloudinary URLs are
         className="object-cover"
       />
     );

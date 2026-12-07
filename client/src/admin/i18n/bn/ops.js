@@ -201,16 +201,12 @@ const bn = {
   'They are signed out and can’t sign in until reactivated.': 'তাকে সাইন আউট করা হবে এবং আবার সক্রিয় না করা পর্যন্ত সাইন ইন করতে পারবেন না।',
   'Invite cancelled': 'আমন্ত্রণ বাতিল হয়েছে',
   '{name} deactivated': '{name} নিষ্ক্রিয় হয়েছেন',
-  'Invite created': 'আমন্ত্রণ তৈরি হয়েছে',
   'Invite an admin': 'একজন অ্যাডমিন আমন্ত্রণ করুন',
   'They get a link to set their own password. Links expire after 7 days.': 'তিনি নিজের পাসওয়ার্ড সেট করার একটি লিংক পাবেন। লিংকের মেয়াদ ৭ দিন।',
   'Send invite': 'আমন্ত্রণ পাঠান',
   'Work email': 'অফিসের ইমেইল',
   'Admin — content, orders, requests, customers': 'অ্যাডমিন — কনটেন্ট, অর্ডার, অনুরোধ, গ্রাহক',
   'Super admin — everything, incl. admins': 'সুপার অ্যাডমিন — সবকিছু, অ্যাডমিন সহ',
-  'Invite link for {name}': '{name}-এর আমন্ত্রণ লিংক',
-  'Demo mode: email isn’t connected, so share this link yourself. Anyone with it can create this admin account.': 'ডেমো মোড: ইমেইল সংযুক্ত নেই, তাই লিংকটি নিজে শেয়ার করুন। লিংকটি যার কাছে থাকবে সে-ই এই অ্যাডমিন অ্যাকাউন্ট তৈরি করতে পারবে।',
-  'Invite link': 'আমন্ত্রণ লিংক',
 
   // activity log actions (shown in lower case in English)
   'Updated order status': 'অর্ডারের অবস্থা পরিবর্তন করেছেন',
@@ -301,7 +297,6 @@ const bn = {
   'No alerts yet. New orders, requests and price checks appear here.': 'এখনো কোনো অ্যালার্ট নেই। নতুন অর্ডার, অনুরোধ ও দাম যাচাই এখানে দেখাবে।',
   'New orders, requests and price checks appear here.': 'নতুন অর্ডার, অনুরোধ ও দাম যাচাই এখানে দেখাবে।',
   'Get an email or SMS when something new comes in, so nobody has to keep the panel open.': 'নতুন কিছু এলে ইমেইল বা এসএমএস পান, যাতে প্যানেল খুলে বসে থাকতে না হয়।',
-  'Demo: alerts appear in the bell at the top right. Emails and SMS start once the backend is connected — the settings you save here will be used then.': 'ডেমো: অ্যালার্ট উপরের ডান পাশের ঘণ্টায় দেখায়। ব্যাকএন্ড যুক্ত হলে ইমেইল ও এসএমএস যাওয়া শুরু হবে — তখন এখানে সংরক্ষিত সেটিংস ব্যবহার হবে।',
   'Who gets alerts': 'কারা অ্যালার্ট পাবেন',
   'Up to 10 of each.': 'প্রতিটি সর্বোচ্চ ১০টি।',
   'Email addresses': 'ইমেইল ঠিকানা',
@@ -316,8 +311,6 @@ const bn = {
   SMS: 'এসএমএস',
   'Save alert settings': 'অ্যালার্ট সেটিংস সংরক্ষণ করুন',
   'Recent alerts': 'সাম্প্রতিক অ্যালার্ট',
-  'The last 30. “Will send” shows what goes out by email / SMS once the backend is live.': 'শেষ ৩০টি। ব্যাকএন্ড চালু হলে কী ইমেইল / এসএমএসে যাবে তা “পাঠানো হবে” দেখায়।',
-  'Will send': 'পাঠানো হবে',
   'Bell only': 'শুধু ঘণ্টায়',
   'Check the email address: {value}': 'ইমেইল ঠিকানাটি দেখুন: {value}',
   'Check the phone number: {value}': 'ফোন নম্বরটি দেখুন: {value}',
@@ -370,6 +363,22 @@ const bn = {
   'Show whole month': 'পুরো মাস দেখুন',
   'Previous': 'আগের',
   'Next': 'পরের',
+  // Step 9 — invites by email
+  'Invite sent': 'আমন্ত্রণ পাঠানো হয়েছে',
+  '{email} gets an email with a link to set their password.': '{email} পাসওয়ার্ড সেট করার লিংকসহ একটি ইমেইল পাবেন।',
+  'Invite sent to {email}': '{email}-এ আমন্ত্রণ পাঠানো হয়েছে',
+  'They get an email with a link to set their own password. The link expires after 72 hours.': 'তারা নিজের পাসওয়ার্ড সেট করার লিংকসহ একটি ইমেইল পাবেন। লিংকটি ৭২ ঘণ্টা পর বাতিল হয়ে যাবে।',
+  'The invite was saved, but the email could not be sent. Try “Resend invite” in a minute.': 'আমন্ত্রণ সংরক্ষিত হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি। এক মিনিট পরে “আবার পাঠান” চাপুন।',
+  'Invites need ADMIN_PATH in server/.env.': 'আমন্ত্রণের জন্য server/.env-এ ADMIN_PATH দরকার।',
+  // Step 10 — real email / SMS
+  'Alerts appear in the bell at the top right, and are emailed / texted to the people below.': 'অ্যালার্ট উপরের ডান পাশের ঘণ্টায় দেখায় এবং নিচের ব্যক্তিদের ইমেইল / এসএমএসে পাঠানো হয়।',
+  'Email isn’t set up on the server (SMTP), so no alert emails are sent.': 'সার্ভারে ইমেইল (SMTP) সেট করা নেই, তাই অ্যালার্ট ইমেইল যাচ্ছে না।',
+  'SMS isn’t connected yet (add an SMS provider in server/.env). Until then alerts go by email only.': 'এসএমএস এখনো যুক্ত হয়নি (server/.env-এ এসএমএস প্রোভাইডার যোগ করুন)। ততদিন অ্যালার্ট শুধু ইমেইলে যাবে।',
+  'The last 30, and whether each email / SMS was sent.': 'শেষ ৩০টি, এবং প্রতিটি ইমেইল / এসএমএস পাঠানো হয়েছে কি না।',
+  'Sending…': 'পাঠানো হচ্ছে…',
+  Sent: 'পাঠানো হয়েছে',
+  Failed: 'ব্যর্থ',
+  '{n} of {total} failed': '{total}টির মধ্যে {n}টি ব্যর্থ',
 };
 
 export default bn;

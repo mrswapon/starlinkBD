@@ -8,7 +8,6 @@ import { Input, Select } from '@/admin/components/ui/Field';
 import { Modal, ConfirmDialog } from '@/admin/components/ui/Modal';
 import { useToast } from '@/admin/components/ui/Toast';
 import { useAdminAuth, ROLE_LABELS } from '@/admin/auth/useAdminAuth';
-import { useAdminBase } from '@/admin/context/AdminPathContext';
 import { useAdmins, useAuditLogs, inviteAdmin, resendInvite, updateAdmin } from '@/shared/services/opsService';
 import { ADMIN_STATUS, ORDER_STATUS, useDates } from '@/admin/config/statuses';
 import { initials } from '@/shared/utils/initials';
@@ -32,7 +31,6 @@ export default function AdminsView() {
   const { admins, ready } = useAdmins();
   const { logs } = useAuditLogs(40);
   const [inviting, setInviting] = useState(false);
-  const [link, setLink] = useState(null); // demo: invite link to share
   const [confirm, setConfirm] = useState(null); // { admin, action }
   const t = useT();
   const { ago, date } = useDates();
@@ -86,10 +84,7 @@ export default function AdminsView() {
         a.id === me?.id ? null : (
           <span className="inline-flex gap-1">
             {a.status === 'invited' && (
-              <Button size="sm" variant="ghost" onClick={async () => {
-                const token = await resendInvite(a.id);
-                setLink({ name: a.name, token });
-              }}>{t('Resend')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => run(() => resendInvite(a.id), t('Invite sent to {email}', { email: a.email }))}>{t('Resend')}</Button>
             )}
             {a.status === 'active' && <Button size="sm" variant="ghost" className="text-red-600 hover:bg-red-50" onClick={() => setConfirm({ admin: a, action: 'disabled' })}>{t('Deactivate')}</Button>}
             {a.status === 'disabled' && <Button size="sm" variant="ghost" onClick={() => run(() => updateAdmin(a.id, { status: 'active' }, me.id), t('{name} reactivated', { name: a.name }))}>{t('Reactivate')}</Button>}
@@ -122,8 +117,7 @@ export default function AdminsView() {
         )}
       </Card>
 
-      {inviting && <InviteModal onClose={() => setInviting(false)} onInvited={(a) => { setInviting(false); setLink({ name: a.name, token: a.inviteToken }); }} />}
-      {link && <InviteLinkModal {...link} onClose={() => setLink(null)} />}
+      {inviting && <InviteModal onClose={() => setInviting(false)} onInvited={() => setInviting(false)} />}
 
       <ConfirmDialog
         open={!!confirm}
@@ -150,7 +144,7 @@ function InviteModal({ onClose, onInvited }) {
     setBusy(true);
     try {
       const a = await inviteAdmin(form);
-      toast({ title: 'Invite created', description: a.email });
+      toast({ title: t('Invite sent'), description: t('{email} gets an email with a link to set their password.', { email: a.email }) });
       onInvited(a);
     } catch (err) {
       setErrors(err.field ? { [err.field]: t(err.message) } : { form: t(err.message) });
@@ -163,7 +157,7 @@ function InviteModal({ onClose, onInvited }) {
       open
       onClose={onClose}
       title={t('Invite an admin')}
-      description={t('They get a link to set their own password. Links expire after 7 days.')}
+      description={t('They get an email with a link to set their own password. The link expires after 72 hours.')}
       footer={<><Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button><Button onClick={submit} loading={busy}>{t('Send invite')}</Button></>}
     >
       <form onSubmit={submit} noValidate className="space-y-4">
@@ -176,31 +170,3 @@ function InviteModal({ onClose, onInvited }) {
   );
 }
 
-// DEMO: there is no email yet, so the link is shown to copy. Phase 4: it is emailed and never shown.
-function InviteLinkModal({ name, token, onClose }) {
-  const base = useAdminBase();
-  const url = `${typeof window !== 'undefined' ? window.location.origin : ''}${base}/invite/${token}`;
-  const [copied, setCopied] = useState(false);
-  const t = useT();
-  return (
-    <Modal open onClose={onClose} title={t('Invite link for {name}', { name })} footer={<Button onClick={onClose}>{t('Done')}</Button>}>
-      <Alert tone="warning" className="mb-3">{t('Demo mode: email isn’t connected, so share this link yourself. Anyone with it can create this admin account.')}</Alert>
-      <div className="flex gap-2">
-        <input readOnly value={url} aria-label={t('Invite link')} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700" />
-        <Button
-          variant="secondary"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(url);
-              setCopied(true);
-            } catch {
-              /* clipboard blocked: the field is selectable */
-            }
-          }}
-        >
-          {copied ? t('Copied') : t('Copy')}
-        </Button>
-      </div>
-    </Modal>
-  );
-}

@@ -38,7 +38,7 @@ export default function SupportForm() {
     if (Object.keys(errs).length) return;
     setSending(true);
     try {
-      // Admin sees it in Admin → Requests. Phase 4: POST /api/v1/support-requests
+      // POST /api/v1/support-requests → Admin → Requests (+ team alert)
       await submitSupportRequest({ ...form, website: honeypot.current?.value ?? '' });
       setSent(true);
     } catch {

@@ -397,7 +397,8 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(180deg, #3e5069 0%, #7f9cbb 45%, #c7a582 100%);
+  /* bright morning sky */
+  background: linear-gradient(180deg, #4fb1f2 0%, #93d1fb 38%, #d4eeff 62%, #fff0d6 100%);
   transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .card:hover .day {
@@ -405,17 +406,107 @@
 }
 .day svg {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%; /* scene fills the card at every size (preserveAspectRatio slice) */
 }
 .card::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(5, 8, 17, 0.55) 0%, rgba(5, 8, 17, 0.05) 42%, rgba(5, 8, 17, 0.2) 60%, rgba(5, 8, 17, 0.82) 100%);
+  /* sky stays light; a soft green shade at the bottom keeps the address form readable */
+  background: linear-gradient(180deg, transparent 0%, transparent 52%, rgba(10, 56, 36, 0.3) 72%, rgba(6, 38, 25, 0.72) 100%);
+}
+
+@media (max-width: 600px) {
+  .card::after {
+    background: linear-gradient(180deg, transparent 0%, transparent 34%, rgba(10, 56, 36, 0.45) 52%, rgba(6, 38, 25, 0.8) 100%);
+  }
+  /* narrow card: keep the sun in the top-right corner, away from the title */
+  .sun {
+    transform: translate(330px, -110px);
+  }
+  .birds,
+  .cloudSlow {
+    display: none;
+  }
+}
+
+/* the light card glows against the night page */
+.card {
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.6),
+    0 0 70px -12px rgba(120, 200, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.card:hover {
+  border-color: rgba(255, 214, 140, 0.8);
+  box-shadow:
+    0 40px 70px -24px rgba(0, 0, 0, 0.7),
+    0 0 90px -10px rgba(255, 210, 130, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+/* dark text on the light sky */
+.card .label {
+  color: #a35f00;
+}
+.card .title {
+  color: #0b2440;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.55);
+}
+.card .sub {
+  color: #163a60;
+  font-weight: 500;
+  opacity: 1;
+}
+
+/* morning scene motion (DayScene.jsx) */
+.sunGlow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sunPulse 5s ease-in-out infinite alternate;
+}
+@keyframes sunPulse {
+  from { transform: scale(0.92); opacity: 0.85; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+.sunRays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 40s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.cloudSlow,
+.cloudMid,
+.cloudFast {
+  opacity: 0.92;
+  animation: cloudDrift 26s ease-in-out infinite alternate;
+}
+.cloudMid { opacity: 0.8; animation-duration: 19s; animation-delay: -6s; }
+.cloudFast { animation-duration: 15s; animation-direction: alternate-reverse; }
+@keyframes cloudDrift {
+  from { transform: translateX(-60px); }
+  to { transform: translateX(70px); }
+}
+.birds {
+  animation: glide 16s ease-in-out infinite alternate;
+}
+.birds path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 0.7s ease-in-out infinite alternate;
+}
+@keyframes glide {
+  from { transform: translate(40px, 10px); }
+  to { transform: translate(-160px, -14px); }
+}
+@keyframes flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.45); }
 }
 
 .label {
@@ -784,7 +875,14 @@
   }
   .waves,
   .boat,
-  .wake path {
+  .wake path,
+  .sunGlow,
+  .sunRays,
+  .cloudSlow,
+  .cloudMid,
+  .cloudFast,
+  .birds,
+  .birds path {
     animation: none;
   }
   .spray {

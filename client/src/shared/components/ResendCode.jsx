@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { RESEND_SECONDS } from '@/shared/lib/demoOtp';
+import { RESEND_SECONDS } from '@/shared/config/auth';
 import { useT } from '@/shared/i18n/createI18n';
 
 // "Didn't get the code? Resend" with a cooldown timer

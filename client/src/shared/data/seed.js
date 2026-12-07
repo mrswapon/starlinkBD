@@ -1,28 +1,14 @@
-// Starting content for the demo data store (what the website showed before the admin
-// panel existed). In Phase 4 this becomes the database seed script.
-// Shapes follow plan.md §5.
-
-import { DEMO_PRODUCTS } from './demoProducts';
+// Starting content of the website: categories, products, plans, stories, site
+// settings, setup pricing and alert settings.
+//   • server/src/seed/content.js is generated from this file (`npm run seed:sync`)
+//     and `npm run seed` puts it into a new database.
+//   • The website uses settings / pricing from here only as fallbacks while the
+//     API answer is loading.
 
 const T = '2026-12-01T00:00:00.000Z';
 
 export const SEED = {
-  version: 6,
-
-  // Operations data (Phase 3). Empty here; sample data is generated in the
-  // browser the first time the demo database is created (see opsSeed.js).
-  customers: [],
-  orders: [],
-  supportRequests: [],
-  admins: [],
-  auditLogs: [],
-  // Home page address → price: each check is a sales lead (Admin → Requests → Price checks)
-  priceChecks: [],
-  // New order / request / price check events: admin bell now, email + SMS in Phase 4
-  alerts: [],
-  // Customer notifications: order received / confirmed / completed / cancelled (website bell)
-  notifications: [],
-  // Who gets email / SMS alerts (Admin → Alerts). Used by the server in Phase 4.
+  // Who gets email / SMS alerts (Admin → Alerts) — starts empty
   alertSettings: {
     emails: [],
     phones: [],
@@ -98,7 +84,7 @@ export const SEED = {
       highlights: ['Gigabit port', 'Plug and play', 'Great for offices and CCTV'],
       nameBn: "ইথারনেট অ্যাডাপ্টার", descriptionBn: "তারযুক্ত ডিভাইস, সিসিটিভি বা নিজের রাউটার স্টারলিংক রাউটারের সাথে যুক্ত করুন।",
       highlightsBn: ["গিগাবিট পোর্ট", "প্লাগ অ্যান্ড প্লে", "অফিস ও সিসিটিভির জন্য চমৎকার"] },
-  ].map((p) => ({ ...p, createdAt: T, updatedAt: T })).concat(DEMO_PRODUCTS), // DEMO: remove .concat(...) to drop the 120 demo products
+  ].map((p) => ({ ...p, createdAt: T, updatedAt: T })),
 
   // price: number (৳ per billing period) or null = "Contact us"
   plans: [

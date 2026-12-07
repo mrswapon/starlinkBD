@@ -5,6 +5,7 @@ import OrderDetailPage from '@/user/components/orders/OrderDetailPage';
 export const metadata = { title: 'Order details | StarlinkBD' };
 
 // Orders are per customer (read in the browser); at least one param is required here.
+// Loaded in the browser; Cache Components needs at least one prebuilt entry → placeholder.
 export async function generateStaticParams() {
   return [{ id: 'o1' }];
 }

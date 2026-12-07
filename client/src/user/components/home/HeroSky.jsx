@@ -56,7 +56,7 @@ export function Orbits() {
 // DayScene so the waves sit right above the dish (x 1010, y 214).
 export function DishSignal() {
   return (
-    <svg className={styles.signal} viewBox="0 0 1200 760" aria-hidden="true">
+    <svg className={styles.signal} viewBox="0 0 1200 760" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       {[0, 1, 2].map((i) => (
         <path key={i} d="M 940 196 Q 1010 150 1080 196" style={{ '--i': i }} />
       ))}

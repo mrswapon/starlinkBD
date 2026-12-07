@@ -31,7 +31,6 @@ const bn = {
   Remove: 'সরিয়ে ফেলুন',
   '{file}: use a JPG, PNG or WebP image.': '{file}: JPG, PNG বা WebP ছবি ব্যবহার করুন।',
   '{file}: image is larger than {mb} MB.': '{file}: ছবিটি {mb} MB-এর চেয়ে বড়।',
-  'Demo storage is full. Use smaller images or remove some, then try again.': 'ডেমো স্টোরেজ পূর্ণ। ছোট ছবি ব্যবহার করুন বা কিছু সরিয়ে আবার চেষ্টা করুন।',
   Close: 'বন্ধ করুন',
   Cancel: 'বাতিল',
   Confirm: 'নিশ্চিত করুন',

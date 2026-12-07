@@ -188,13 +188,6 @@ const bn = {
   'Add question': 'প্রশ্ন যোগ করুন',
   'No Bangla questions yet — the English ones are shown.': 'এখনও কোনো বাংলা প্রশ্ন নেই — ইংরেজিগুলো দেখানো হচ্ছে।',
   'Translate the {count} English questions': 'ইংরেজি {count}টি প্রশ্ন অনুবাদ করুন',
-  'Demo data': 'ডেমো ডেটা',
-  'Until the backend is connected, content is saved in this browser only. Reset puts back the original products, plans, stories and settings.': 'ব্যাকএন্ড যুক্ত না হওয়া পর্যন্ত কনটেন্ট শুধু এই ব্রাউজারে সংরক্ষিত থাকে। রিসেট করলে শুরুর পণ্য, প্ল্যান, গল্প ও সেটিংস ফিরে আসে।',
-  'Reset demo content': 'ডেমো কনটেন্ট রিসেট করুন',
-  'Reset all demo content?': 'সব ডেমো কনটেন্ট রিসেট করবেন?',
-  'All products, categories, plans, stories and settings go back to the starting content. Your changes and uploaded images are removed.': 'সব পণ্য, ক্যাটাগরি, প্ল্যান, গল্প ও সেটিংস শুরুর অবস্থায় ফিরে যাবে। আপনার পরিবর্তন ও আপলোড করা ছবি মুছে যাবে।',
-  'Reset content': 'কনটেন্ট রিসেট করুন',
-  'Demo content reset': 'ডেমো কনটেন্ট রিসেট হয়েছে',
   'Save settings': 'সেটিংস সংরক্ষণ করুন',
   'Settings saved': 'সেটিংস সংরক্ষিত হয়েছে',
   'The website is updated.': 'ওয়েবসাইট হালনাগাদ হয়েছে।',
@@ -230,7 +223,6 @@ const bn = {
   'Each Bangla FAQ needs both a question and an answer.': 'প্রতিটি বাংলা সাধারণ জিজ্ঞাসায় প্রশ্ন ও উত্তর দুটোই লাগবে।',
   'Each Bangla home page question needs both a question and an answer.': 'হোম পেজের প্রতিটি বাংলা প্রশ্নে প্রশ্ন ও উত্তর দুটোই লাগবে।',
   'Too many Bangla questions.': 'বাংলা প্রশ্ন অনেক বেশি হয়ে গেছে।',
-  'Demo storage is full. Use smaller images or remove some, then try again.': 'ডেমো স্টোরেজ পূর্ণ। ছোট ছবি ব্যবহার করুন বা কিছু সরিয়ে আবার চেষ্টা করুন।',
 };
 
 export default bn;

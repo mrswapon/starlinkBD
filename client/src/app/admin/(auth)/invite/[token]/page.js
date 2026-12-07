@@ -6,6 +6,7 @@ export const instant = false;
 
 export const metadata = { title: 'Accept invite' };
 
+// Loaded in the browser; Cache Components needs at least one prebuilt entry → placeholder.
 export async function generateStaticParams() {
   return [{ token: 'invite' }];
 }

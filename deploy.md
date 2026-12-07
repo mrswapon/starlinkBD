@@ -3,7 +3,7 @@
 The complete path from "domain only" to a live client website: what to buy, who owns which account, the order of work, the server setup, deployment, launch and handover.
 
 > **Read with:** [backend.md](backend.md) (how to build the API, Steps 3–12) and [plan.md](plan.md) (phases and decisions).
-> **Today:** the frontend is done (website + admin, English/বাংলা). The backend has Steps 1–2 done (Express server, Next.js → API forwarding), and the rest is paused until "start step 3". Nothing is hosted yet; the client has a domain only.
+> **Today (2026-12-07):** the website, admin and API are finished and tested (backend.md Steps 1–12): MongoDB Atlas, Gmail SMTP and Cloudinary are connected; SMS waits for a provider. Nothing is hosted yet; the client has a domain only. **Next: Phase C** (buy and secure the server).
 
 ---
 
@@ -241,8 +241,11 @@ MONGO_URI=mongodb+srv://...@.../starlinkbd_staging
 APP_URL=https://staging.clientdomain.com
 TRUST_PROXY=loopback
 ADMIN_PATH=<a NEW random value for staging>      # openssl rand -hex 16
-JWT_ACCESS_SECRET=<new>  JWT_REFRESH_SECRET=<new>  OTP_SECRET=<new>
-# + Cloudinary + email keys
+JWT_ACCESS_SECRET=<new>  OTP_SECRET=<new>
+CLOUDINARY_FOLDER=starlinkbd-staging             # production keeps the default: starlinkbd
+SENTRY_DSN=<from sentry.io>                      # same project; errors are tagged staging/production by NODE_ENV
+# + Cloudinary + email keys (see server/.env.example for every key)
+# The server refuses to start in production with an http APP_URL, no ADMIN_PATH, no SMTP or a *_test database.
 ```
 `client/.env.local` (staging):
 ```bash
@@ -434,7 +437,7 @@ GitHub repo → Settings:
   ```
   **Test a restore once** (into a test database) — a backup you never restored is not a backup.
 - [ ] **Email domain** (Brevo/Resend → add domain): add the SPF, DKIM and DMARC records they show in Cloudflare DNS (DNS only, grey cloud). Send from `no-reply@clientdomain.com`. Send a test to Gmail and check that it doesn't land in spam.
-- [ ] **Cloudinary:** a production upload folder (`starlinkbd-prod/…`); an upload preset limited to images up to 8 MB.
+- [ ] **Cloudinary:** production uploads stay in `starlinkbd/…` (where the live photos already are); staging uses `CLOUDINARY_FOLDER=starlinkbd-staging` and tests use `starlinkbd-test`. Each server deletes photos only inside its own folder. Limit uploads to 8 MB in Cloudinary → Settings → Upload → upload limits.
 - [ ] **Monitoring:**
   - UptimeRobot checks `https://clientdomain.com/api/v1/health` and the home page every 5 min, and alerts you and the client by email;
   - Sentry (free) for errors in the API and the Next.js app;

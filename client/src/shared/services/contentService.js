@@ -5,14 +5,12 @@
 // plans, stories and site settings.
 //   Read:  useProducts(), useProduct(slug), useCategories(), usePlans(), useStories(), useSettings()
 //   Write: saveProduct(), deleteProduct(), saveCategory(), ... (admin only)
-// All reads and writes go to the API (Steps 4 + 6). Orders/requests still use the
-// demo browser database (demoDb.js) until Steps 8–9 — see useDb().
+// All reads and writes go to the API (Steps 4 + 6).
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 import useSWR, { mutate } from 'swr';
 import { api, fetcher } from '@/shared/lib/api';
-import { subscribe, snapshot, serverSnapshot } from './demoDb';
 import { SEED } from '@/shared/data/seed';
 
 const bySort = (a, b) => a.sortOrder - b.sortOrder;
@@ -38,12 +36,6 @@ export function localize(item, lang) {
 //   website → GET /api/v1/categories, /products, /products/:slug, /plans, /stories, /settings/public
 //   admin   → GET /api/v1/admin/products, /admin/categories, /admin/plans, /admin/stories, /admin/settings
 //             ({ all: true } / { admin: true } / useProductById), drafts included.
-// useDb() is the demo store — still used by orders/requests until Steps 8–9.
-export function useDb() {
-  const db = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
-  return { db, ready: db !== serverSnapshot() };
-}
-
 const SWR_OPTIONS = { revalidateOnFocus: true, dedupingInterval: 5000, keepPreviousData: true };
 
 // { data, ready, error } for an API path (null = don't fetch)

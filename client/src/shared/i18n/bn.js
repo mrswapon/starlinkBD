@@ -1,7 +1,7 @@
 // Bangla for components shared by the website and the admin panel (shared/components)
-// and the shared form validation messages (shared/utils/validation.js, shared/lib/demoOtp.js).
+// and the shared form validation messages (shared/utils/validation.js).
 const bn = {
-  // OTP / resend / demo notice
+  // OTP / resend
   'Verification code': 'যাচাইকরণ কোড',
   'Digit {n} of {length}': '{length}টির মধ্যে {n} নম্বর সংখ্যা',
   'A new code is on its way.': 'নতুন কোড পাঠানো হচ্ছে।',
@@ -9,7 +9,6 @@ const bn = {
   'Resend in': 'আবার পাঠানো যাবে',
   'Resend code': 'আবার কোড পাঠান',
   'Sending…': 'পাঠানো হচ্ছে…',
-  'Demo mode:': 'ডেমো মোড:',
   'email sending isn’t connected yet. Your code is': 'ইমেইল পাঠানো এখনো চালু হয়নি। আপনার কোড হলো',
   'Enter all {n} digits.': '{n}টি সংখ্যাই লিখুন।',
 
@@ -21,7 +20,7 @@ const bn = {
   'Use letters and at least one number.': 'অক্ষর এবং কমপক্ষে একটি সংখ্যা ব্যবহার করুন।',
   'Passwords do not match.': 'পাসওয়ার্ড মিলছে না।',
 
-  // one-time codes (shared/lib/demoOtp.js)
+  // one-time codes
   'This code has expired. Please request a new one.': 'এই কোডের মেয়াদ শেষ হয়ে গেছে। অনুগ্রহ করে নতুন কোড চান।',
   'Too many wrong attempts. Please request a new code.': 'অনেকবার ভুল চেষ্টা হয়েছে। অনুগ্রহ করে নতুন কোড চান।',
   'That code is not correct. Check your email and try again.': 'কোডটি সঠিক নয়। ইমেইল দেখে আবার চেষ্টা করুন।',

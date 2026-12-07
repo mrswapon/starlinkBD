@@ -6,7 +6,8 @@ export const instant = false;
 
 export const metadata = { title: 'Order' };
 
-// Sample orders are prebuilt; others render on request (Phase 4: from the database).
+// Orders load in the browser after the sign-in check; nothing is prebuilt.
+// Cache Components needs at least one entry → a placeholder id.
 export async function generateStaticParams() {
   return [{ id: 'o1' }];
 }

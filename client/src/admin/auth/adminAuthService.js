@@ -7,18 +7,15 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { api } from '@/shared/lib/api';
-import { OTP_LENGTH, RESEND_SECONDS, fail } from '@/shared/lib/demoOtp';
+import { OTP_LENGTH, RESEND_SECONDS } from '@/shared/config/auth';
 
 export { OTP_LENGTH, RESEND_SECONDS };
 
-// Who is signed in, for display only. Not a credential — the real session is the httpOnly cookie.
-const DISPLAY_KEY = 'sb_admin_session';
-function remember(admin) {
-  try {
-    if (admin) localStorage.setItem(DISPLAY_KEY, JSON.stringify(admin));
-    else localStorage.removeItem(DISPLAY_KEY);
-  } catch {}
-  return admin;
+// Error with a code the screens check (e.g. 'NO_PENDING' → back to sign-in)
+function fail(message, code) {
+  const e = new Error(message);
+  e.code = code;
+  return e;
 }
 
 // Step 1 → step 2 hand-over: the email (shown on the code page) + the server's login token
@@ -43,14 +40,14 @@ function pendingWrite(value) {
 // The signed-in admin, or null. An expired access token is refreshed once.
 export async function me() {
   try {
-    return remember((await api('/admin/auth/me')).admin);
+    return (await api('/admin/auth/me')).admin;
   } catch (err) {
     if (err.status === 401) {
       try {
         await api('/admin/auth/refresh', { method: 'POST' });
-        return remember((await api('/admin/auth/me')).admin);
+        return (await api('/admin/auth/me')).admin;
       } catch {
-        return remember(null);
+        return null;
       }
     }
     throw err;
@@ -64,7 +61,7 @@ export async function login({ email, password }) {
     pendingWrite({ email: res.email, loginToken: res.loginToken, expires: Date.now() + PENDING_MS });
     return { needsCode: true };
   }
-  return { admin: remember(res.admin) };
+  return { admin: res.admin };
 }
 
 // Email waiting for its login code (null if none / expired)
@@ -81,7 +78,7 @@ export async function verifyLogin(code) {
   if (!pending) throw fail('Your sign-in has expired. Please sign in again.', 'NO_PENDING');
   const res = await api('/admin/auth/login/verify', { method: 'POST', body: { loginToken: pending.loginToken, code } });
   pendingWrite(null);
-  return remember(res.admin);
+  return res.admin;
 }
 
 export async function resendLoginCode() {
@@ -90,20 +87,12 @@ export async function resendLoginCode() {
 }
 
 export async function logout() {
-  try {
-    await api('/admin/auth/logout', { method: 'POST' });
-  } finally {
-    remember(null);
-  }
+  await api('/admin/auth/logout', { method: 'POST' }).catch(() => {});
 }
 
 // Ends every session of this admin (all devices), including this one
 export async function logoutAll() {
-  try {
-    await api('/admin/auth/logout-all', { method: 'POST' });
-  } finally {
-    remember(null);
-  }
+  await api('/admin/auth/logout-all', { method: 'POST' }).catch(() => {});
 }
 
 // ── forgot password ──────────────────────────────────────────────────────────
@@ -117,12 +106,11 @@ export async function verifyResetCode({ email, code }) {
 
 export async function resetPassword({ email, resetToken, password }) {
   await api('/admin/auth/password/reset', { method: 'POST', body: { email, resetToken, password } });
-  remember(null); // the server signed this admin out everywhere
 }
 
 // ── my account ───────────────────────────────────────────────────────────────
 export async function updateProfile({ name }) {
-  return remember((await api('/admin/auth/me', { method: 'PATCH', body: { name } })).admin);
+  return (await api('/admin/auth/me', { method: 'PATCH', body: { name } })).admin;
 }
 
 // Other devices are signed out by the server; this one stays signed in

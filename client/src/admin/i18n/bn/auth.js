@@ -8,9 +8,6 @@ const bn = {
   'Forgot password?': 'পাসওয়ার্ড ভুলে গেছেন?',
   'Sign in': 'সাইন ইন',
   'Signing in…': 'সাইন ইন হচ্ছে…',
-  'Demo mode:': 'ডেমো মোড:',
-  'no backend yet. Use': 'এখনো ব্যাকএন্ড নেই। ব্যবহার করুন',
-  'Fill in demo login': 'ডেমো লগইন পূরণ করুন',
   'Enter your password.': 'আপনার পাসওয়ার্ড লিখুন।',
   'Sign in failed. Please try again.': 'সাইন ইন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।',
   'Check your email': 'আপনার ইমেইল দেখুন',
@@ -66,7 +63,6 @@ const bn = {
   'Current password': 'বর্তমান পাসওয়ার্ড',
   'Password changed': 'পাসওয়ার্ড পরিবর্তিত হয়েছে',
   'Use it next time you sign in.': 'পরের বার সাইন ইন করার সময় এটি ব্যবহার করুন।',
-  'Sign out of this device. (Signing out of all devices at once comes with the backend in Phase 4.)': 'এই ডিভাইস থেকে সাইন আউট করুন। (একসাথে সব ডিভাইস থেকে সাইন আউট ধাপ ৪-এ ব্যাকএন্ডের সাথে আসবে।)',
 
   // errors from the sign-in services and form checks
   'Invalid email or password.': 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',

@@ -7,12 +7,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { api } from '@/shared/lib/api';
-import { OTP_LENGTH, RESEND_SECONDS } from '@/shared/lib/demoOtp';
+import { OTP_LENGTH, RESEND_SECONDS } from '@/shared/config/auth';
 
 export { OTP_LENGTH, RESEND_SECONDS };
 
 const publicUser = (u) => (u ? { name: u.name, email: u.email, phone: u.phone } : null);
-
 
 // ── session ──────────────────────────────────────────────────────────────────
 // The signed-in customer, or null. An expired access token is refreshed once.

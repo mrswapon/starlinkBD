@@ -63,8 +63,10 @@ function Editor({ settings }) {
       <PageHeader title={t('Alerts')} description={t('Get an email or SMS when something new comes in, so nobody has to keep the panel open.')} />
 
       <Alert tone="info" className="mb-6">
-        {t('Demo: alerts appear in the bell at the top right. Emails and SMS start once the backend is connected — the settings you save here will be used then.')}
+        {t('Alerts appear in the bell at the top right, and are emailed / texted to the people below.')}
       </Alert>
+      {settings.emailEnabled === false && <Alert tone="warning" className="mb-6">{t('Email isn’t set up on the server (SMTP), so no alert emails are sent.')}</Alert>}
+      {settings.smsEnabled === false && <Alert tone="warning" className="mb-6">{t('SMS isn’t connected yet (add an SMS provider in server/.env). Until then alerts go by email only.')}</Alert>}
       {error && !error.field && <Alert tone="error" className="mb-6">{error.message}</Alert>}
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -134,7 +136,7 @@ function RecentAlerts() {
   const { ago } = useDates();
 
   return (
-    <Card title={t('Recent alerts')} description={t('The last 30. “Will send” shows what goes out by email / SMS once the backend is live.')} className="mt-6" bodyClassName="p-0">
+    <Card title={t('Recent alerts')} description={t('The last 30, and whether each email / SMS was sent.')} className="mt-6" bodyClassName="p-0">
       {!ready ? (
         <Skeleton className="m-4 h-40" />
       ) : alerts.length === 0 ? (
@@ -151,7 +153,7 @@ function RecentAlerts() {
                 </span>
                 <span className="flex items-center gap-1.5">
                   {a.channels?.length
-                    ? a.channels.map((c) => <Badge key={c} tone="blue">{t('Will send')} {c === 'email' ? t('Email') : t('SMS')}</Badge>)
+                    ? a.channels.map((c) => <DeliveryBadge key={c} channel={c} deliveries={a.deliveries} t={t} />)
                     : <Badge tone="gray">{t('Bell only')}</Badge>}
                 </span>
                 <span className="w-20 shrink-0 text-right text-sm text-slate-400">{ago(a.createdAt)}</span>
@@ -162,4 +164,20 @@ function RecentAlerts() {
       )}
     </Card>
   );
+}
+
+// "Email sent" / "SMS failed" / "Sending…" for one channel of an alert
+function DeliveryBadge({ channel, deliveries = [], t }) {
+  const list = deliveries.filter((d) => d.channel === channel);
+  const name = channel === 'email' ? t('Email') : t('SMS');
+  const failed = list.filter((d) => d.status === 'failed');
+  if (!list.length || list.some((d) => d.status === 'queued')) return <Badge tone="blue">{name} · {t('Sending…')}</Badge>;
+  if (failed.length) {
+    return (
+      <span title={failed.map((d) => d.error).filter(Boolean).join('\n')}>
+        <Badge tone="red">{name} · {failed.length === list.length ? t('Failed') : t('{n} of {total} failed', { n: failed.length, total: list.length })}</Badge>
+      </span>
+    );
+  }
+  return <Badge tone="green">{name} · {t('Sent')}</Badge>;
 }
