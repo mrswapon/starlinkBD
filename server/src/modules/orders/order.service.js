@@ -1,4 +1,4 @@
-// Placing an order (backend.md §8.1) — a port of the demo placeOrder().
+// Placing an order (backend.md §8.1).
 // Prices, fees and stock come from the DATABASE, never from the browser.
 // Stock is taken inside a transaction with a "stock >= qty" condition, so two
 // orders can never sell the same last item. No payment: the team calls the customer.
@@ -58,7 +58,7 @@ export async function placeOrder(customer, body) {
           if (!p) throw fail('An item in your cart is no longer available. Please check your cart.');
           // take the stock only if enough is left (atomic, inside the transaction)
           const taken = await Product.updateOne({ _id: p._id, stockQty: mongoose.trusted({ $gte: qty }) }, { $inc: { stockQty: -qty } }, { session });
-          if (taken.modifiedCount === 0) throw fail(`Only ${p.stockQty} × ${p.name} left in stock. Please update your cart.`);
+          if (taken.modifiedCount === 0) throw ApiError.conflict(`Only ${p.stockQty} × ${p.name} left in stock. Please update your cart.`, { code: 'OUT_OF_STOCK' });
           items.push({ product: p._id, slug: p.slug, name: p.name, price: p.price, qty });
         }
       }

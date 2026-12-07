@@ -1,6 +1,6 @@
 // Errors the client is allowed to see. Thrown anywhere, turned into JSON by errorHandler:
 //   throw new ApiError(409, 'An account with this email already exists. Please sign in.', { code: 'EMAIL_TAKEN', field: 'email' })
-// Keep messages identical to the frontend demo services — the website translates
+// Keep messages identical to the English texts on the website — it translates
 // them to Bangla by matching this exact English text (backend.md §8.5).
 export class ApiError extends Error {
   constructor(status, message, { code, field, details } = {}) {

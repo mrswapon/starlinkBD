@@ -4,12 +4,20 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+// database name: MONGO_DB, else the path in MONGO_URI (…mongodb.net/<name>?…)
+const dbName = (env) => env.MONGO_DB || (env.MONGO_URI.match(/^mongodb(?:\+srv)?:\/\/[^/]+\/([^?]*)/)?.[1] ?? '');
+
 const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+  // Production behind Nginx: HOST=127.0.0.1 so the API can't be reached from outside. Empty = all interfaces.
+  HOST: z.string().trim().default(''),
   MONGO_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://'),
+  // Optional: use another database on the same cluster, e.g. MONGO_DB=starlinkbd_test for
+  // browser tests (`npm run dev:test`). Overrides the name in MONGO_URI.
+  MONGO_DB: z.union([z.literal(''), z.string().trim().regex(/^[A-Za-z0-9_-]{1,38}$/, 'letters, numbers, - or _')]).default(''),
   APP_URL: z.url().default('http://localhost:3000'),
   // Express sits behind the Next.js rewrite (and Nginx in production): trust that
   // proxy so rate limits see the visitor's IP. 'loopback' = proxy on the same machine.
@@ -40,6 +48,18 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().trim().default(''),
   CLOUDINARY_API_KEY: z.string().trim().default(''),
   CLOUDINARY_API_SECRET: z.string().trim().default(''),
+  // Top folder for uploads. Tests use their own (starlinkbd-test), so they can never delete live photos.
+  CLOUDINARY_FOLDER: z.string().trim().regex(/^[a-z0-9_-]{1,40}$/, 'lowercase letters, numbers, - or _').default('starlinkbd'),
+
+  // ── Error monitoring (Step 12) — sentry.io → Project → Client Keys (DSN). Empty = off.
+  SENTRY_DSN: z.union([z.literal(''), z.url()]).default(''),
+
+  // ── SMS (Step 10) — Bangladeshi gateway. Empty = SMS off. 'log' = print instead of sending.
+  SMS_PROVIDER: z.enum(['', 'log', 'bulksmsbd', 'sslwireless']).default(''),
+  SMS_API_KEY: z.string().trim().default(''),
+  SMS_SENDER_ID: z.string().trim().default(''),
+  // also text customers when their order is confirmed / cancelled (costs money per SMS)
+  CUSTOMER_SMS: bool.default('false'),
 }).superRefine((env, ctx) => {
   const need = (key, message) => ctx.addIssue({ code: 'custom', path: [key], message });
   // In production every SMTP setting is required (OTP codes must arrive)
@@ -49,7 +69,15 @@ const schema = z.object({
     if (!env.SMTP_PASS) need('SMTP_PASS', 'required in production');
     if (!env.MAIL_FROM) need('MAIL_FROM', 'required in production');
   }
-  if (env.NODE_ENV === 'production' && !env.ADMIN_LOGIN_OTP) need('ADMIN_LOGIN_OTP', 'must be true in production');
+  if (env.NODE_ENV === 'production') {
+    if (!env.ADMIN_LOGIN_OTP) need('ADMIN_LOGIN_OTP', 'must be true in production');
+    if (!env.APP_URL.startsWith('https://')) need('APP_URL', 'must be https://… in production (links in emails)');
+    if (!env.ADMIN_PATH) need('ADMIN_PATH', 'required in production (admin invite links)');
+    if (/_test$/.test(dbName(env))) need('MONGO_DB', 'a *_test database can not be used in production');
+  }
+  if (['bulksmsbd', 'sslwireless'].includes(env.SMS_PROVIDER) && (!env.SMS_API_KEY || !env.SMS_SENDER_ID)) {
+    need('SMS_API_KEY', `SMS_PROVIDER=${env.SMS_PROVIDER} needs SMS_API_KEY and SMS_SENDER_ID`);
+  }
   const cl = [env.CLOUDINARY_CLOUD_NAME, env.CLOUDINARY_API_KEY, env.CLOUDINARY_API_SECRET];
   if (cl.some(Boolean) && !cl.every(Boolean)) need('CLOUDINARY_API_SECRET', 'set all three CLOUDINARY_* values (or none)');
   if (env.SMTP_HOST && !env.MAIL_FROM) need('MAIL_FROM', 'set it when SMTP_HOST is set, e.g. "StarlinkBD <no-reply@yourdomain.com>"');
@@ -74,7 +102,12 @@ export const config = Object.freeze({
   isProd: env.NODE_ENV === 'production',
   isTest: env.NODE_ENV === 'test',
   port: env.PORT,
+  host: env.HOST || undefined,
   mongoUri: env.MONGO_URI,
+  // pass to mongoose.connect(); dbName only when MONGO_DB is set (else the URI decides)
+  dbName: dbName(env),
+  mongoOptions: Object.freeze(env.MONGO_DB ? { dbName: env.MONGO_DB } : {}),
+  sentryDsn: env.SENTRY_DSN,
   appUrl: env.APP_URL,
   trustProxy: env.TRUST_PROXY,
   logLevel: env.NODE_ENV === 'test' ? 'silent' : env.LOG_LEVEL,
@@ -89,6 +122,13 @@ export const config = Object.freeze({
     cloudName: env.CLOUDINARY_CLOUD_NAME,
     apiKey: env.CLOUDINARY_API_KEY,
     apiSecret: env.CLOUDINARY_API_SECRET,
+    folder: env.CLOUDINARY_FOLDER,
+  }),
+  sms: Object.freeze({
+    provider: env.SMS_PROVIDER,
+    apiKey: env.SMS_API_KEY,
+    senderId: env.SMS_SENDER_ID,
+    customerSms: env.CUSTOMER_SMS,
   }),
   mail: Object.freeze({
     enabled: Boolean(env.SMTP_HOST),

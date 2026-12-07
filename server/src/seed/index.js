@@ -104,7 +104,8 @@ async function seedSuperAdmin() {
 async function main() {
   log(`Seeding ${config.mongoUri.startsWith('mongodb+srv://') ? 'MongoDB Atlas' : 'MongoDB'}…`);
   mongoose.set('strictQuery', true);
-  await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 10_000 });
+  await mongoose.connect(config.mongoUri, { ...config.mongoOptions, serverSelectionTimeoutMS: 10_000 });
+  log(`  database "${mongoose.connection.name}"`);
 
   // create the indexes declared in the models (unique emails, slugs, TTLs…)
   for (const Model of Object.values(M)) await Model.syncIndexes();

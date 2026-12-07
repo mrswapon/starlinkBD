@@ -11,7 +11,7 @@ let failed = false;
 
 // MongoDB — never prints the password
 try {
-  const conn = await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 8000 });
+  const conn = await mongoose.connect(config.mongoUri, { ...config.mongoOptions, serverSelectionTimeoutMS: 8000 });
   await conn.connection.db.admin().ping();
   const { host, name } = conn.connection;
   console.log(`✔ MongoDB connected — host ${host}, database "${name}"`);

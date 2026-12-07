@@ -8,7 +8,8 @@ import { logger } from './logger.js';
 
 export const UPLOAD_FOLDERS = ['products', 'stories'];
 export const ALLOWED_FORMATS = 'jpg,png,webp';
-const ROOT = 'starlinkbd';
+// uploads go to <CLOUDINARY_FOLDER>/<products|stories>/… (default starlinkbd)
+const ROOT = config.cloudinary.folder;
 
 if (config.cloudinary.enabled) {
   cloudinary.config({ cloud_name: config.cloudinary.cloudName, api_key: config.cloudinary.apiKey, api_secret: config.cloudinary.apiSecret, secure: true });
@@ -29,12 +30,19 @@ export function signUpload(folder) {
   return { ...params, signature, apiKey: config.cloudinary.apiKey, cloudName: config.cloudinary.cloudName, uploadUrl: `https://api.cloudinary.com/v1_1/${config.cloudinary.cloudName}/image/upload` };
 }
 
-// Only images uploaded to OUR cloud, in the right folder, can be saved
+// Only images uploaded to OUR cloud (only this server can sign uploads there), in a
+// <root>/<products|stories>/ folder, can be saved. Any root is accepted so a test copy
+// of the database can still save products that show live photos.
 export function isOurImage(img, folder) {
   if (!config.cloudinary.enabled || !img || typeof img.url !== 'string' || typeof img.publicId !== 'string') return false;
   const prefix = `https://res.cloudinary.com/${config.cloudinary.cloudName}/image/upload/`;
-  return img.url.startsWith(prefix) && img.publicId.startsWith(`${ROOT}/${folder}/`) && img.url.includes(img.publicId) && !/[\s"'<>]/.test(img.url);
+  const inFolder = new RegExp(`^[a-z0-9_-]{1,40}/${folder}/[^/]+$`).test(img.publicId);
+  return img.url.startsWith(prefix) && inFolder && img.url.includes(img.publicId) && !/[\s"'<>]/.test(img.url);
 }
+
+// Deleting is stricter: only images in THIS server's folder. A test server
+// (CLOUDINARY_FOLDER=starlinkbd-test) can never delete a live photo.
+export const canDelete = (publicId) => typeof publicId === 'string' && publicId.startsWith(`${ROOT}/`);
 
 // Clean + check an images array from a form: [{ url, publicId, alt }]
 export function cleanImages(list, folder, max) {
@@ -50,7 +58,7 @@ export function cleanImages(list, folder, max) {
 // Delete images from Cloudinary AFTER the database change. Never throws.
 export function destroyImages(publicIds = []) {
   if (!config.cloudinary.enabled) return;
-  for (const id of new Set(publicIds.filter(Boolean))) {
+  for (const id of new Set(publicIds.filter(canDelete))) {
     cloudinary.uploader.destroy(id, { invalidate: true }).catch((err) => logger.warn({ err: err.message, id }, 'Cloudinary delete failed'));
   }
 }

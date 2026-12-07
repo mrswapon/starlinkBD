@@ -67,7 +67,8 @@ describe('Step 8 — placing orders', () => {
 
   it('not enough stock → clear message, nothing changes (transaction rolled back)', async () => {
     const res = await nadia.post('/api/v1/orders').send(shopOrder([{ slug: 'standard-kit', qty: 1 }, { slug: 'standard-kit', qty: 5 }]));
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(409);
+    expect(res.body).toMatchObject({ code: 'OUT_OF_STOCK' });
     expect(res.body.message).toMatch(/left in stock\. Please update your cart\./);
     expect((await M.Product.findById(kit._id)).stockQty).toBe(3); // the first line was undone too
     expect(await M.Order.countDocuments()).toBe(0);
@@ -81,7 +82,7 @@ describe('Step 8 — placing orders', () => {
       nadia.post('/api/v1/orders').send(shopOrder([{ slug: 'standard-kit', qty: 1 }])),
       other.post('/api/v1/orders').send(shopOrder([{ slug: 'standard-kit', qty: 1 }])),
     ]);
-    expect([a.status, b.status].sort()).toEqual([201, 400]);
+    expect([a.status, b.status].sort()).toEqual([201, 409]);
     expect((await M.Product.findById(kit._id)).stockQty).toBe(0);
     expect(await M.Order.countDocuments()).toBe(1);
   });

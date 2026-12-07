@@ -3,6 +3,7 @@
 import { ZodError } from 'zod';
 import mongoose from 'mongoose';
 import { ApiError } from '../utils/ApiError.js';
+import { captureError } from '../utils/monitor.js';
 
 const GENERIC = 'Something went wrong. Please try again.';
 
@@ -43,7 +44,10 @@ export function errorHandler(err, req, res, next) {
   const known = toApiError(err);
   const status = known?.status ?? 500;
 
-  if (status >= 500) req.log?.error({ err }, 'Request failed');
+  if (status >= 500) {
+    req.log?.error({ err }, 'Request failed');
+    if (status === 500) captureError(err, req); // 503 = database down: the uptime check reports that
+  }
   else req.log?.debug({ code: known.code }, known.message);
 
   if (res.headersSent) return;

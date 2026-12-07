@@ -4,10 +4,12 @@ import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { logger } from './utils/logger.js';
 import { closeMail } from './utils/mailer.js';
+import { idle as deliveriesIdle } from './utils/delivery.js';
+import { captureError, flushErrors } from './utils/monitor.js';
 
 const app = createApp();
-const server = app.listen(config.port, () => {
-  logger.info(`API ready on http://localhost:${config.port}/api/v1 (${config.env})`);
+const server = app.listen(config.port, config.host, () => {
+  logger.info(`API ready on http://${config.host ?? 'localhost'}:${config.port}/api/v1 (${config.env})`);
 });
 connectDB();
 
@@ -19,6 +21,8 @@ async function shutdown(signal) {
   logger.info(`${signal} received, shutting down`);
   const force = setTimeout(() => process.exit(1), 10_000).unref();
   server.close(async () => {
+    // let emails / SMS that are being sent finish (max ~8 s, see the force timer)
+    await Promise.race([deliveriesIdle(), new Promise((r) => setTimeout(r, 8000))]);
     await disconnectDB().catch(() => {});
     closeMail();
     clearTimeout(force);
@@ -28,8 +32,13 @@ async function shutdown(signal) {
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-process.on('unhandledRejection', (err) => logger.error({ err }, 'Unhandled promise rejection'));
-process.on('uncaughtException', (err) => {
+process.on('unhandledRejection', (err) => {
+  logger.error({ err }, 'Unhandled promise rejection');
+  captureError(err);
+});
+process.on('uncaughtException', async (err) => {
   logger.fatal({ err }, 'Uncaught exception');
+  captureError(err);
+  await flushErrors(); // send it to Sentry before exiting (max 2 s)
   process.exit(1);
 });

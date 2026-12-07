@@ -169,7 +169,8 @@ describe('Step 9 — pricing, alerts', () => {
     const good = await boss.put('/api/v1/admin/alert-settings').send({ emails: ['Team@X.com'], phones: ['01712 345678'], events: { order: { email: true, sms: true } } });
     expect(good.body.data).toMatchObject({ emails: ['team@x.com'], phones: ['01712345678'], events: { order: { email: true, sms: true }, request: { email: false, sms: false } } });
     await order();
-    expect((await boss.get('/api/v1/admin/alerts')).body.data.items[0].channels).toEqual(['email', 'sms']);
+    // no SMS provider in this test run → email only (Step 10: SMS needs SMS_PROVIDER)
+    expect((await boss.get('/api/v1/admin/alerts')).body.data.items[0].channels).toEqual(['email']);
     const helper = await adminAgent('helper@starlinkbd.test', 'admin');
     expect((await helper.get('/api/v1/admin/alert-settings')).status).toBe(403);
     expect((await helper.get('/api/v1/admin/alerts')).status).toBe(200);

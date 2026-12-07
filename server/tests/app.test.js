@@ -5,11 +5,11 @@ import { createApp } from '../src/app.js';
 const app = createApp();
 
 describe('Step 1 — server basics', () => {
-  it('health check answers with the standard shape', async () => {
+  it('health check: 503 while the database is not connected (uptime monitors alert)', async () => {
     const res = await request(app).get('/api/v1/health');
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.data.status).toBe('ok');
+    expect(res.status).toBe(503);
+    expect(res.body.success).toBe(false);
+    expect(res.body.data.status).toBe('degraded');
     expect(res.body.data.db).toBe('disconnected');
   });
 

@@ -70,7 +70,7 @@ describe('Step 3 — seed', () => {
   }, 60_000);
 
   it('refuses to run in production without --force', async () => {
-    await expect(seed([], { NODE_ENV: 'production', SMTP_HOST: 'smtp.x.com', SMTP_USER: 'u', SMTP_PASS: 'p', MAIL_FROM: 'a@b.com' })).rejects.toMatchObject({
+    await expect(seed([], { NODE_ENV: 'production', APP_URL: 'https://starlinkbd.example', ADMIN_PATH: 'test-admin-path', SMTP_HOST: 'smtp.x.com', SMTP_USER: 'u', SMTP_PASS: 'p', MAIL_FROM: 'a@b.com' })).rejects.toMatchObject({
       stderr: expect.stringContaining('does not run in production'),
     });
   }, 60_000);

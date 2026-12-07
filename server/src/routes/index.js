@@ -3,7 +3,6 @@
 //   router.use('/products', productRoutes);            (Step 4, public)
 //   router.use('/admin', requireAdmin, adminRoutes);    (Step 5+, admin only)
 import { Router } from 'express';
-import { ok } from '../utils/ApiResponse.js';
 import { dbState } from '../config/db.js';
 import { publicRouter } from './public.routes.js';
 import { adminAuthRouter } from '../modules/admin-auth/adminAuth.routes.js';
@@ -14,9 +13,12 @@ import { notificationRouter } from '../modules/notifications/notification.routes
 
 export const router = Router();
 
-// Health check: is the API up, and can it reach MongoDB?
+// Health check for uptime monitors: 200 when the API and MongoDB work, 503 when the
+// database is unreachable (so the monitor alerts). Shows no versions or secrets.
 router.get('/health', (req, res) => {
-  ok(res, { status: 'ok', db: dbState(), uptime: Math.round(process.uptime()) });
+  const db = dbState();
+  const up = db === 'connected';
+  res.status(up ? 200 : 503).json({ success: up, data: { status: up ? 'ok' : 'degraded', db, uptime: Math.round(process.uptime()) } });
 });
 
 // Step 4: public website content (categories, products, plans, stories, settings)

@@ -14,8 +14,10 @@ const limiter = (windowMinutes, limit, message, extra = {}) =>
     ...extra,
   });
 
-// Every API request
-export const apiLimiter = limiter(15, 300, 'Too many requests. Please wait a moment and try again.');
+// Every API request, per IP. Generous on purpose: one admin page makes several API
+// calls, and many mobile users in Bangladesh share one public IP (carrier NAT).
+// The sensitive routes (sign-in, codes, forms, orders) have their own strict limits below.
+export const apiLimiter = limiter(15, 3000, 'Too many requests. Please wait a moment and try again.');
 
 // Sign-in attempts: per IP + email, so one person can't lock out others
 // 10 per IP+email: the account itself locks after 5 wrong passwords (clearer message);

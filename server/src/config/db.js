@@ -19,11 +19,14 @@ let wasConnected = false;
 export async function connectDB() {
   try {
     await mongoose.connect(config.mongoUri, {
+      ...config.mongoOptions,
       serverSelectionTimeoutMS: 5000,
-      autoIndex: !config.isProd, // production: create indexes with a script, not on boot
+      // build the indexes declared in the models (unique emails, slugs, TTLs) on boot,
+      // also in production: the collections are small and a missing unique index is worse
+      autoIndex: true,
     });
     wasConnected = true;
-    logger.info('MongoDB connected');
+    logger.info(`MongoDB connected (database "${mongoose.connection.name}")`);
   } catch (err) {
     logger.error({ err: err.message }, 'MongoDB connection failed — retrying in 5 s');
     if (!stopping) retryTimer = setTimeout(connectDB, 5000);

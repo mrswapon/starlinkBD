@@ -11,10 +11,16 @@ import { ok } from '../../utils/ApiResponse.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { audit } from '../../utils/audit.js';
 import { EMAIL, BD_PHONE } from '../../utils/schema.js';
+import { smsEnabled } from '../../utils/sms.js';
+import { config } from '../../config/env.js';
 
 export const alertAdmin = Router();
 
-const alertJson = (a) => ({ id: String(a._id), type: a.type, title: a.title, detail: a.detail, href: a.href, channels: a.channels, createdAt: a.createdAt });
+const alertJson = (a) => ({
+  id: String(a._id), type: a.type, title: a.title, detail: a.detail, href: a.href, channels: a.channels, createdAt: a.createdAt,
+  // what was sent: [{ channel, status: queued|sent|failed, error }] (addresses kept out of the list)
+  deliveries: (a.deliveries ?? []).map((d) => ({ channel: d.channel, status: d.status, error: d.error })),
+});
 
 // { items, seenAt } — seenAt = when this admin last opened the bell
 alertAdmin.get(
@@ -35,7 +41,7 @@ alertAdmin.post(
   })
 );
 
-const settingsJson = (s) => ({ emails: s.emails, phones: s.phones, events: s.events, updatedAt: s.updatedAt ?? null });
+const settingsJson = (s) => ({ emails: s.emails, phones: s.phones, events: s.events, updatedAt: s.updatedAt ?? null, smsEnabled: smsEnabled(), emailEnabled: config.mail.enabled });
 
 alertAdmin.get(
   '/alert-settings',

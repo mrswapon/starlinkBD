@@ -11,7 +11,7 @@ const schema = new mongoose.Schema(
     reason: text(300),
     readAt: { type: Date, default: null },
     deliveries: {
-      type: [new mongoose.Schema({ channel: { type: String, enum: ['email', 'sms'] }, status: { type: String, enum: ['queued', 'sent', 'failed'] }, at: { type: Date, default: Date.now } }, { _id: false })],
+      type: [new mongoose.Schema({ channel: { type: String, enum: ['email', 'sms'] }, to: text(120), status: { type: String, enum: ['queued', 'sent', 'failed'] }, error: text(300), at: { type: Date, default: Date.now } }, { _id: false })],
       default: [],
     },
   },
