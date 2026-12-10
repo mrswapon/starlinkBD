@@ -1,4 +1,4 @@
-/* Home page first screen — classic look on the existing night background.
+/* Home page first screen — twilight sky with glass building edges (HeroSky.jsx).
    Left: eyebrow, headline (site sans font, semi-bold), gold ornament.
    Right: framed Home + Wherever you are cards. */
 
@@ -12,190 +12,13 @@
   display: flex;
   flex-direction: column;
   color: #fff;
-  background: #050811;
+  /* twilight sky: deep night at the top, warm sunset glow at the bottom */
+  background:
+    radial-gradient(ellipse 55% 45% at 100% 0%, rgba(110, 160, 220, 0.35) 0%, transparent 70%),
+    linear-gradient(180deg, #03050d 0%, #0a1024 30%, #1b2342 55%, #4b4c62 74%, #b0764a 90%, #d9863f 100%);
   padding: calc(72px + env(safe-area-inset-top, 0px) + 32px) 0 clamp(28px, 5vh, 56px);
   /* same side edge as the navbar and the sections below (globals.css --page-x) */
   padding-inline: max(var(--gutter), calc((100% - var(--page-max)) / 2));
-}
-
-/* ── Background: existing night photo, slow cinematic zoom ─────────────── */
-.bg {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  animation: fadeIn 2.4s ease-out 0.1s forwards, drift 40s ease-in-out 0.1s infinite alternate;
-  transform-origin: 30% 40%;
-}
-.bgImg {
-  object-fit: cover;
-  object-position: 20% 40%;
-}
-.bgMove {
-  position: absolute;
-  inset: -24px;
-  z-index: -3;
-  transform: translate3d(calc(var(--mx, 0) * 16px), calc(var(--my, 0) * 12px), 0);
-  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* twinkling stars over the photo */
-.stars {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 28% 62%, #fff 50%, transparent 51%),
-    radial-gradient(1.4px 1.4px at 46% 12%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 58% 78%, #fff 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 72% 30%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 86% 8%, #fff 50%, transparent 51%),
-    radial-gradient(1.3px 1.3px at 94% 54%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 8% 84%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 38% 40%, #fff 50%, transparent 51%);
-  opacity: 0.55;
-  animation: twinkle 5s ease-in-out infinite alternate;
-}
-.stars::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 52% 52%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 66% 14%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 80% 70%, #fff 50%, transparent 51%),
-    radial-gradient(1.2px 1.2px at 34% 88%, #fff 50%, transparent 51%);
-  animation: twinkle 7s ease-in-out 1.5s infinite alternate-reverse;
-}
-
-/* vignette + soft warm glow behind the cards */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 55% at 72% 48%, rgba(233, 194, 122, 0.10), transparent 70%),
-    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(3, 5, 12, 0.75) 100%);
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, rgba(5, 8, 17, 0.55) 0%, rgba(5, 8, 17, 0.2) 45%, rgba(5, 8, 17, 0.55) 100%),
-    linear-gradient(180deg, rgba(5, 8, 17, 0.6) 0%, rgba(5, 8, 17, 0) 28%, rgba(5, 8, 17, 0.15) 70%, #0a1019 100%);
-}
-
-/* ── Aurora: slow colour wash in the sky ───────────────────────────────── */
-.aurora {
-  position: absolute;
-  inset: -20% -10% 30%;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(40% 35% at 20% 30%, rgba(64, 196, 186, 0.55), transparent 70%),
-    radial-gradient(35% 30% at 55% 15%, rgba(120, 104, 230, 0.45), transparent 70%),
-    radial-gradient(30% 28% at 85% 35%, rgba(233, 170, 90, 0.35), transparent 70%);
-  filter: blur(60px);
-  opacity: 0.32;
-  mix-blend-mode: screen;
-  animation: aurora 22s ease-in-out infinite alternate;
-}
-@keyframes aurora {
-  0% { transform: translate3d(-4%, 0, 0) scale(1); opacity: 0.22; }
-  50% { opacity: 0.38; }
-  100% { transform: translate3d(5%, 3%, 0) scale(1.12); opacity: 0.28; }
-}
-
-/* soft light that follows the mouse */
-.glow {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 40%), rgba(246, 212, 145, 0.09), rgba(120, 180, 255, 0.04) 40%, transparent 70%);
-  transition: opacity 0.6s;
-}
-.hero:hover .glow {
-  opacity: 1;
-}
-
-/* ── Earth's horizon: glowing curved edge + sunrise flare ──────────────── */
-.horizon {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: clamp(180px, 30vh, 300px);
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  /* fade the glow out upwards (no hard edge) */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
-}
-.planet {
-  position: absolute;
-  left: 50%;
-  top: clamp(110px, 19vh, 190px);
-  width: max(320vw, 3400px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  background: radial-gradient(circle at 50% 0%, #0f2038 0%, #0a1019 9%, #0a1019 100%);
-  box-shadow:
-    0 -1px 0 rgba(190, 225, 255, 0.55),
-    0 -10px 40px rgba(110, 175, 255, 0.35),
-    0 -40px 120px rgba(70, 130, 230, 0.28),
-    inset 0 18px 40px rgba(120, 185, 255, 0.18);
-  opacity: 0;
-  animation: planetIn 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s forwards, breathe 7s ease-in-out 2.8s infinite;
-}
-.flare {
-  position: absolute;
-  left: 28%;
-  top: calc(clamp(110px, 19vh, 190px) - 10px);
-  width: clamp(260px, 34vw, 560px);
-  height: 46px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 246, 225, 0.95), rgba(246, 212, 145, 0.55) 35%, rgba(233, 170, 90, 0.15) 70%, transparent);
-  filter: blur(6px);
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: flareIn 3s ease-out 1.4s forwards, flarePulse 6s ease-in-out 4.4s infinite;
-}
-.flare::after {
-  /* thin bright line along the horizon */
-  content: "";
-  position: absolute;
-  left: -60%;
-  right: -60%;
-  top: 50%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(255, 240, 210, 0.9) 45%, rgba(255, 240, 210, 0.9) 55%, transparent);
-  filter: blur(1px);
-}
-@keyframes planetIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(40px); }
-  to { opacity: 1; transform: translateX(-50%); }
-}
-@keyframes breathe {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.25); }
-}
-@keyframes flareIn {
-  from { opacity: 0; transform: translateX(-50%) scaleX(0.3); }
-  to { opacity: 1; transform: translateX(-50%) scaleX(1); }
-}
-@keyframes flarePulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
 }
 
 /* ── Layout ─────────────────────────────────────────────────────────────── */
@@ -336,55 +159,14 @@
     0 30px 60px -20px rgba(0, 0, 0, 0.65),
     0 0 0 1px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.45s, box-shadow 0.45s;
 }
-/* inner gold hairline frame (classic double border) */
-.card::before,
-.small::before {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  z-index: 2;
-  border-radius: 12px;
-  border: 1px solid rgba(233, 194, 122, 0);
-  pointer-events: none;
-  transition: border-color 0.45s;
-}
-.card:hover,
-.small:hover {
-  transform: translateY(-3px);
-  border-color: rgba(233, 194, 122, 0.45);
-  box-shadow:
-    0 40px 70px -24px rgba(0, 0, 0, 0.75),
-    0 0 40px -10px rgba(233, 194, 122, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-.card:hover::before,
-.small:hover::before {
-  border-color: rgba(233, 194, 122, 0.28);
-}
-
-/* cursor spotlight on cards */
-.spot {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s;
-  background: radial-gradient(380px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 236, 200, 0.14), transparent 45%);
-}
-.card:hover .spot,
-.small:hover .spot {
-  opacity: 1;
-}
-.card > :not(.day):not(.spot):not(.ring),
-.small > :not(.smallArt):not(.spot):not(.ring) {
+.card > :not(.day),
+.small > :not(.smallArt) {
   position: relative;
   z-index: 3;
 }
 
-/* Top card: day landscape with the dish */
+/* Top card: still photo of an apartment building at dusk (no animation) */
 .card {
   min-height: clamp(330px, 46svh, 440px);
   display: flex;
@@ -392,121 +174,44 @@
   justify-content: space-between;
   gap: 24px;
   padding: clamp(24px, 2.8vw, 40px);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.6),
+    0 0 70px -12px rgba(170, 140, 255, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 .day {
   position: absolute;
   inset: 0;
   z-index: -2;
-  /* bright morning sky */
-  background: linear-gradient(180deg, #4fb1f2 0%, #93d1fb 38%, #d4eeff 62%, #fff0d6 100%);
-  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: #2b2a5c; /* shown while the photo loads */
 }
-.card:hover .day {
-  transform: scale(1.04);
-}
-.day svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%; /* scene fills the card at every size (preserveAspectRatio slice) */
+.dayImg {
+  object-fit: cover;
+  object-position: 65% center; /* keeps the building in view on narrow cards */
 }
 .card::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* sky stays light; a soft green shade at the bottom keeps the address form readable */
-  background: linear-gradient(180deg, transparent 0%, transparent 52%, rgba(10, 56, 36, 0.3) 72%, rgba(6, 38, 25, 0.72) 100%);
+  /* darkens the sky behind the title and the bottom behind the address form */
+  background:
+    linear-gradient(90deg, rgba(20, 16, 48, 0.55) 0%, rgba(20, 16, 48, 0.15) 55%, transparent 80%),
+    linear-gradient(180deg, transparent 0%, transparent 45%, rgba(14, 12, 36, 0.55) 72%, rgba(10, 8, 28, 0.85) 100%);
 }
-
 @media (max-width: 600px) {
   .card::after {
-    background: linear-gradient(180deg, transparent 0%, transparent 34%, rgba(10, 56, 36, 0.45) 52%, rgba(6, 38, 25, 0.8) 100%);
+    background: linear-gradient(180deg, rgba(14, 12, 36, 0.35) 0%, rgba(14, 12, 36, 0.25) 35%, rgba(14, 12, 36, 0.65) 60%, rgba(10, 8, 28, 0.9) 100%);
   }
-  /* narrow card: keep the sun in the top-right corner, away from the title */
-  .sun {
-    transform: translate(330px, -110px);
-  }
-  .birds,
-  .cloudSlow {
-    display: none;
-  }
-}
-
-/* the light card glows against the night page */
-.card {
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow:
-    0 30px 60px -20px rgba(0, 0, 0, 0.6),
-    0 0 70px -12px rgba(120, 200, 255, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-.card:hover {
-  border-color: rgba(255, 214, 140, 0.8);
-  box-shadow:
-    0 40px 70px -24px rgba(0, 0, 0, 0.7),
-    0 0 90px -10px rgba(255, 210, 130, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
-}
-/* dark text on the light sky */
-.card .label {
-  color: #a35f00;
 }
 .card .title {
-  color: #0b2440;
-  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.55);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
 }
 .card .sub {
-  color: #163a60;
   font-weight: 500;
   opacity: 1;
-}
-
-/* morning scene motion (DayScene.jsx) */
-.sunGlow {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: sunPulse 5s ease-in-out infinite alternate;
-}
-@keyframes sunPulse {
-  from { transform: scale(0.92); opacity: 0.85; }
-  to { transform: scale(1.08); opacity: 1; }
-}
-.sunRays {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spin 40s linear infinite;
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-.cloudSlow,
-.cloudMid,
-.cloudFast {
-  opacity: 0.92;
-  animation: cloudDrift 26s ease-in-out infinite alternate;
-}
-.cloudMid { opacity: 0.8; animation-duration: 19s; animation-delay: -6s; }
-.cloudFast { animation-duration: 15s; animation-direction: alternate-reverse; }
-@keyframes cloudDrift {
-  from { transform: translateX(-60px); }
-  to { transform: translateX(70px); }
-}
-.birds {
-  animation: glide 16s ease-in-out infinite alternate;
-}
-.birds path {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: flap 0.7s ease-in-out infinite alternate;
-}
-@keyframes glide {
-  from { transform: translate(40px, 10px); }
-  to { transform: translate(-160px, -14px); }
-}
-@keyframes flap {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0.45); }
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
 }
 
 .label {
@@ -532,9 +237,9 @@
 }
 .prompt {
   margin: 0 0 16px;
-  font-size: clamp(0.86rem, 0.95vw, 0.98rem);
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  font-weight: 400;
+  letter-spacing: 0.1em;
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
 }
@@ -624,15 +329,14 @@
 .secondary {
   flex-shrink: 0;
   padding: 11px 24px;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  color: #000;
+  border: 1px solid #fff;
+  background: #fff;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5);
 }
 .secondary:hover {
-  background: #fff;
-  color: #0a1019;
+  background: #ececec;
+  color: #000;
 }
 .primary svg,
 .secondary svg {
@@ -663,81 +367,7 @@
   100% { transform: translateX(120%); }
 }
 
-/* ── "Wherever you are": boat speeding across the sea ───────────────────── */
-/* wave lines scroll left (period 140) — nearer waves move faster */
-.waves {
-  animation: waveScroll 4.2s linear infinite;
-}
-.wavesFar { animation-duration: 7s; }
-.wavesNear { animation-duration: 2.8s; }
-.wavesNearest { animation-duration: 2.1s; }
-@keyframes waveScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-140px); }
-}
-/* boat rides the waves */
-.boat {
-  transform-box: fill-box;
-  transform-origin: 40% 70%;
-  animation: bob 2.6s ease-in-out infinite;
-}
-@keyframes bob {
-  0%, 100% { transform: translate(0, 0) rotate(0deg); }
-  25% { transform: translate(3px, -5px) rotate(-1.6deg); }
-  50% { transform: translate(6px, -1px) rotate(0.6deg); }
-  75% { transform: translate(2px, -4px) rotate(-1deg); }
-}
-/* foam trails flow away from the stern */
-.wake path {
-  stroke-dasharray: 26 14;
-  animation: wakeFlow 0.9s linear infinite;
-}
-.wake path:nth-child(2) { stroke-dasharray: 18 16; animation-duration: 1.2s; }
-.wake path:nth-child(3) { stroke-dasharray: 12 18; animation-duration: 1.5s; }
-@keyframes wakeFlow {
-  to { stroke-dashoffset: -40; }
-}
-/* spray droplets pop up and fall back */
-.spray circle {
-  transform-box: fill-box;
-  opacity: 0;
-  animation: spray 1.4s ease-out infinite;
-  animation-delay: var(--d);
-}
-@keyframes spray {
-  0% { opacity: 0; transform: translate(0, 0); }
-  20% { opacity: 0.95; }
-  100% { opacity: 0; transform: translate(-26px, -16px); }
-}
-
-/* running light around the card border */
-@property --ring-a {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-.ring {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  border-radius: inherit;
-  padding: 1.5px;
-  pointer-events: none;
-  background: conic-gradient(from var(--ring-a), transparent 0 62%, rgba(246, 212, 145, 0.9) 72%, rgba(140, 220, 255, 0.9) 80%, transparent 90%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: ring 7s linear infinite;
-  opacity: 0.85;
-}
-.ringLate {
-  animation-delay: -3.5s;
-}
-@keyframes ring {
-  to { --ring-a: 360deg; }
-}
-
-/* Bottom card: "Wherever you are" */
+/* Bottom card: "Wherever you are" — still photo of green hills (no animation) */
 .small {
   min-height: clamp(190px, 24svh, 250px);
   display: flex;
@@ -745,32 +375,33 @@
   justify-content: space-between;
   gap: 16px;
   padding: clamp(24px, 2.8vw, 36px);
-  background: radial-gradient(120% 140% at 85% 20%, #2f7f9a 0%, #1a4f68 35%, #0d2b3d 70%, #081a26 100%);
+  background: #2c5f4a; /* shown while the photo loads */
 }
 .small::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(4, 14, 22, 0.8) 0%, rgba(4, 14, 22, 0.3) 55%, rgba(4, 14, 22, 0) 100%);
+  /* the photo is bright: darken the left (text) side and the bottom so white text stays readable */
+  background:
+    linear-gradient(90deg, rgba(6, 22, 30, 0.72) 0%, rgba(6, 22, 30, 0.4) 50%, rgba(6, 22, 30, 0.1) 100%),
+    linear-gradient(180deg, transparent 40%, rgba(6, 26, 20, 0.45) 100%);
 }
 .smallTitle {
   margin: 0;
   font-size: clamp(1.6rem, 2.6vw, 2.4rem);
   font-weight: 600;
   line-height: 1.15;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
 }
 .smallArt {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  height: 100%;
-  width: min(60%, 520px);
+  inset: 0;
   z-index: -2;
-  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.small:hover .smallArt {
-  transform: translateX(-8px);
+.smallImg {
+  object-fit: cover;
+  object-position: 60% center;
 }
 
 /* ── Entrance animation (staggered) ─────────────────────────────────────── */
@@ -788,17 +419,6 @@
 @keyframes rise {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
-}
-@keyframes fadeIn {
-  to { opacity: 1; }
-}
-@keyframes drift {
-  from { transform: scale(1); }
-  to { transform: scale(1.08) translate(-1%, -1%); }
-}
-@keyframes twinkle {
-  from { opacity: 0.25; }
-  to { opacity: 0.75; }
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
@@ -829,10 +449,6 @@
 }
 
 @media (max-width: 600px) {
-  .flare {
-    left: 50%;
-    width: 300px;
-  }
   /* stack the address field and the button */
   .addressRow {
     flex-direction: column;
@@ -841,67 +457,19 @@
   .addressRow .primary {
     padding: 15px 24px;
   }
-  .smallArt {
-    width: 90%;
-    opacity: 0.55;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bg,
-  .stars,
-  .stars::after,
   .rise,
-  .word > span,
-  .planet,
-  .flare,
-  .aurora {
+  .word > span {
     animation: none;
     opacity: 1;
   }
-  .aurora {
-    opacity: 0.25;
-  }
-  .planet {
-    transform: translateX(-50%);
-  }
-  .flare {
-    transform: translateX(-50%);
-  }
-  .ring,
-  .primary::after,
-  .glow {
+  .primary::after {
     display: none;
-  }
-  .waves,
-  .boat,
-  .wake path,
-  .sunGlow,
-  .sunRays,
-  .cloudSlow,
-  .cloudMid,
-  .cloudFast,
-  .birds,
-  .birds path {
-    animation: none;
-  }
-  .spray {
-    display: none;
-  }
-  .bg {
-    opacity: 1;
   }
   .word > span {
     transform: none;
     background-position: 50% 0;
-  }
-  .bgMove {
-    transition: none;
-  }
-  .card:hover,
-  .small:hover,
-  .card:hover .day,
-  .small:hover .smallArt {
-    transform: none;
   }
 }
