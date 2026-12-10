@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import BrandMark from '@/shared/components/BrandMark';
 import { usePathname } from 'next/navigation';
 import Icon from '@/admin/components/ui/Icon';
 import { adminNav } from '@/admin/config/nav';
@@ -37,6 +38,7 @@ export default function Sidebar({ open, onClose }) {
       >
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
           <Link href={base || '/'} onClick={onClose} className="flex items-center gap-2.5">
+            <BrandMark size={28} className="shrink-0 text-white" />
             <span className="font-bold tracking-[.3em] text-white">STARLINK</span>
             <span className="rounded bg-acc px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-accink uppercase">{t('Admin')}</span>
           </Link>

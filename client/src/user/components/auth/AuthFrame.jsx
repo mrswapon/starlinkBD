@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import BrandMark from '@/shared/components/BrandMark';
 import { useT } from '@/shared/i18n/createI18n';
 import LanguageSwitch from '@/shared/components/LanguageSwitch';
 
@@ -19,7 +20,7 @@ export function AuthTopBar() {
   const t = useT();
   return (
     <div className="flex items-center justify-between gap-3">
-      <Link href="/" className="text-[1.25rem] font-bold tracking-[.38em]">STARLINK</Link>
+      <Link href="/" className="flex items-center gap-3 text-[1.25rem] font-bold tracking-[.38em]"><BrandMark size={34} className="shrink-0" />STARLINK</Link>
       <div className="flex items-center gap-1">
         <LanguageSwitch />
         <Link href="/" className="text-sm whitespace-nowrap text-mute hover:text-ink">← {t('Back to home')}</Link>

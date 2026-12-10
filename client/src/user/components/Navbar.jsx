@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import BrandMark from '@/shared/components/BrandMark';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { userNav } from '@/user/config/nav';
@@ -51,9 +52,10 @@ export default function Navbar() {
         )}
       >
         <div className="flex h-[72px] items-center gap-6 page-x">
-          <Link href="/" className="shrink-0 text-[1.25rem] font-bold tracking-[.38em]">
+          <Link href="/" className="flex shrink-0 items-center gap-3 text-[1.25rem] font-bold tracking-[.38em]">
+            <BrandMark size={34} className="shrink-0" />
             STARLINK
-            <span className="ml-2.5 hidden font-bn text-[.85rem] tracking-normal opacity-85 min-[861px]:inline">বাংলাদেশ</span>
+            <span className="hidden font-bn text-[.85rem] tracking-normal opacity-85 min-[861px]:inline">বাংলাদেশ</span>
           </Link>
 
           <nav aria-label={t('Main')} className="hidden flex-1 gap-1.5 min-[861px]:flex">
