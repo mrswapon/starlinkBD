@@ -16,7 +16,6 @@ import { useT } from '@/shared/i18n/createI18n';
 const EVENTS = [
   { key: 'order', hint: 'A customer places an order (plan or shop).' },
   { key: 'request', hint: 'Someone sends the “Talk to our team” form.' },
-  { key: 'priceCheck', hint: 'A signed-in customer checks the setup price for their address.' },
 ];
 const pick = (s) => ({ emails: [...s.emails], phones: [...s.phones], events: structuredClone(s.events) });
 
@@ -140,7 +139,7 @@ function RecentAlerts() {
       {!ready ? (
         <Skeleton className="m-4 h-40" />
       ) : alerts.length === 0 ? (
-        <EmptyState icon="inbox" title={t('No alerts yet')} description={t('New orders, requests and price checks appear here.')} />
+        <EmptyState icon="inbox" title={t('No alerts yet')} description={t('New orders and requests appear here.')} />
       ) : (
         <ul className="divide-y divide-slate-100">
           {alerts.map((a) => (

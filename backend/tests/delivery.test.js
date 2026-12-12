@@ -59,7 +59,7 @@ beforeAll(async () => {
   nadia = request.agent(app);
   await nadia.post('/api/v1/auth/login').send({ email: 'nadia@example.com', password: 'river-tea-77' });
   await M.Settings.create({ _id: 'site', phone: '+880 1711 000000', shippingFee: 2800 });
-  await boss.put('/api/v1/admin/alert-settings').send({ emails: ['sales@starlinkbd.test'], phones: ['01811223344'], events: { order: { email: true, sms: true }, request: { email: true, sms: false }, priceCheck: { email: false, sms: false } } });
+  await boss.put('/api/v1/admin/alert-settings').send({ emails: ['sales@starlinkbd.test'], phones: ['01811223344'], events: { order: { email: true, sms: true }, request: { email: true, sms: false } } });
 }, 120_000);
 
 beforeEach(async () => {
@@ -147,14 +147,13 @@ describe('Step 10 — status changes', () => {
 });
 
 describe('Step 10 — requests follow the alert settings', () => {
-  it('support request: email but no SMS (SMS off for requests); price check: nothing (both off)', async () => {
+  it('support request: email but no SMS (SMS off for requests)', async () => {
     await request(app).post('/api/v1/support-requests').send({ name: 'Karim', phone: '01811223344', location: 'Sylhet' });
-    await nadia.post('/api/v1/price-checks').send({ address: 'Zindabazar, Sylhet' });
     await idle();
     expect(mailsTo('sales@starlinkbd.test').map((m) => m.subject)).toEqual(['New support request: Karim']);
     expect(sms).toHaveLength(0);
     const types = (await boss.get('/api/v1/admin/alerts')).body.data.items.map((x) => [x.type, x.channels]);
-    expect(types).toEqual([['priceCheck', []], ['request', ['email']]]);
+    expect(types).toEqual([['request', ['email']]]);
     const settings = (await boss.get('/api/v1/admin/alert-settings')).body.data;
     expect(settings).toMatchObject({ smsEnabled: true });
   });

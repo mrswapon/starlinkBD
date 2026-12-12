@@ -1,7 +1,7 @@
 // Fills a new database with the starting content + the first super admin.
 //   npm run seed            → adds only what is missing (safe to run again)
 //   npm run seed:reset      → deletes and re-creates the CONTENT (categories, products,
-//                              plans, stories, settings, pricing). Orders, customers and
+//                              plans, stories, settings). Orders, customers and
 //                              admins are never touched.
 // Refuses to run when NODE_ENV=production unless you add --force.
 // First super admin: SEED_ADMIN_EMAIL + SEED_ADMIN_PASSWORD (+ optional SEED_ADMIN_NAME)
@@ -26,7 +26,7 @@ if (config.isProd && !FORCE) {
 
 async function seedContent() {
   if (RESET) {
-    await Promise.all([M.Category, M.Product, M.Plan, M.Story, M.Settings, M.Pricing].map((Model) => Model.deleteMany({})));
+    await Promise.all([M.Category, M.Product, M.Plan, M.Story, M.Settings].map((Model) => Model.deleteMany({})));
     log('• content cleared (--reset)');
   }
 
@@ -69,10 +69,6 @@ async function seedContent() {
     log('✔ site settings');
   } else log('• site settings: already there');
 
-  if (!(await M.Pricing.exists({ _id: 'pricing' }))) {
-    await M.Pricing.create({ _id: 'pricing', ...SEED.pricing });
-    log('✔ setup pricing');
-  } else log('• setup pricing: already there');
 
   if (!(await M.AlertSettings.exists({ _id: 'alerts' }))) {
     await M.AlertSettings.create({ _id: 'alerts', ...SEED.alertSettings });

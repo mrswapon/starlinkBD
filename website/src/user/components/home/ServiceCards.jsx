@@ -6,8 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { TwilightBackdrop } from './HeroSky';
 import { useSettings } from '@/shared/services/contentService';
-import { pricingHref } from '@/shared/services/pricingService';
-import { useAuth } from '@/user/auth/useAuth';
+import { checkoutForm } from '@/user/setup/setupDraft';
 import { useI18n } from '@/shared/i18n/createI18n';
 import { SERVICES } from '@/user/config/setup';
 import homePhoto from '@/user/assets/home-building.png';
@@ -35,11 +34,11 @@ function Headline({ text }) {
   );
 }
 
-// Address -> pricing. Signed in: go to the pricing page. Guest: sign in first,
-// then the login page sends them on to the pricing page (?next=).
+// Address -> plan screen (/start, Order Residential). The address is kept for the
+// checkout form (address line 1), so the customer doesn't type it twice.
+// No sign-in here: checkout handles that, as for every plan order.
 function AddressForm() {
   const router = useRouter();
-  const { status } = useAuth();
   const { t } = useI18n();
   const [address, setAddress] = useState('');
   const [error, setError] = useState('');
@@ -50,8 +49,8 @@ function AddressForm() {
       setError(t('Please enter your address.'));
       return;
     }
-    const target = pricingHref(address);
-    router.push(status === 'guest' ? `/login?next=${encodeURIComponent(target)}` : target);
+    checkoutForm.patch({ line1: address.trim().slice(0, 120) });
+    router.push('/start?service=home');
   }
 
   return (
@@ -67,6 +66,7 @@ function AddressForm() {
             value={address}
             onChange={(e) => { setAddress(e.target.value); if (error) setError(''); }}
             autoComplete="street-address"
+            maxLength={120}
             placeholder={t('House, road, area, district')}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'hero-address-error' : undefined}

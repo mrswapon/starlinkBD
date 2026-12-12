@@ -13,7 +13,7 @@ const schema = new mongoose.Schema(
     emails: { type: [{ type: String, lowercase: true, trim: true, match: EMAIL }], default: [], validate: [(v) => v.length <= 10, 'Up to 10 emails'] },
     phones: { type: [{ type: String, trim: true, match: BD_PHONE }], default: [], validate: [(v) => v.length <= 10, 'Up to 10 phone numbers'] },
     events: {
-      type: new mongoose.Schema({ order: channels(true, true), request: channels(true, false), priceCheck: channels(true, false) }, { _id: false }),
+      type: new mongoose.Schema({ order: channels(true, true), request: channels(true, false)}, { _id: false }),
       default: () => ({}),
     },
   },

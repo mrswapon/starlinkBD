@@ -24,6 +24,14 @@ function sessionStore(key, empty) {
       } catch {}
       window.dispatchEvent(new Event(event));
     },
+    // merge some fields into what is saved (e.g. the address typed on the home page)
+    patch(partial) {
+      let current = {};
+      try {
+        current = JSON.parse(read() || '{}') ?? {};
+      } catch {}
+      this.save({ ...empty, ...current, ...partial });
+    },
     clear() {
       try {
         sessionStorage.removeItem(key);

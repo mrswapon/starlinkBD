@@ -19,7 +19,6 @@ export const adminNav = [
     group: 'Website content',
     items: [
       { label: 'Plans', href: '/plans', icon: 'layers', phase: 2 },
-      { label: 'Setup pricing', href: '/pricing', icon: 'money', phase: 3 },
       { label: 'Stories', href: '/stories', icon: 'image', phase: 2 },
       { label: 'Site settings', href: '/settings', icon: 'settings', phase: 2 },
     ],

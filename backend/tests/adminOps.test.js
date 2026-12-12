@@ -1,5 +1,5 @@
 // Step 9: admin operations — orders (status + restock + notes), requests, customers,
-// dashboard / counts / earnings, setup pricing, alerts, admins + invites, customer notifications.
+// dashboard / counts / earnings, alerts, admins + invites, customer notifications.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import mongoose from 'mongoose';
@@ -44,7 +44,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   sent.length = 0;
-  await Promise.all([M.Product.deleteMany({}), M.Category.deleteMany({}), M.Order.deleteMany({}), M.Counter.deleteMany({}), M.Alert.deleteMany({}), M.Notification.deleteMany({}), M.SupportRequest.deleteMany({}), M.PriceCheck.deleteMany({}), M.Pricing.deleteMany({}), M.AuditLog.deleteMany({})]);
+  await Promise.all([M.Product.deleteMany({}), M.Category.deleteMany({}), M.Order.deleteMany({}), M.Counter.deleteMany({}), M.Alert.deleteMany({}), M.Notification.deleteMany({}), M.SupportRequest.deleteMany({}), M.AuditLog.deleteMany({})]);
   const cat = await M.Category.create({ name: 'Kits', slug: 'kits' });
   kit = await M.Product.create({ name: 'Standard Kit', nameBn: 'স্ট্যান্ডার্ড কিট', slug: 'standard-kit', category: cat._id, price: 52000, stockQty: 4, status: 'published' });
 });
@@ -95,18 +95,15 @@ describe('Step 9 — orders', () => {
 });
 
 describe('Step 9 — requests, customers, dashboard', () => {
-  it('support requests + price checks: status, assignee, notes', async () => {
+  it('support requests: status, assignee, notes', async () => {
     await request(app).post('/api/v1/support-requests').send({ name: 'Karim', phone: '01811223344', location: 'Sylhet' });
-    await nadia.post('/api/v1/price-checks').send({ address: 'Zindabazar, Sylhet' });
     const [req1] = (await boss.get('/api/v1/admin/requests')).body.data;
-    const [lead] = (await boss.get('/api/v1/admin/price-checks')).body.data;
-    expect((await boss.get('/api/v1/admin/counts')).body.data).toEqual({ pendingOrders: 0, openRequests: 2 });
+    expect((await boss.get('/api/v1/admin/counts')).body.data).toEqual({ pendingOrders: 0, openRequests: 1 });
     const me = (await boss.get('/api/v1/admin/auth/me')).body.data.admin;
     expect((await boss.patch(`/api/v1/admin/requests/${req1.id}`).send({ status: 'nope' })).status).toBe(400);
     expect((await boss.patch(`/api/v1/admin/requests/${req1.id}`).send({ assignedTo: String(new mongoose.Types.ObjectId()) })).status).toBe(400);
     expect((await boss.patch(`/api/v1/admin/requests/${req1.id}`).send({ status: 'resolved', assignedTo: me.id })).body.data).toMatchObject({ status: 'resolved', assignedTo: me.id });
-    expect((await boss.patch(`/api/v1/admin/price-checks/${lead.id}`).send({ status: 'contacted' })).body.data.status).toBe('contacted');
-    expect((await boss.post(`/api/v1/admin/price-checks/${lead.id}/notes`).send({ text: 'Visit on Sunday' })).body.data.notes).toHaveLength(1);
+    expect((await boss.post(`/api/v1/admin/requests/${req1.id}/notes`).send({ text: 'Visit on Sunday' })).body.data.notes).toHaveLength(1);
     expect((await boss.get('/api/v1/admin/counts')).body.data.openRequests).toBe(0);
   });
 
@@ -150,12 +147,10 @@ describe('Step 9 — requests, customers, dashboard', () => {
   });
 });
 
-describe('Step 9 — pricing, alerts', () => {
-  it('setup pricing: admin saves → the website quote uses it', async () => {
-    expect((await boss.put('/api/v1/admin/pricing').send({ kit: '49,000', installation: 0, travelInside: 0, travelOutside: 'x', insideArea: 'Dhaka' })).body.field).toBe('travelOutside');
-    await boss.put('/api/v1/admin/pricing').send({ kit: '49,000', installation: 0, travelInside: 0, travelOutside: 2000, insideArea: 'Dhaka', note: 'Call us' });
-    const q = (await nadia.get('/api/v1/pricing/quote?address=Sylhet')).body.data;
-    expect(q).toMatchObject({ total: 51000, note: 'Call us' });
+describe('Step 9 — alerts', () => {
+  it('the old setup pricing + price checks are gone from the admin API', async () => {
+    expect((await boss.get('/api/v1/admin/pricing')).status).toBe(404);
+    expect((await boss.get('/api/v1/admin/price-checks')).status).toBe(404);
   });
 
   it('alerts: list + "seen"; settings are for super admins and checked', async () => {

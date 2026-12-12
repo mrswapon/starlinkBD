@@ -10,7 +10,7 @@ import { useDates } from '@/admin/config/statuses';
 import { cn } from '@/shared/utils/cn';
 import { useT } from '@/shared/i18n/createI18n';
 
-// Topbar bell: new orders, support requests and price checks.
+// Topbar bell: new orders and support requests.
 // Unread = newer than the last time this admin opened the list.
 export default function AlertBell() {
   const t = useT();
@@ -74,7 +74,7 @@ export default function AlertBell() {
             )}
           </div>
           {alerts.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-slate-500">{t('No alerts yet. New orders, requests and price checks appear here.')}</p>
+            <p className="px-4 py-8 text-center text-sm text-slate-500">{t('No alerts yet. New orders and requests appear here.')}</p>
           ) : (
             <ul className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto">
               {alerts.map((a) => {

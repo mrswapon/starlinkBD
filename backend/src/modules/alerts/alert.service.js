@@ -1,5 +1,5 @@
 // Team alerts on the admin side: the bell, "seen" marker, and who gets emails / SMS.
-// (Alerts are CREATED by services/notify.js when an order / request / price check arrives.)
+// (Alerts are CREATED by services/notify.js when an order / request arrives.)
 import { Alert } from './alert.model.js';
 import { AlertSettings } from './alertSettings.model.js';
 import { Admin } from '../admins/admin.model.js';

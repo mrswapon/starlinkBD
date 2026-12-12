@@ -45,7 +45,6 @@ describe('Step 3 — seed', () => {
     expect(settings.bn.heroHeadline).toBeTruthy();
     expect(settings.faqs.length).toBeGreaterThan(0);
 
-    expect((await M.Pricing.findById('pricing')).kit).toBeGreaterThan(0);
     expect(await M.AlertSettings.exists({ _id: 'alerts' })).toBeTruthy();
 
     const admin = await M.Admin.findOne({ email: 'owner@starlinkbd.test' }).select('+passwordHash');

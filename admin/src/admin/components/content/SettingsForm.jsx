@@ -132,7 +132,7 @@ function Editor({ settings }) {
               <Input id="heroHeadline" label={t('Big headline')} {...tx('heroHeadline')} maxLength={60} hint={bnHint} />
             </div>
           </Card>
-          <Card title={t('Home page — top card')} description={t('The big card on the right (address field → setup price).')}>
+          <Card title={t('Home page — top card')} description={t('The big card on the right (address field → plan screen).')}>
             <div className="space-y-5">
               <Input id="heroTitle" label={t('Title')} required={req} {...tx('heroTitle')} error={errors.heroTitle} maxLength={60} hint={bnHint} />
               <Textarea id="heroSubtitle" label={t('Subtitle')} rows={2} {...tx('heroSubtitle')} maxLength={140} />

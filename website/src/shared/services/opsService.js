@@ -1,7 +1,7 @@
 'use client';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Operations service — orders, support requests, price checks, customers, admins,
+// Operations service — orders, support requests, customers, admins,
 // activity log, dashboard numbers, earnings. Screens only use these hooks and
 // functions. Everything calls the API (backend.md Steps 8–9); the server checks
 // every rule and writes the activity log.
@@ -29,7 +29,6 @@ export const nextStatuses = (order) => NEXT[order.status] ?? [];
 
 export const REQUEST_STATUSES = {
   support: ['new', 'in_progress', 'resolved'],
-  priceCheck: ['new', 'contacted', 'closed'],
 };
 
 // ── admin: reading ───────────────────────────────────────────────────────────
@@ -44,9 +43,8 @@ export function useOrder(id) {
 }
 
 export function useRequests() {
-  const s = useApi('/admin/requests');
-  const p = useApi('/admin/price-checks');
-  return { support: s.data ?? [], priceChecks: p.data ?? [], ready: s.ready && p.ready };
+  const { data, ready } = useApi('/admin/requests');
+  return { support: data ?? [], ready };
 }
 
 export function useCustomers() {
@@ -106,8 +104,8 @@ export async function addOrderNote(id, text) {
   return saved;
 }
 
-// ── admin: requests (support form + price checks) ────────────────────────────
-const REQUEST_PATH = { support: '/admin/requests', priceCheck: '/admin/price-checks' };
+// ── admin: requests (support form) ───────────────────────────────────────────
+const REQUEST_PATH = { support: '/admin/requests' };
 
 export async function updateRequest(kind, id, patch) {
   const saved = await api(`${REQUEST_PATH[kind]}/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch });

@@ -35,13 +35,12 @@ beforeAll(async () => {
 }, 120_000);
 
 beforeEach(async () => {
-  await Promise.all([M.Product.deleteMany({}), M.Category.deleteMany({}), M.Plan.deleteMany({}), M.Order.deleteMany({}), M.Counter.deleteMany({}), M.Settings.deleteMany({}), M.Alert.deleteMany({}), M.Notification.deleteMany({}), M.SupportRequest.deleteMany({}), M.PriceCheck.deleteMany({}), M.Pricing.deleteMany({})]);
+  await Promise.all([M.Product.deleteMany({}), M.Category.deleteMany({}), M.Plan.deleteMany({}), M.Order.deleteMany({}), M.Counter.deleteMany({}), M.Settings.deleteMany({}), M.Alert.deleteMany({}), M.Notification.deleteMany({}), M.SupportRequest.deleteMany({})]);
   const cat = await M.Category.create({ name: 'Kits', slug: 'kits' });
   kit = await M.Product.create({ name: 'Standard Kit', slug: 'standard-kit', category: cat._id, price: 52000, stockQty: 3, status: 'published' });
   await M.Product.create({ name: 'Secret', slug: 'secret', category: cat._id, price: 1, stockQty: 5, status: 'draft' });
   plan = await M.Plan.create({ title: 'Business', price: 9900, hardwareUpfront: 45000, kitMonthly: 500 });
   await M.Settings.create({ _id: 'site', shippingFee: 2800 });
-  await M.Pricing.create({ _id: 'pricing', kit: 47500, installation: 3500, travelInside: 0, travelOutside: 1500, insideArea: 'Dhaka', insideAreaBn: 'ঢাকা' });
 });
 
 afterAll(async () => {
@@ -123,7 +122,7 @@ describe('Step 8 — My orders', () => {
   });
 });
 
-describe('Step 8 — support form, setup price, price checks', () => {
+describe('Step 8 — support form', () => {
   it('support request: checks, honeypot, alert; guests allowed', async () => {
     expect((await request(app).post('/api/v1/support-requests').send({ name: '', phone: '017', location: 'x' })).body.field).toBe('name');
     expect((await request(app).post('/api/v1/support-requests').send({ name: 'Karim', phone: '017', location: 'x' })).body.field).toBe('phone');
@@ -136,22 +135,8 @@ describe('Step 8 — support form, setup price, price checks', () => {
     expect(await M.Alert.countDocuments({ type: 'request' })).toBe(1);
   });
 
-  it('setup price comes from the pricing in the database (inside / outside the main area)', async () => {
-    expect((await request(app).get('/api/v1/pricing/quote?address=Gulshan, Dhaka')).status).toBe(401);
-    const dhaka = (await nadia.get('/api/v1/pricing/quote?address=House 12, Gulshan, Dhaka')).body.data;
-    const sylhet = (await nadia.get('/api/v1/pricing/quote?address=Zindabazar, Sylhet')).body.data;
-    expect(dhaka).toMatchObject({ inside: true, total: 51000 });
-    expect(sylhet).toMatchObject({ inside: false, total: 52500 });
-    expect((await nadia.get('/api/v1/pricing/quote?address=ঢাকা')).body.data.inside).toBe(true);
-  });
-
-  it('price check: saved once per address per day, with an alert; price worked out by the server', async () => {
-    const first = await nadia.post('/api/v1/price-checks').send({ address: 'Zindabazar, Sylhet' });
-    expect(first.body.data).toMatchObject({ created: true, lead: { address: 'Zindabazar, Sylhet', total: 52500, status: 'new' } });
-    const again = await nadia.post('/api/v1/price-checks').send({ address: 'zindabazar, sylhet' });
-    expect(again.body.data.created).toBe(false);
-    expect(await M.PriceCheck.countDocuments()).toBe(1);
-    expect(await M.Alert.countDocuments({ type: 'priceCheck' })).toBe(1);
-    expect((await nadia.post('/api/v1/price-checks').send({ address: 'Zindabazar, Sylhet', total: 1 })).status).toBe(400); // only the address is accepted
+  it('the old setup-price feature is gone (no quote, no price checks)', async () => {
+    expect((await nadia.get('/api/v1/pricing/quote?address=Gulshan, Dhaka')).status).toBe(404);
+    expect((await nadia.post('/api/v1/price-checks').send({ address: 'Zindabazar, Sylhet' })).status).toBe(404);
   });
 });

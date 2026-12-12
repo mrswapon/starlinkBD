@@ -1,5 +1,5 @@
 // Team alerts + customer notifications (backend.md §8.6, §8.7, Step 10).
-// Called AFTER the order / request / price check is saved. Never throws.
+// Called AFTER the order / request is saved. Never throws.
 // The emails / SMS go out in the background (services/delivery.js) and each result
 // is recorded on the Alert / Notification (deliveries[]).
 import mongoose from 'mongoose';
@@ -17,7 +17,7 @@ import { logger } from '../utils/logger.js';
 
 const adminUrl = (href) => (config.auth.adminPath ? `${config.appUrl.replace(/\/$/, '')}/${config.auth.adminPath}${href}` : '');
 
-// type: 'order' | 'request' | 'priceCheck'; href is relative to the secret admin base
+// type: 'order' | 'request'; href is relative to the secret admin base
 export async function createAlert({ type, title, detail, href, entityId }) {
   try {
     const settings = (await AlertSettings.findById('alerts')) ?? new AlertSettings();

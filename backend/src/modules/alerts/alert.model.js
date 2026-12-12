@@ -1,9 +1,9 @@
-// Team alerts: new order / support request / price check (admin bell + email/SMS).
+// Team alerts: new order / support request (admin bell + email/SMS).
 // deliveries = what was sent to whom (filled in Step 10). Kept 90 days.
 import mongoose from 'mongoose';
 import { baseOptions, text } from '../../utils/schema.js';
 
-export const ALERT_TYPES = ['order', 'request', 'priceCheck'];
+export const ALERT_TYPES = ['order', 'request'];
 
 const deliverySchema = new mongoose.Schema(
   { channel: { type: String, enum: ['email', 'sms'], required: true }, to: text(120), status: { type: String, enum: ['queued', 'sent', 'failed'], default: 'queued' }, error: text(300), at: { type: Date, default: Date.now } },

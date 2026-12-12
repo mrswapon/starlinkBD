@@ -1,9 +1,9 @@
-// Team alert email + SMS: new order / support request / price check.
+// Team alert email + SMS: new order / support request.
 // The email links into the admin panel (secret path) — it only goes to the team
 // addresses in Admin → Alerts. The SMS has no link.
 const escape = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const LABEL = { order: 'New order', request: 'New support request', priceCheck: 'New price check' };
+const LABEL = { order: 'New order', request: 'New support request' };
 
 export function alertEmail({ type, title, detail, url }) {
   const label = LABEL[type] ?? 'New alert';

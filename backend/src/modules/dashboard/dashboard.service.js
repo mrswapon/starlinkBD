@@ -5,7 +5,6 @@ import { Order } from '../orders/order.model.js';
 import { Customer } from '../customers/customer.model.js';
 import { Product } from '../products/product.model.js';
 import { SupportRequest } from '../requests/supportRequest.model.js';
-import { PriceCheck } from '../requests/priceCheck.model.js';
 import { toAdminOrder } from '../orders/order.service.js';
 import { toRequestJson } from '../requests/request.service.js';
 import { dhakaParts, dhakaStart, DAY } from '../../utils/dhaka.js';
@@ -15,12 +14,11 @@ const sum = (list) => list.reduce((s, o) => s + o.total, 0);
 
 // Sidebar badges
 export async function getCounts() {
-  const [pendingOrders, support, leads] = await Promise.all([
+  const [pendingOrders, openRequests] = await Promise.all([
     Order.countDocuments({ status: 'pending' }),
     SupportRequest.countDocuments({ status: T({ $ne: 'resolved' }) }),
-    PriceCheck.countDocuments({ status: 'new' }),
   ]);
-  return { pendingOrders, openRequests: support + leads };
+  return { pendingOrders, openRequests };
 }
 
 export async function getDashboard() {

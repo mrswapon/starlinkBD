@@ -281,3 +281,4 @@ backend/src/                (full guide: backend/README.md)
 | D9 | Payment & delivery are arranged **by phone**; the system does not track payment or delivery steps | ✅ Decided (2026-12-01) |
 | D10 | Hosting for frontend + backend + MongoDB | ⏳ Suggested: one Singapore VPS (Nginx + PM2) + MongoDB Atlas + Cloudflare; client owns all accounts — see [deploy.md](deploy.md) |
 | D11 | Bangla language version of the user site | ⏳ Later |
+| D12 | Home "Get Started": address → plan screen (/start), address pre-fills checkout. The setup-price feature (/pricing page, price-check leads, Admin → Setup pricing, their APIs) was removed; old records stay in the database, unused | ✅ Decided (2026-12-12) |

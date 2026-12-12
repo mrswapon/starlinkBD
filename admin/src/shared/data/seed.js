@@ -1,8 +1,8 @@
 // Starting content of the website: categories, products, plans, stories, site
-// settings, setup pricing and alert settings.
+// settings and alert settings.
 //   • backend/src/seed/content.js is generated from this file (`npm run seed:sync`)
 //     and `npm run seed` puts it into a new database.
-//   • The website uses settings / pricing from here only as fallbacks while the
+//   • The website uses settings from here only as fallbacks while the
 //     API answer is loading.
 
 const T = '2026-12-01T00:00:00.000Z';
@@ -12,20 +12,7 @@ export const SEED = {
   alertSettings: {
     emails: [],
     phones: [],
-    events: { order: { email: true, sms: true }, request: { email: true, sms: false }, priceCheck: { email: true, sms: false } },
-  },
-
-  // Setup price shown on /pricing (Admin → Setup pricing). Amounts in ৳.
-  // Travel: travelInside when the address mentions insideArea (or insideAreaBn), else travelOutside.
-  pricing: {
-    kit: 47500,
-    installation: 3500,
-    travelInside: 0,
-    travelOutside: 1500,
-    insideArea: 'Dhaka',
-    insideAreaBn: 'ঢাকা',
-    note: 'Our team confirms the final price for your address when they call you.',
-    noteBn: 'আমাদের টিম কল করে আপনার ঠিকানার চূড়ান্ত দাম নিশ্চিত করবে।',
+    events: { order: { email: true, sms: true }, request: { email: true, sms: false } },
   },
 
   categories: [

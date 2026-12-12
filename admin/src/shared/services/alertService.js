@@ -1,7 +1,7 @@
 'use client';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Admin alerts — one per new order, support request or price check, created by
+// Admin alerts — one per new order or support request, created by
 // the server (backend.md §8.6). The admin bell + Admin → Alerts read them here.
 // Email / SMS sending to the recipients in the alert settings = Step 10.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -12,7 +12,6 @@ import { api, fetcher } from '@/shared/lib/api';
 export const ALERT_TYPES = {
   order: { label: 'New order', icon: 'cart' },
   request: { label: 'New support request', icon: 'inbox' },
-  priceCheck: { label: 'New price check', icon: 'money' },
 };
 
 const alertsKey = (limit) => `/admin/alerts?limit=${limit}`;
@@ -36,7 +35,7 @@ export async function markAlertsSeen() {
 }
 
 // ── alert settings (super admin) ─────────────────────────────────────────────
-const DEFAULT_SETTINGS = { emails: [], phones: [], events: { order: { email: true, sms: true }, request: { email: true, sms: false }, priceCheck: { email: true, sms: false } } };
+const DEFAULT_SETTINGS = { emails: [], phones: [], events: { order: { email: true, sms: true }, request: { email: true, sms: false } } };
 
 export function useAlertSettings() {
   const { data } = useSWR('/admin/alert-settings', fetcher);
