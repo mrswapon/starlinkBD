@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Design tokens from reference.md */
+@theme {
+  --color-bg: #0a1019;
+  --color-ink: #eef2f8;
+  --color-mute: #9aa8bd;
+  --color-card: #101926;
+  --color-line: #223249;
+  --color-acc: #f5b94a;
+  --color-accink: #1a1204;
+  --color-band: #0d1522;
+
+  --font-sans: var(--font-barlow), var(--font-bengali), "Segoe UI", Roboto, Arial, sans-serif;
+  --font-bn: var(--font-bengali), sans-serif;
+}
+
+:root {
+  /* One page edge for the whole website: navbar, home first screen, sections, footer.
+     Content is at most --page-max wide and centred; small screens keep --gutter. */
+  --page-max: 1680px;
+  --gutter: clamp(16px, 3.2vw, 56px);
+  color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* keep anchor targets clear of the fixed header */
+  scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
+}
+
+body {
+  line-height: 1.55;
+}
+
+/* Cart drawer */
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-["] { animation: none !important; }
+}
+
+/* Story viewer progress bar */
+@keyframes story-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-acc);
+  outline-offset: 2px;
+}
+
+/* Side padding that lines up with every other part of the page (--gutter, --page-max) */
+@utility page-x {
+  padding-inline: max(var(--gutter), calc((100% - var(--page-max)) / 2));
+}

@@ -24,8 +24,8 @@ One website on one domain with two sides:
 
 | Layer | Choice |
 |---|---|
-| Frontend | Next.js 16 (App Router) + Tailwind CSS 4, JavaScript, in `client/` |
-| Backend | Node.js + Express, in `server/` |
+| Frontend | Next.js 16 (App Router) + Tailwind CSS 4, JavaScript: website in `website/`, admin dashboard in `admin/` (two apps, since 2026-12-12) |
+| Backend | Node.js + Express, in `backend/` |
 | Database | MongoDB + Mongoose |
 | Auth | JWT in **httpOnly cookies** (access 15 min + refresh 7 days), role-based |
 | Uploads | Cloud storage (Cloudinary or S3; see §9). Never store files on the API server |
@@ -43,8 +43,8 @@ One website on one domain with two sides:
 
 ## 3. What is done — Phase 0 (user website frontend) ✅
 
-- [x] Project structure: `client/` (Next.js) + `server/` (skeleton only)
-- [x] Secret admin path via `src/proxy.js` (`/admin` → 404)
+- [x] Project structure: `client/` (Next.js) + `backend/` (skeleton only) — since 2026-12-12: `website/` + `admin/` + `backend/`
+- [x] Secret admin path (`/admin` → 404). Since 2026-12-12: the admin app uses `basePath: /<ADMIN_PATH>` and the website forwards that path to it (rewrites in `website/next.config.mjs`)
 - [x] Home: hero (night photo + address form), Plans, Stories (viewer), Support (form)
 - [x] Floating glass header: Shop · Plans · Stories · Support, cart icon, Sign in / user menu
 - [x] Auth pages: Sign in, Register, **Verify email (OTP)**, **Forgot password (email → OTP → new password)**, Profile
@@ -243,22 +243,25 @@ Work moves top to bottom. Each phase ends with: lint + build pass, browser test 
 ## 8. Folder plan (target)
 
 ```
-client/src/
-├── app/
-│   ├── (user)/ (auth)/            user website routes
-│   └── admin/                     served ONLY via /<ADMIN_PATH>
-│       ├── login/  forgot-password/  invite/[token]/
-│       └── (panel)/  page.js  products/  categories/  plans/  stories/
-│                     orders/  requests/  customers/  settings/  admins/  account/
-├── admin/        components/ (ui/, layout/, <module>/)  auth/  config/  context/
+website/src/                       the website (Next.js, port 3000)
+├── app/  (user)/ (auth)/          website routes
 ├── user/         components/  auth/  cart/  config/  assets/
-├── shared/       components/  lib/  services/  utils/
-└── proxy.js
+└── shared/       components/  lib/  services/  utils/  i18n/  (website copy)
 
-server/src/
-├── config/  middlewares/  utils/  seed/
-└── modules/  auth/ users/ products/ categories/ plans/ stories/
-              orders/ requests/ settings/ uploads/ admin/ audit/
+admin/src/                         the admin dashboard (Next.js, port 3001)
+├── app/                           served ONLY at /<ADMIN_PATH> (basePath); the website forwards it
+│   ├── (auth)/   login/  forgot-password/  invite/[token]/
+│   └── (panel)/  page.js  products/  categories/  plans/  stories/  orders/
+│                 requests/  customers/  settings/  admins/  account/ …
+├── admin/        components/ (ui/, layout/, <module>/)  auth/  config/  context/  i18n/
+└── shared/       components/  lib/  services/  utils/  i18n/  (admin copy)
+
+backend/src/                (full guide: backend/README.md)
+├── server.js  app.js  routes/  models/
+├── config/  middlewares/  services/  utils/  seed/  scripts/
+└── modules/  auth/ admin-auth/ admins/ customers/ categories/ products/ plans/ stories/
+              settings/ pricing/ orders/ requests/ notifications/ alerts/ dashboard/
+              audit/ uploads/ health/   (each: routes · controller · service · validation · model)
 ```
 
 ---

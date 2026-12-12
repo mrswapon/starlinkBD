@@ -131,7 +131,7 @@ Also: respects iPhone safe areas (`env(safe-area-inset-*)`).
 
 ## 5. Mapping to our project
 
-| Reference part | Where it goes in `client/src` |
+| Reference part | Where it goes in `website/src` |
 |---|---|
 | Colors / fonts | `app/globals.css` (Tailwind `@theme` tokens) + `next/font` (Barlow, Noto Sans Bengali) in `app/layout.js` |
 | Header | `user/components/Navbar.jsx` (transparent over hero, hamburger on mobile) |

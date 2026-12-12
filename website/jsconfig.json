@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@text": [
+        "./website-all-text.js"
+      ]
+    }
+  }
+}

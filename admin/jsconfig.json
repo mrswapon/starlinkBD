@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@text": [
+        "./admin-all-text.js"
+      ]
+    }
+  }
+}
