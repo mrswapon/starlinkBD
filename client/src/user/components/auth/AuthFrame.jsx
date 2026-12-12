@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import BrandMark from '@/shared/components/BrandMark';
+import wordmark from '@/shared/assets/wordmark.png';
 import { useT } from '@/shared/i18n/createI18n';
 import LanguageSwitch from '@/shared/components/LanguageSwitch';
 
@@ -20,7 +22,7 @@ export function AuthTopBar() {
   const t = useT();
   return (
     <div className="flex items-center justify-between gap-3">
-      <Link href="/" className="flex items-center gap-3 text-[1.25rem] font-bold tracking-[.38em]"><BrandMark size={34} className="shrink-0" />STARLINK</Link>
+      <Link href="/" aria-label="Starlink Bangladesh" className="flex items-center gap-3"><BrandMark size={34} className="shrink-0" /><Image src={wordmark} alt="" priority className="h-[38px] w-auto" /></Link>
       <div className="flex items-center gap-1">
         <LanguageSwitch />
         <Link href="/" className="text-sm whitespace-nowrap text-mute hover:text-ink">← {t('Back to home')}</Link>

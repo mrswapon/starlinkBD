@@ -18,7 +18,7 @@ const chevron = (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
 );
 
-// Headline revealed word by word, then a gold shimmer runs across it
+// Headline, last word in gold
 function Headline({ text }) {
   const words = text.split(/\s+/).filter(Boolean);
   return (
@@ -96,9 +96,9 @@ export default function ServiceCards() {
       <div className={styles.grid}>
         <div className={styles.intro}>
           <Orbits />
-          <p className={`${styles.eyebrow} ${styles.rise} ${styles.d1}`}>{t('Starlink Bangladesh')}</p>
+          <p className={styles.eyebrow}>{t('Starlink Bangladesh')}</p>
           {settings.heroHeadline && <Headline key={settings.heroHeadline} text={settings.heroHeadline} />}
-          <div className={`${styles.ornament} ${styles.rise} ${styles.d3}`} aria-hidden="true">
+          <div className={styles.ornament} aria-hidden="true">
             <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 0l5 5-5 5-5-5z" fill="currentColor" /></svg>
           </div>
         </div>

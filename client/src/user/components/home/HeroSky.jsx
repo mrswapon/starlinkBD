@@ -2,30 +2,22 @@ import styles from './heroSky.module.css';
 
 // Decorative pieces for the home first screen (all aria-hidden):
 //  - TwilightBackdrop: twilight sky with two glass-building edges rising into it
-//    and a "satellite train" (a line of softly twinkling satellites)
-//  - Orbits: gold orbit rings with a satellite circling, behind the headline
-// Motion is turned off for visitors who prefer reduced motion (heroSky.module.css).
+//    and a "satellite train" (a line of satellites)
+//  - Orbits: static gold orbit rings behind the headline
+// Only the satellite train moves; it is hidden for reduced-motion visitors.
 
-// 26 satellites on a gentle curve from the left building edge up to the top right.
-// Worked out once here (no randomness) so the server and browser draw the same dots.
-const TRAIN = Array.from({ length: 26 }, (_, i) => {
-  const t = i / 25;
-  return {
-    cx: Math.round((250 + 2130 * t + Math.sin(i * 2.3) * 16) * 10) / 10,
-    cy: Math.round((470 - 240 * t - Math.sin(t * 3) * 24) * 10) / 10,
-    delay: `${(i * 0.12).toFixed(2)}s`,
-  };
-});
+// Satellite train, like a metro rail: 20 dots close together in one straight line run
+// along a faint track (TRAIN_PATH) from the bottom-left up to the right, leave the
+// screen, and come round again. Dots share one timing, each a step behind the one ahead.
+const TRAIN_PATH = 'M -80 1250 L 2520 470';
+const TRAIN_DUR = 16; // seconds for the train to cross
+const TRAIN_GAP = 0.22; // seconds between two dots (the spacing of the cars)
+const TRAIN = Array.from({ length: 20 }, (_, i) => `-${(4 + i * TRAIN_GAP).toFixed(2)}s`);
 
 export function TwilightBackdrop() {
   return (
     <div className={styles.backdrop} aria-hidden="true">
       <svg viewBox="0 0 2422 1442" preserveAspectRatio="xMidYMax slice">
-        <g fill="#fff">
-          {TRAIN.map((d, i) => (
-            <circle key={i} cx={d.cx} cy={d.cy} r="7" className={styles.trainDot} style={{ animationDelay: d.delay }} />
-          ))}
-        </g>
         {/* glass building edges rising into the twilight sky */}
         <polygon points="0,560 900,1290 900,1442 0,1442" fill="#141f35" />
         <polygon points="2422,1130 820,1290 820,1442 2422,1442" fill="#1d2b46" />
@@ -37,7 +29,18 @@ export function TwilightBackdrop() {
         </g>
         <polyline points="0,560 900,1290" stroke="#4a5a85" strokeWidth="20" fill="none" />
         <polyline points="2422,1130 820,1290" stroke="#8da0c8" strokeWidth="14" fill="none" opacity=".75" />
+        {/* faint rail track + moving satellite train, bottom-left → top-right */}
+        <path d={TRAIN_PATH} stroke="#fff" strokeOpacity=".12" strokeWidth="2" strokeDasharray="10 14" fill="none" />
+        <g fill="#fff" className={styles.train}>
+          {TRAIN.map((begin, i) => (
+            <circle key={i} r="5" opacity="0">
+              <animateMotion dur={`${TRAIN_DUR}s`} begin={begin} repeatCount="indefinite" path={TRAIN_PATH} />
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.04;0.96;1" dur={`${TRAIN_DUR}s`} begin={begin} repeatCount="indefinite" />
+            </circle>
+          ))}
+        </g>
       </svg>
+
     </div>
   );
 }
@@ -48,24 +51,11 @@ export function Orbits() {
   const b = 'M 110 300 A 190 66 0 1 0 490 300 A 190 66 0 1 0 110 300';
   return (
     <svg className={styles.orbits} viewBox="0 0 600 600" aria-hidden="true">
-      <defs>
-        <radialGradient id="sat-glow">
-          <stop offset="0" stopColor="#fff6dd" />
-          <stop offset=".35" stopColor="#e9c27a" stopOpacity=".9" />
-          <stop offset="1" stopColor="#e9c27a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
       <g transform="rotate(-16 300 300)">
         <path d={a} className={styles.ring} />
-        <circle r="10" fill="url(#sat-glow)" className={styles.sat}>
-          <animateMotion dur="18s" repeatCount="indefinite" path={a} />
-        </circle>
       </g>
       <g transform="rotate(14 300 300)">
         <path d={b} className={`${styles.ring} ${styles.ringDim}`} />
-        <circle r="6" fill="url(#sat-glow)" className={styles.sat}>
-          <animateMotion dur="11s" repeatCount="indefinite" path={b} begin="-4s" />
-        </circle>
       </g>
     </svg>
   );

@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import BrandMark from '@/shared/components/BrandMark';
+import wordmark from '@/shared/assets/wordmark.png';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { userNav } from '@/user/config/nav';
@@ -52,10 +54,9 @@ export default function Navbar() {
         )}
       >
         <div className="flex h-[72px] items-center gap-6 page-x">
-          <Link href="/" className="flex shrink-0 items-center gap-3 text-[1.25rem] font-bold tracking-[.38em]">
+          <Link href="/" aria-label="Starlink Bangladesh" className="flex shrink-0 items-center gap-3">
             <BrandMark size={34} className="shrink-0" />
-            STARLINK
-            <span className="hidden font-bn text-[.85rem] tracking-normal opacity-85 min-[861px]:inline">বাংলাদেশ</span>
+            <Image src={wordmark} alt="" priority className="h-[38px] w-auto" />
           </Link>
 
           <nav aria-label={t('Main')} className="hidden flex-1 gap-1.5 min-[861px]:flex">
