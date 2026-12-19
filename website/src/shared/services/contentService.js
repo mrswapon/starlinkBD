@@ -199,6 +199,35 @@ export async function moveStory(id, dir) {
   await refresh('/admin/stories', '/stories');
 }
 
+// ── services (sold on the website home page; one photo each) ──────────────────
+export const MAX_SERVICE_IMAGES = 1;
+
+// Website: published services. Admin: { all: true } (drafts too)
+export function useServices({ all = false, lang } = {}) {
+  const api = useApi(all ? '/admin/services' : '/services');
+  const services = useMemo(
+    () => [...(api.data ?? [])].sort(bySort).map((s) => ({ ...localize(s, lang), nameEn: s.name, cover: s.images?.[0]?.url ?? null })),
+    [api.data, lang]
+  );
+  return { services, ready: api.ready, error: api.error };
+}
+
+export async function saveService(input) {
+  const saved = await save('/admin/services', input.id, input);
+  await refresh('/admin/services', '/services');
+  return saved;
+}
+
+export async function deleteService(id) {
+  await remove('/admin/services', id);
+  await refresh('/admin/services', '/services');
+}
+
+export async function moveService(id, dir) {
+  await move('/admin/services', id, dir);
+  await refresh('/admin/services', '/services');
+}
+
 // ── settings ─────────────────────────────────────────────────────────────────
 export async function saveSettings(input) {
   const saved = await api('/admin/settings', { method: 'PUT', body: input });

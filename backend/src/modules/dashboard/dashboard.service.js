@@ -99,7 +99,8 @@ export async function getEarnings(query) {
       revenue: sum(live),
       orders: live.length,
       plan: sum(live.filter((o) => o.kind === 'plan')),
-      shop: sum(live.filter((o) => o.kind !== 'plan')),
+      shop: sum(live.filter((o) => o.kind === 'shop')),
+      service: sum(live.filter((o) => o.kind === 'service')),
       cancelled: cancelled.length,
       cancelledAmount: sum(cancelled),
     };

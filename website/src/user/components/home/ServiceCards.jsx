@@ -127,11 +127,11 @@ export default function ServiceCards() {
                 <h2 className={styles.smallTitle}>{settings.anywhereTitle}</h2>
               </div>
               <Link
-                href="/start?service=anywhere"
-                aria-label={`${t('Choose Plan')}: ${settings.anywhereTitle || t(SERVICES.anywhere.label)}`}
+                href="/#services"
+                aria-label={`${t('Choose Services')}: ${settings.anywhereTitle || t(SERVICES.anywhere.label)}`}
                 className={styles.secondary}
               >
-                {t('Choose Plan')} {chevron}
+                {t('Choose Services')} {chevron}
               </Link>
             </div>
             <p className="max-w-md text-[clamp(1rem,1.15vw,1.15rem)] text-white/85">{settings.anywhereText}</p>

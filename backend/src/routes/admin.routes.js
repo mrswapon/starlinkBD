@@ -7,6 +7,7 @@ import { productAdminRoutes } from '../modules/products/product.admin.routes.js'
 import { categoryAdminRoutes } from '../modules/categories/category.admin.routes.js';
 import { planAdminRoutes } from '../modules/plans/plan.admin.routes.js';
 import { storyAdminRoutes } from '../modules/stories/story.admin.routes.js';
+import { serviceAdminRoutes } from '../modules/services/service.admin.routes.js';
 import { settingsAdminRoutes } from '../modules/settings/settings.admin.routes.js';
 import { orderAdminRoutes } from '../modules/orders/order.admin.routes.js';
 import { supportRequestAdminRoutes } from '../modules/requests/request.admin.routes.js';
@@ -25,6 +26,7 @@ adminRoutes.use('/products', productAdminRoutes);
 adminRoutes.use('/categories', categoryAdminRoutes);
 adminRoutes.use('/plans', planAdminRoutes);
 adminRoutes.use('/stories', storyAdminRoutes);
+adminRoutes.use('/services', serviceAdminRoutes);
 adminRoutes.use('/settings', settingsAdminRoutes);
 adminRoutes.use('/uploads', uploadAdminRoutes);
 

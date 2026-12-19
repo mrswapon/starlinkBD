@@ -133,7 +133,7 @@ export default function EarningsView() {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:flex">
-          <Select id="earn-kind" aria-label={t('Order type')} value={kind} onChange={(ev) => setKind(ev.target.value)} options={[{ value: 'all', label: t('All orders') }, { value: 'plan', label: t('Plan orders') }, { value: 'shop', label: t('Shop orders') }]} />
+          <Select id="earn-kind" aria-label={t('Order type')} value={kind} onChange={(ev) => setKind(ev.target.value)} options={[{ value: 'all', label: t('All orders') }, { value: 'plan', label: t('Plan orders') }, { value: 'shop', label: t('Shop orders') }, { value: 'service', label: t('Service orders') }]} />
           <Select id="earn-basis" aria-label={t('Which orders count')} value={basis} onChange={(ev) => setBasis(ev.target.value)} options={[{ value: 'live', label: t('All except cancelled') }, { value: 'completed', label: t('Completed only') }]} />
         </div>
       </div>
@@ -161,6 +161,7 @@ export default function EarningsView() {
                 <div><dt className="text-slate-500">{t('Orders')}</dt><dd className="font-semibold text-slate-900">{picked.orders}</dd></div>
                 <div><dt className="text-slate-500">{t('Plans')}</dt><dd className="font-semibold text-slate-900">{formatPrice(picked.plan)}</dd></div>
                 <div><dt className="text-slate-500">{t('Shop')}</dt><dd className="font-semibold text-slate-900">{formatPrice(picked.shop)}</dd></div>
+                <div><dt className="text-slate-500">{t('Services')}</dt><dd className="font-semibold text-slate-900">{formatPrice(picked.service ?? 0)}</dd></div>
                 <div><dt className="text-slate-500">{t('Cancelled')}</dt><dd className="font-semibold text-slate-900">{picked.cancelled}</dd></div>
               </dl>
               <button type="button" onClick={() => setDay(null)} className="ml-auto text-sm font-semibold text-slate-600 hover:text-slate-900 hover:underline">{t('Show whole month')}</button>
@@ -176,7 +177,7 @@ export default function EarningsView() {
             </Card>
 
             <Card title={t('Where it came from')} description={periodTitle}>
-              <Split plan={tot.plan} shop={tot.shop} t={t} />
+              <Split plan={tot.plan} shop={tot.shop} service={tot.service ?? 0} t={t} />
             </Card>
           </div>
 
@@ -190,6 +191,7 @@ export default function EarningsView() {
                     <th className="px-5 py-3 text-right">{t('Orders')}</th>
                     <th className="px-5 py-3 text-right">{t('Plans')}</th>
                     <th className="px-5 py-3 text-right">{t('Shop')}</th>
+                    <th className="px-5 py-3 text-right">{t('Services')}</th>
                     <th className="px-5 py-3 text-right">{t('Cancelled')}</th>
                     <th className="px-5 py-3 text-right">{t('Revenue')}</th>
                   </tr>
@@ -212,6 +214,7 @@ export default function EarningsView() {
                         <td className="px-5 py-3 text-right">{r.orders}</td>
                         <td className="px-5 py-3 text-right whitespace-nowrap">{r.plan ? formatPrice(r.plan) : '—'}</td>
                         <td className="px-5 py-3 text-right whitespace-nowrap">{r.shop ? formatPrice(r.shop) : '—'}</td>
+                        <td className="px-5 py-3 text-right whitespace-nowrap">{r.service ? formatPrice(r.service) : '—'}</td>
                         <td className="px-5 py-3 text-right">{r.cancelled || '—'}</td>
                         <td className="px-5 py-3 text-right font-semibold whitespace-nowrap text-slate-900">{formatPrice(r.revenue)}</td>
                       </tr>
@@ -224,6 +227,7 @@ export default function EarningsView() {
                     <td className="px-5 py-3 text-right">{tot.orders}</td>
                     <td className="px-5 py-3 text-right whitespace-nowrap">{formatPrice(tot.plan)}</td>
                     <td className="px-5 py-3 text-right whitespace-nowrap">{formatPrice(tot.shop)}</td>
+                    <td className="px-5 py-3 text-right whitespace-nowrap">{formatPrice(tot.service ?? 0)}</td>
                     <td className="px-5 py-3 text-right">{tot.cancelled}</td>
                     <td className="px-5 py-3 text-right whitespace-nowrap text-amber-700">{formatPrice(tot.revenue)}</td>
                   </tr>
@@ -253,13 +257,14 @@ function Stat({ label, value, change, vs, sub, strong, t }) {
   );
 }
 
-// Plans vs shop: one bar split in two + amounts (text, not color alone)
-function Split({ plan, shop, t }) {
-  const total = plan + shop;
+// Plans vs shop vs services: one bar split + amounts (text, not color alone)
+function Split({ plan, shop, service, t }) {
+  const total = plan + shop + service;
   const pct = (v) => (total ? Math.round((v / total) * 100) : 0);
   const items = [
     { key: 'plan', label: t('Plan orders'), value: plan, color: 'bg-amber-600' },
     { key: 'shop', label: t('Shop orders'), value: shop, color: 'bg-slate-700' },
+    { key: 'service', label: t('Service orders'), value: service, color: 'bg-sky-600' },
   ];
   if (!total) return <p className="text-sm text-slate-500">{t('No earnings in this period.')}</p>;
   return (

@@ -7,6 +7,7 @@ import { Order } from './order.model.js';
 import { nextSeq } from './counter.model.js';
 import { Product } from '../products/product.model.js';
 import { Plan } from '../plans/plan.model.js';
+import { Service } from '../services/service.model.js';
 import { Settings } from '../settings/settings.model.js';
 import { Customer } from '../customers/customer.model.js';
 import { parseContactAndAddress, orderError as fail, NEXT_STATUS } from './order.validation.js';
@@ -16,9 +17,9 @@ import { createAlert, notifyCustomer } from '../../services/notify.js';
 
 const clean = (v, max = 1000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-// body: { kind: 'plan' | 'shop', service, planId, cart: [{ slug, qty }], contact, address }
+// body: { kind: 'plan' | 'shop' | 'service', service, planId, serviceId, cart: [{ slug, qty }], contact, address }
 export async function placeOrder(customer, body) {
-  const kind = body.kind === 'plan' ? 'plan' : 'shop';
+  const kind = body.kind === 'plan' ? 'plan' : body.kind === 'service' ? 'service' : 'shop';
   const { email, name, phone, shippingAddress } = parseContactAndAddress(body.contact, body.address);
   const settings = (await Settings.findById('site')) ?? new Settings();
 
@@ -34,6 +35,10 @@ export async function placeOrder(customer, body) {
         if (!plan) throw fail('This plan is no longer available. Please choose another one.');
         items = [{ product: null, slug: '', name: `${plan.title} — Starlink kit`, price: plan.hardwareUpfront ?? 0, qty: 1 }];
         monthly = { plan: plan.title, service: plan.price, kit: plan.kitMonthly ?? 0, period: plan.billingPeriod };
+      } else if (kind === 'service') {
+        const svc = isId(body.serviceId) ? await Service.findOne({ _id: body.serviceId, status: 'published' }).session(session) : null;
+        if (!svc) throw fail('This service is no longer available. Please choose another one.');
+        items = [{ product: null, slug: '', name: svc.name, price: svc.price, qty: 1 }];
       } else {
         const lines = Array.isArray(body.cart) ? body.cart.slice(0, 50) : [];
         if (!lines.length) throw fail('Your cart is empty.');
@@ -49,13 +54,13 @@ export async function placeOrder(customer, body) {
       }
 
       const subtotal = items.reduce((sum, it) => sum + it.price * it.qty, 0);
-      const deliveryFee = settings.shippingFee ?? 0;
+      const deliveryFee = kind === 'service' ? 0 : (settings.shippingFee ?? 0); // services have no shipping
       const seq = await nextSeq('order', session);
       [order] = await Order.create(
         [{
           orderNo: `SB-${seq}`,
           kind,
-          service: kind === 'plan' ? clean(body.service, 20) : '',
+          service: kind === 'plan' ? clean(body.service, 20) : '', // 'home' | 'anywhere' (plan orders)
           customer: customer._id,
           customerName: name,
           email,

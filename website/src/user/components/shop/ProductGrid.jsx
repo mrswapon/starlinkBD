@@ -2,12 +2,9 @@
 
 import { useMemo, useRef, useState } from 'react';
 import ProductCard from './ProductCard';
-import Pagination from '@/user/components/ui/Pagination';
 import { useProducts, useCategories } from '@/shared/services/contentService';
 import { cn } from '@/shared/utils/cn';
 import { useI18n } from '@/shared/i18n/createI18n';
-
-const PAGE_SIZE = 12;
 
 const SORTS = {
   featured: { label: 'Featured', fn: (a, b) => Number(!!b.featured) - Number(!!a.featured) || a.sortOrder - b.sortOrder },
@@ -22,8 +19,8 @@ export default function ProductGrid() {
   const { categories } = useCategories({ lang });
   const [category, setCategory] = useState('all');
   const [sort, setSort] = useState('featured');
-  const [page, setPage] = useState(1);
   const topRef = useRef(null);
+  const rowRef = useRef(null);
 
   // Only show categories that have products
   const chips = useMemo(
@@ -35,13 +32,10 @@ export default function ProductGrid() {
     () => products.filter((p) => category === 'all' || p.categoryId === category).sort(SORTS[sort].fn),
     [products, category, sort]
   );
-  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const current = Math.min(page, pageCount);
-  const pageItems = visible.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-
-  function goTo(p) {
-    setPage(p);
-    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Arrow buttons move the row by one full "page" of cards
+  function scrollRow(dir) {
+    const el = rowRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth, behavior: 'smooth' });
   }
 
   return (
@@ -53,7 +47,7 @@ export default function ProductGrid() {
               key={c.id}
               role="tab"
               aria-selected={category === c.id}
-              onClick={() => { setCategory(c.id); setPage(1); }}
+              onClick={() => { setCategory(c.id); }}
               className={cn(
                 'shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors',
                 category === c.id ? 'border-acc bg-acc text-accink' : 'border-line bg-card hover:border-white/30'
@@ -69,7 +63,7 @@ export default function ProductGrid() {
           <span className="relative">
             <select
               value={sort}
-              onChange={(e) => { setSort(e.target.value); setPage(1); }}
+              onChange={(e) => { setSort(e.target.value); }}
               className="appearance-none rounded-lg border border-line bg-card py-2 pr-9 pl-3 text-ink focus:border-acc focus:outline-none"
             >
               {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{t(s.label)}</option>)}
@@ -82,16 +76,39 @@ export default function ProductGrid() {
       <p className="mb-4 text-sm text-mute" aria-live="polite">{t(visible.length === 1 ? '{n} product' : '{n} products', { n: visible.length })}</p>
 
       {visible.length ? (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {pageItems.map((p) => (
-            <li key={p.id}><ProductCard product={p} /></li>
-          ))}
-        </ul>
+        <div className="relative">
+          <ul
+            ref={rowRef}
+            aria-label={t('Products')}
+            className="-mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {visible.map((p) => (
+              <li key={p.id} className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)]">
+                <ProductCard product={p} />
+              </li>
+            ))}
+          </ul>
+          {visible.length > 1 && (
+            <div className="mt-2 flex justify-end gap-2">
+              {[-1, 1].map((dir) => (
+                <button
+                  key={dir}
+                  type="button"
+                  onClick={() => scrollRow(dir)}
+                  aria-label={t(dir < 0 ? 'Previous' : 'Next')}
+                  className="grid h-10 w-10 place-items-center rounded-full border border-line bg-card transition-colors hover:border-acc/60 hover:text-acc"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={dir < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} />
+                  </svg>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       ) : (
         <p className="rounded-2xl border border-line bg-card p-10 text-center text-mute">{t('No products here yet.')}</p>
       )}
-
-      <Pagination page={current} pageSize={PAGE_SIZE} total={visible.length} onPageChange={goTo} />
     </>
   );
 }

@@ -863,6 +863,34 @@ const TEXT = {
 
   // ── more texts used in admin/components/layout/ (no Bangla yet) ──
   "Alert": { en: "Alert", bn: "" },
+
+  // ── Services manager + earnings by service ──
+  "Services": { en: "Services", bn: "সেবাসমূহ" },
+  "Services customers can order on the home page, e.g. Instant Starlink Setup.": { en: "Services customers can order on the home page, e.g. Instant Starlink Setup.", bn: "হোম পেজে গ্রাহকরা যেসব সেবা অর্ডার করতে পারেন, যেমন ইনস্ট্যান্ট স্টারলিংক সেটআপ।" },
+  "Add service": { en: "Add service", bn: "সেবা যোগ করুন" },
+  "No services yet": { en: "No services yet", bn: "এখনো কোনো সেবা নেই" },
+  "The Services section is hidden on the website until you add one.": { en: "The Services section is hidden on the website until you add one.", bn: "আপনি একটি সেবা যোগ না করা পর্যন্ত ওয়েবসাইটে সেবাসমূহ অংশটি লুকানো থাকবে।" },
+  "Edit service {name}": { en: "Edit service {name}", bn: "{name} সেবা সম্পাদনা করুন" },
+  "Delete service {name}": { en: "Delete service {name}", bn: "{name} সেবা মুছুন" },
+  "Delete service": { en: "Delete service", bn: "সেবা মুছুন" },
+  "Service deleted": { en: "Service deleted", bn: "সেবা মুছে ফেলা হয়েছে" },
+  "Enter a service name.": { en: "Enter a service name.", bn: "সেবার নাম লিখুন।" },
+  "Enter a price in whole taka, e.g. 5000.": { en: "Enter a price in whole taka, e.g. 5000.", bn: "পূর্ণ টাকায় দাম লিখুন, যেমন 5000।" },
+  "Service updated": { en: "Service updated", bn: "সেবা আপডেট হয়েছে" },
+  "Service added": { en: "Service added", bn: "সেবা যোগ হয়েছে" },
+  "Edit service": { en: "Edit service", bn: "সেবা সম্পাদনা" },
+  "Photo": { en: "Photo", bn: "ছবি" },
+  "One photo (landscape works best). JPG, PNG or WebP.": { en: "One photo (landscape works best). JPG, PNG or WebP.", bn: "একটি ছবি (আড়াআড়ি ছবি সবচেয়ে ভালো)। JPG, PNG বা WebP।" },
+  "Service name": { en: "Service name", bn: "সেবার নাম" },
+  "e.g. Instant Starlink Setup": { en: "e.g. Instant Starlink Setup", bn: "যেমন ইনস্ট্যান্ট স্টারলিংক সেটআপ" },
+  "Short description (optional)": { en: "Short description (optional)", bn: "সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)" },
+  "{count}/100 · Shown on the card.": { en: "{count}/100 · Shown on the card.", bn: "{count}/১০০ · কার্ডে দেখানো হবে।" },
+  "Service name in Bangla": { en: "Service name in Bangla", bn: "বাংলায় সেবার নাম" },
+  "{count}/100 · Empty = English is shown.": { en: "{count}/100 · Empty = English is shown.", bn: "{count}/১০০ · খালি থাকলে ইংরেজি দেখানো হবে।" },
+  "Story cards on the home page. Each story has one photo.": { en: "Story cards on the home page. Each story has one photo.", bn: "হোম পেজের গল্পের কার্ড। প্রতিটি গল্পে একটি ছবি থাকে।" },
+  "One square photo (e.g. 1080×1080). JPG, PNG or WebP.": { en: "One square photo (e.g. 1080×1080). JPG, PNG or WebP.", bn: "একটি চৌকো ছবি (যেমন ১০৮০×১০৮০)। JPG, PNG বা WebP।" },
+  "Add image": { en: "Add image", bn: "ছবি যোগ করুন" },
+  "Service orders": { en: "Service orders", bn: "সেবার অর্ডার" },
 };
 
 export default TEXT;

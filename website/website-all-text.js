@@ -88,6 +88,7 @@ const TEXT = {
   // ── website home page: service cards, plans, stories, support ──
   "Choose your Starlink service": { en: "Choose your Starlink service", bn: "আপনার স্টারলিংক সেবা বেছে নিন" },
   "Start": { en: "Start", bn: "শুরু করুন" },
+  "Choose Services": { en: "Choose Services", bn: "সেবা বেছে নিন" },
   "Choose Plan": { en: "Choose Plan", bn: "প্ল্যান বেছে নিন" },
   "Get Started": { en: "Get Started", bn: "শুরু করুন" },
   "Enter your address to see the pricing": { en: "Enter your address to see the pricing", bn: "দাম দেখতে আপনার ঠিকানা লিখুন" },
@@ -420,6 +421,16 @@ const TEXT = {
   // ── more texts used in user/config/ (no Bangla yet) ──
   "Home internet at a fixed address": { en: "Home internet at a fixed address", bn: "" },
   "Travel, camping, boats and more": { en: "Travel, camping, boats and more", bn: "" },
+
+  // ── Services section + service order ──
+  "Services": { en: "Services", bn: "সেবাসমূহ" },
+  "Choose Service": { en: "Choose Service", bn: "সেবা বেছে নিন" },
+  "Order {name}": { en: "Order {name}", bn: "{name} অর্ডার করুন" },
+  "Book now": { en: "Book now", bn: "এখনই বুক করুন" },
+  "Service not found": { en: "Service not found", bn: "সেবাটি পাওয়া যায়নি" },
+  "This service is not available. Please choose another one.": { en: "This service is not available. Please choose another one.", bn: "এই সেবাটি এখন পাওয়া যাচ্ছে না। অনুগ্রহ করে অন্য একটি বেছে নিন।" },
+  "Choose a service": { en: "Choose a service", bn: "একটি সেবা বেছে নিন" },
+  "Products": { en: "Products", bn: "পণ্যসমূহ" },
 };
 
 export default TEXT;

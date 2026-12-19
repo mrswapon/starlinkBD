@@ -7,6 +7,7 @@ import { categoryRoutes } from '../modules/categories/category.routes.js';
 import { productRoutes } from '../modules/products/product.routes.js';
 import { planRoutes } from '../modules/plans/plan.routes.js';
 import { storyRoutes } from '../modules/stories/story.routes.js';
+import { serviceRoutes } from '../modules/services/service.routes.js';
 import { settingsRoutes } from '../modules/settings/settings.routes.js';
 import { orderRoutes } from '../modules/orders/order.routes.js';
 import { supportRequestRoutes } from '../modules/requests/request.routes.js';
@@ -24,6 +25,7 @@ router.use('/categories', categoryRoutes);
 router.use('/products', productRoutes);
 router.use('/plans', planRoutes);
 router.use('/stories', storyRoutes);
+router.use('/services', serviceRoutes);
 router.use('/settings', settingsRoutes); // /settings/public
 router.use('/orders', orderRoutes);
 router.use('/support-requests', supportRequestRoutes);

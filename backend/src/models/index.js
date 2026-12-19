@@ -7,6 +7,7 @@ export { Category } from '../modules/categories/category.model.js';
 export { Product } from '../modules/products/product.model.js';
 export { Plan } from '../modules/plans/plan.model.js';
 export { Story } from '../modules/stories/story.model.js';
+export { Service } from '../modules/services/service.model.js';
 export { Settings } from '../modules/settings/settings.model.js';
 export { Order } from '../modules/orders/order.model.js';
 export { Counter } from '../modules/orders/counter.model.js';

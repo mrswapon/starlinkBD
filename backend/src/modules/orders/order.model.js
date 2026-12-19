@@ -1,4 +1,4 @@
-// Orders from the website (plan from the Start flow, or the shop cart).
+// Orders from the website (plan from the Start flow, the shop cart, or a service).
 // Items and prices are SNAPSHOTS taken by the server when the order is placed.
 // Orders are handled by phone: pending → confirmed → completed, or cancelled (+ reason).
 import mongoose from 'mongoose';
@@ -30,7 +30,7 @@ const historySchema = new mongoose.Schema(
 const schema = new mongoose.Schema(
   {
     orderNo: { type: String, required: true, unique: true }, // SB-1001…
-    kind: { type: String, enum: ['plan', 'shop'], required: true },
+    kind: { type: String, enum: ['plan', 'shop', 'service'], required: true },
     service: text(20), // 'home' | 'anywhere' for plan orders
     customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true },
     customerName: text(80, { required: true }),

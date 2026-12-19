@@ -155,11 +155,11 @@ export async function submitSupportRequest({ name, phone, location, plan, messag
 }
 
 // Checkout → POST /api/v1/orders. The server reads prices, fees and stock itself.
-// kind 'plan': { planId, service }  ·  kind 'shop': { cart: [{ slug, qty }] }
-export async function placeOrder({ kind, service = '', planId = '', cart = [], contact, address }) {
+// kind 'plan': { planId, service }  ·  kind 'shop': { cart: [{ slug, qty }] }  ·  kind 'service': { serviceId }
+export async function placeOrder({ kind, service = '', planId = '', serviceId = '', cart = [], contact, address }) {
   const res = await api('/orders', {
     method: 'POST',
-    body: { kind, service, planId, cart: cart.map((l) => ({ slug: l.slug, qty: l.qty })), contact, address },
+    body: { kind, service, planId, serviceId, cart: cart.map((l) => ({ slug: l.slug, qty: l.qty })), contact, address },
   });
   await refresh('/orders/mine', '/notifications', '/products');
   return { orderNo: res.orderNo, total: res.total };

@@ -9,7 +9,8 @@ const clean = (v, max = 1000) => (typeof v === 'string' ? v.trim().slice(0, max)
 // POST /orders — the website may send extra display fields; only these are used
 export const orderBody = z
   .object({
-    kind: z.enum(['plan', 'shop']),
+    kind: z.enum(['plan', 'shop', 'service']),
+    serviceId: str(40),
     service: str(20),
     planId: str(40),
     cart: z.array(z.object({ slug: z.string().max(80), qty: z.coerce.number().int().min(1).max(10) }).strip()).max(50).optional(),

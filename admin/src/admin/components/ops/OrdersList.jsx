@@ -49,6 +49,7 @@ export default function OrdersList() {
           <span className="font-semibold text-slate-900">{o.orderNo}</span>
           {o.kind === 'plan' && <Badge tone="blue">{t('Plan')}</Badge>}
           {o.kind === 'shop' && <Badge tone="gray">{t('Shop')}</Badge>}
+          {o.kind === 'service' && <Badge tone="amber">{t('Service')}</Badge>}
           <span className="text-slate-500 md:hidden">· {o.customerName}</span>
         </span>
       ),
