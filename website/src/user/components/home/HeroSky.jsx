@@ -8,10 +8,10 @@ import styles from './heroSky.module.css';
 // Satellite train, like a metro rail: 20 dots close together in one straight line run
 // along TRAIN_PATH from the bottom-left up to the right, leave the
 // screen, and come round again. Dots share one timing, each a step behind the one ahead.
-const TRAIN_PATH = 'M -80 1000 L 2520 220';
-const TRAIN_DUR = 16; // seconds for the train to cross
+const TRAIN_PATH = 'M 441 844 L 2520 220'; // starts at the marked point beside the headline
+const TRAIN_DUR = 13.4; // seconds for the train to cross (same speed as before)
 const TRAIN_GAP = 0.22; // seconds between two dots (the spacing of the cars)
-const TRAIN = Array.from({ length: 20 }, (_, i) => `-${(4 + i * TRAIN_GAP).toFixed(2)}s`);
+const TRAIN = Array.from({ length: 20 }, (_, i) => `${(i * TRAIN_GAP).toFixed(2)}s`);
 
 export function TwilightBackdrop() {
   return (
