@@ -181,7 +181,7 @@ export async function movePlan(id, dir) {
 }
 
 // ── stories ──────────────────────────────────────────────────────────────────
-export const MAX_STORY_IMAGES = 10;
+export const MAX_STORY_IMAGES = 1; // one photo per story
 
 export async function saveStory(input) {
   const saved = await save('/admin/stories', input.id, input);

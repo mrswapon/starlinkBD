@@ -37,7 +37,7 @@ function useDropzone(onFiles) {
 // Several images (products). First image = cover. images: [{ url, alt }]
 // tall: 9:16 tiles (stories) instead of squares. maxSize: longest side in px after resizing.
 // folder: where the files go on Cloudinary ('products' | 'stories')
-export function MultiImageUploader({ label, images, onChange, max = 8, error, onError, tall = false, maxSize = 1400, hint, coverLabel, folder = 'products' }) {
+export function MultiImageUploader({ label, images, onChange, max = 8, error, onError, tall = false, maxSize = 1400, hint, coverLabel, folder = 'products', multiple = true }) {
   const t = useT();
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -102,13 +102,13 @@ export function MultiImageUploader({ label, images, onChange, max = 8, error, on
               )}
             >
               {busy ? <Spinner className="h-5 w-5" /> : <Icon name="plus" size={22} />}
-              <span className="font-medium">{busy ? t('Adding…') : t('Add images')}</span>
+              <span className="font-medium">{busy ? t('Adding…') : multiple ? t('Add images') : t('Add image')}</span>
               <span className="text-xs">{t('or drop here')}</span>
             </button>
           </li>
         )}
       </ul>
-      <input ref={input} type="file" accept={ACCEPTED.join(',')} multiple hidden onChange={(e) => { addFiles([...e.target.files]); e.target.value = ''; }} />
+      <input ref={input} type="file" accept={ACCEPTED.join(',')} multiple={multiple} hidden onChange={(e) => { addFiles([...e.target.files].slice(0, multiple ? undefined : 1)); e.target.value = ''; }} />
       <p className="mt-1.5 text-sm text-slate-500">
         {hint ?? t('JPG, PNG or WebP, up to {mb} MB each, max {max}. The first image is the cover. Square images look best.', { mb: MAX_FILE_MB, max })}
       </p>
