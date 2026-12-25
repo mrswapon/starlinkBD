@@ -17,7 +17,7 @@ export default function Plans() {
 
   return (
     <Section id="plans" band title={settings.plansTitle} lead={settings.plansLead}>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))] gap-5">
         {plans.map((plan) => (
           <div
             key={plan.id}
@@ -50,19 +50,19 @@ export default function Plans() {
             </div>
 
             {/* right: photo, the full height of the card */}
-            <div className="relative w-[38%] max-w-[190px] min-w-[104px] shrink-0 self-stretch overflow-hidden rounded-r-[11px] bg-card">
+            <div className="relative w-[46%] max-w-[240px] min-w-[132px] shrink-0 self-stretch overflow-hidden rounded-r-[11px] bg-card">
               {plan.cover ? (
                 <Image
                   src={plan.cover}
                   alt=""
                   fill
-                  sizes="190px"
+                  sizes="240px"
                   unoptimized={plan.cover.startsWith('data:')}
                   className="object-cover"
                 />
               ) : (
                 <div aria-hidden="true" className="absolute inset-0 grid place-items-center" style={{ background: 'radial-gradient(120% 90% at 70% 10%, #2f4d7a 0%, #16263f 55%, #0d1522 100%)' }}>
-                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="text-acc/80">
+                  <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className="text-acc/80">
                     <path d="M4 10a8 8 0 0 1 8-8" /><path d="M4 14a12 12 0 0 1 12-12" opacity=".5" />
                     <path d="M10.5 10.5l8 8" /><circle cx="9" cy="9" r="2.5" /><path d="M13 21l-3-3" /><path d="M17 21h-8" />
                   </svg>
