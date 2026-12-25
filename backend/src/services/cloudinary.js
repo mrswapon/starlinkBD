@@ -6,7 +6,7 @@ import { config } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 
-export const UPLOAD_FOLDERS = ['products', 'stories', 'services'];
+export const UPLOAD_FOLDERS = ['products', 'stories', 'services', 'plans'];
 export const ALLOWED_FORMATS = 'jpg,png,webp';
 // uploads go to <CLOUDINARY_FOLDER>/<products|stories>/… (default starlinkbd)
 const ROOT = config.cloudinary.folder;

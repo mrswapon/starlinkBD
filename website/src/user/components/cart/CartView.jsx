@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import CartLines from './CartLines';
 import CartEmpty from './CartEmpty';
+import { useAuth, gateHref } from '@/user/auth/useAuth';
 import { useCart, clearCart } from '@/user/cart/cartStore';
 import { formatPrice } from '@/shared/utils/format';
 import { useT } from '@/shared/i18n/createI18n';
@@ -11,6 +12,7 @@ import { useT } from '@/shared/i18n/createI18n';
 export default function CartView() {
   const { ready, lines, count, subtotal } = useCart();
   const t = useT();
+  const { status } = useAuth();
 
   if (!ready) return <div className="h-64 animate-pulse rounded-2xl bg-card" aria-label={t('Loading cart')} />;
   if (!lines.length) return <div className="rounded-2xl border border-line bg-card"><CartEmpty /></div>;
@@ -41,7 +43,7 @@ export default function CartView() {
         {blocked ? (
           <p className="rounded-lg bg-red-400/10 p-3 text-sm text-red-300">{t('Remove out-of-stock items to continue.')}</p>
         ) : (
-          <Link href="/checkout" className="block rounded-lg bg-acc p-4 text-center font-bold text-accink hover:brightness-[.94]">
+          <Link href={gateHref(status, '/checkout')} className="block rounded-lg bg-acc p-4 text-center font-bold text-accink hover:brightness-[.94]">
             {t('Proceed to checkout')}
           </Link>
         )}

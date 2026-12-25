@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import OrderFaq from './OrderFaq';
 import Paragraphs from '@/user/components/ui/Paragraphs';
 import { usePlans, useSettings } from '@/shared/services/contentService';
+import { useAuth, gateHref } from '@/user/auth/useAuth';
 import { orderDraft } from '@/user/setup/setupDraft';
 import { SERVICES } from '@/user/config/setup';
 import { formatPrice } from '@/shared/utils/format';
@@ -34,6 +35,7 @@ export default function OrderPlanPage() {
   const { settings } = useSettings({ lang });
   const draft = orderDraft.useValue();
   const service = SERVICES[params.get('service')] ? params.get('service') : draft?.service || 'home';
+  const { status } = useAuth();
   const [picked, setPicked] = useState(null);
   const [showBreakdown, setShowBreakdown] = useState(false);
 
@@ -43,7 +45,7 @@ export default function OrderPlanPage() {
 
   function checkout() {
     orderDraft.save({ service, planId: plan.id });
-    router.push('/start/checkout');
+    router.push(gateHref(status, '/start/checkout')); // guests sign in first, then land on checkout
   }
 
   return (

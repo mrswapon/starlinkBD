@@ -47,6 +47,11 @@ export function safeNext(fallback = '/') {
   return next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
 }
 
+// Where an order button should go: signed-in visitors go straight to `target`,
+// guests sign in first and come back to `target`. (While the session is still
+// loading the checkout form asks for sign-in itself, so `target` is safe.)
+export const gateHref = (status, target) => (status === 'guest' ? `/login?next=${encodeURIComponent(target)}` : target);
+
 // Keep ?next= when moving between auth pages
 export function withNext(path) {
   if (typeof window === 'undefined') return path;

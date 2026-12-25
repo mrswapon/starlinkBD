@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Section from '@/user/components/ui/Section';
 import { useServices } from '@/shared/services/contentService';
+import { useAuth, gateHref } from '@/user/auth/useAuth';
 import { formatPrice } from '@/shared/utils/format';
 import { useI18n } from '@/shared/i18n/createI18n';
 
@@ -13,6 +14,7 @@ import { useI18n } from '@/shared/i18n/createI18n';
 export default function Services() {
   const { lang, t } = useI18n();
   const { services } = useServices({ lang });
+  const { status } = useAuth();
   const rowRef = useRef(null);
   if (!services.length) return null;
 
@@ -32,7 +34,7 @@ export default function Services() {
         {services.map((s, i) => (
           <li key={s.id} className="w-[72%] shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)]">
             <Link
-              href={`/services/${s.id}`}
+              href={gateHref(status, `/services/${s.id}`)}
               aria-label={t('Order {name}', { name: s.name })}
               className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-md shadow-black/20 ring-1 ring-white/5 transition duration-300 hover:-translate-y-1 hover:border-acc/60 hover:shadow-xl hover:shadow-black/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-acc"
             >

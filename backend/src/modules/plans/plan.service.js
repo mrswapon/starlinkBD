@@ -2,6 +2,7 @@
 import { Plan } from './plan.model.js';
 import { parsePlanForm } from './plan.validation.js';
 import { nextSortOrder, moveItem, findOr404 } from '../../utils/content.js';
+import { destroyImages, removedImages } from '../../services/cloudinary.js';
 
 const ORDER = { sortOrder: 1, createdAt: 1 };
 
@@ -21,14 +22,18 @@ export async function createPlan(body) {
 
 export async function updatePlan(id, body) {
   const doc = await findOr404(Plan, id);
-  doc.set(parsePlanForm(body));
+  const before = doc.images.map((i) => i.toObject());
+  const data = parsePlanForm(body);
+  doc.set(data);
   await doc.save();
+  destroyImages(removedImages(before, data.images)); // after the database change
   return doc;
 }
 
 export async function deletePlan(id) {
   const doc = await findOr404(Plan, id);
   await doc.deleteOne();
+  destroyImages(doc.images.map((i) => i.publicId));
   return doc;
 }
 

@@ -149,3 +149,27 @@ describe('services — ordering', () => {
     expect((await admin.get('/api/v1/admin/earnings?view=day&kind=shop')).body.data.totals.revenue).toBe(0);
   });
 });
+
+describe('plans — one photo on the card', () => {
+  const planImg = (n) => ({ url: `https://res.cloudinary.com/testcloud/image/upload/v1/starlinkbd/plans/pic${n}.jpg`, publicId: `starlinkbd/plans/pic${n}`, alt: '' });
+
+  it('saves one photo, shows it on the public plan, refuses two or one from another folder', async () => {
+    await M.Plan.deleteMany({});
+    const ok = await admin.post('/api/v1/admin/plans').send({ title: 'Home', price: 4500, images: [planImg(1)] });
+    expect(ok.status).toBe(201);
+    expect(ok.body.data.images).toHaveLength(1);
+    const pub = (await request(app).get('/api/v1/plans')).body.data;
+    expect(pub[0].images[0].url).toContain('/plans/pic1');
+
+    expect((await admin.post('/api/v1/admin/plans').send({ title: 'Two', price: 1, images: [planImg(1), planImg(2)] })).status).toBe(400);
+    const wrong = { url: 'https://res.cloudinary.com/testcloud/image/upload/v1/starlinkbd/products/p.jpg', publicId: 'starlinkbd/products/p', alt: '' };
+    expect((await admin.post('/api/v1/admin/plans').send({ title: 'Wrong', price: 1, images: [wrong] })).status).toBe(400);
+  });
+
+  it('a plan without a photo still saves (the website shows a placeholder)', async () => {
+    await M.Plan.deleteMany({});
+    const res = await admin.post('/api/v1/admin/plans').send({ title: 'Business', price: 9900 });
+    expect(res.status).toBe(201);
+    expect(res.body.data.images).toEqual([]);
+  });
+});

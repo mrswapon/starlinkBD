@@ -86,7 +86,8 @@ export function useProductById(id) {
 }
 
 // Plans saved before hardware pricing existed: no hardware cost, no kit fee
-export const withPlanDefaults = (p) => ({ hardwareUpfront: 0, kitMonthly: 0, ...p });
+export const withPlanDefaults = (p) => ({ hardwareUpfront: 0, kitMonthly: 0, ...p, images: p.images ?? [], cover: p.images?.[0]?.url ?? null });
+export const MAX_PLAN_IMAGES = 1; // one photo per plan
 
 // Website: published plans. Admin: { all: true }
 export function usePlans({ all = false, lang } = {}) {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import CartLines from './CartLines';
 import CartEmpty from './CartEmpty';
+import { useAuth, gateHref } from '@/user/auth/useAuth';
 import { useCart, closeCart } from '@/user/cart/cartStore';
 import { formatPrice } from '@/shared/utils/format';
 import { useT } from '@/shared/i18n/createI18n';
@@ -13,6 +14,7 @@ export default function CartDrawer() {
   const { open, lines, count, subtotal } = useCart();
   const closeRef = useRef(null);
   const t = useT();
+  const { status } = useAuth();
 
   useEffect(() => {
     if (!open) return;
@@ -54,7 +56,7 @@ export default function CartDrawer() {
               <span>{formatPrice(subtotal)}</span>
             </div>
             <p className="text-sm text-mute">{t('Delivery and installation are calculated at checkout.')}</p>
-            <Link href="/checkout" onClick={closeCart} className="block rounded-lg bg-acc p-4 text-center font-bold text-accink hover:brightness-[.94]">
+            <Link href={gateHref(status, '/checkout')} onClick={closeCart} className="block rounded-lg bg-acc p-4 text-center font-bold text-accink hover:brightness-[.94]">
               {t('Checkout')}
             </Link>
             <Link href="/cart" onClick={closeCart} className="block rounded-lg border border-line p-3 text-center font-semibold hover:border-white/30">

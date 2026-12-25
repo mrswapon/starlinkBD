@@ -1,6 +1,6 @@
 // Monthly plans. price null = "Contact us" (ctaType 'quote').
 import mongoose from 'mongoose';
-import { baseOptions, text, money, PUBLISH } from '../../utils/schema.js';
+import { baseOptions, text, money, imageSchema, PUBLISH } from '../../utils/schema.js';
 
 const list = { type: [{ type: String, trim: true, maxlength: 120 }], default: [], validate: [(v) => v.length <= 12, 'At most 12 features'] };
 
@@ -17,6 +17,7 @@ const schema = new mongoose.Schema(
     featuresBn: list,
     hardwareUpfront: money({ default: 0 }), // kit price paid when ordering
     kitMonthly: money({ default: 0 }), // monthly kit fee on top of the plan
+    images: { type: [imageSchema], default: [], validate: [(v) => v.length <= 1, 'At most 1 image'] }, // one photo, shown on the card's right
     popular: { type: Boolean, default: false },
     status: { type: String, enum: PUBLISH, default: 'published' },
     sortOrder: { type: Number, default: 0 },

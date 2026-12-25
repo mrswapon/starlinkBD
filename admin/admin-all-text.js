@@ -891,6 +891,7 @@ const TEXT = {
   "One square photo (e.g. 1080×1080). JPG, PNG or WebP.": { en: "One square photo (e.g. 1080×1080). JPG, PNG or WebP.", bn: "একটি চৌকো ছবি (যেমন ১০৮০×১০৮০)। JPG, PNG বা WebP।" },
   "Add image": { en: "Add image", bn: "ছবি যোগ করুন" },
   "Service orders": { en: "Service orders", bn: "সেবার অর্ডার" },
+  "One photo, shown on the right side of the plan card. A square photo looks best. JPG, PNG or WebP.": { en: "One photo, shown on the right side of the plan card. A square photo looks best. JPG, PNG or WebP.", bn: "একটি ছবি, প্ল্যান কার্ডের ডান পাশে দেখানো হবে। চৌকো ছবি সবচেয়ে ভালো। JPG, PNG বা WebP।" },
 };
 
 export default TEXT;

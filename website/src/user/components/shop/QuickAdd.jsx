@@ -1,15 +1,17 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useAuth, gateHref } from '@/user/auth/useAuth';
 import { addToCart, openCart } from '@/user/cart/cartStore';
 import { useT } from '@/shared/i18n/createI18n';
 
 const btn = 'inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-colors';
 
-// Product card buttons: Add (to cart, opens the drawer) + Buy (adds 1, goes to the cart)
+// Product card buttons: Add (to cart, opens the drawer; no sign-in) + Buy (adds 1; guests sign in, then go to the cart)
 export default function QuickAdd({ product }) {
   const t = useT();
   const router = useRouter();
+  const { status } = useAuth();
   if (!product.inStock) {
     return <p className="rounded-lg border border-line py-2.5 text-center text-sm text-mute">{t('Unavailable')}</p>;
   }
@@ -26,7 +28,7 @@ export default function QuickAdd({ product }) {
       </button>
       <button
         type="button"
-        onClick={() => addToCart(product.slug, 1, product) && router.push('/cart')}
+        onClick={() => addToCart(product.slug, 1, product) && router.push(gateHref(status, '/cart'))}
         aria-label={t('Buy {name}', { name: product.name })}
         className={`${btn} bg-acc text-accink hover:brightness-[.94]`}
       >

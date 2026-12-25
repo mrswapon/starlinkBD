@@ -1,5 +1,8 @@
 // Checks and cleans the admin plan form.
 import { text, cleanList, fieldError, wholeNumber } from '../../utils/content.js';
+import { cleanImages } from '../../services/cloudinary.js';
+
+export const MAX_PLAN_IMAGES = 1; // one photo per plan
 
 export function parsePlanForm(body) {
   const title = text(body.title, 60);
@@ -22,6 +25,7 @@ export function parsePlanForm(body) {
     ctaType: body.ctaType === 'quote' ? 'quote' : 'order',
     hardwareUpfront,
     kitMonthly,
+    images: cleanImages(body.images, 'plans', MAX_PLAN_IMAGES),
     popular: !!body.popular,
     status: body.status === 'draft' ? 'draft' : 'published',
   };

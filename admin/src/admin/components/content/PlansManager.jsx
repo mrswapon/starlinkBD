@@ -6,13 +6,14 @@ import { Input, Select, Textarea, Field, inputClass } from '@/admin/components/u
 import { Alert, Badge, Card, EmptyState, PageHeader, Skeleton } from '@/admin/components/ui/Display';
 import { Modal, ConfirmDialog } from '@/admin/components/ui/Modal';
 import { Toggle, ListEditor, MoveButtons } from '@/admin/components/ui/Controls';
+import { MultiImageUploader } from '@/admin/components/ui/ImageUploader';
 import { useToast } from '@/admin/components/ui/Toast';
-import { usePlans, savePlan, deletePlan, movePlan } from '@/shared/services/contentService';
+import { usePlans, savePlan, deletePlan, movePlan, MAX_PLAN_IMAGES } from '@/shared/services/contentService';
 import { formatPrice } from '@/shared/utils/format';
 import { useT } from '@/shared/i18n/createI18n';
 import LangTabs from './LangTabs';
 
-const BLANK = { title: '', description: '', titleBn: '', descriptionBn: '', featuresBn: [], price: '', billingPeriod: 'month', ctaType: 'order', features: [], hardwareUpfront: '0', kitMonthly: '0', popular: false, status: 'published' };
+const BLANK = { title: '', description: '', titleBn: '', descriptionBn: '', featuresBn: [], price: '', billingPeriod: 'month', ctaType: 'order', features: [], hardwareUpfront: '0', kitMonthly: '0', images: [], popular: false, status: 'published' };
 const priceText = (p, t) => (p.price === null ? t('Contact us') : `${formatPrice(p.price)}/${p.billingPeriod === 'year' ? t('yr') : t('mo')}`);
 
 // Internet plans on the home page
@@ -85,7 +86,7 @@ function PlanModal({ plan, onClose }) {
   const toast = useToast();
   const t = useT();
   const [textLang, setTextLang] = useState('en');
-  const [form, setForm] = useState(plan.id ? { ...BLANK, ...plan, titleBn: plan.titleBn ?? '', descriptionBn: plan.descriptionBn ?? '', featuresBn: plan.featuresBn ?? [], price: plan.price === null ? '' : String(plan.price), hardwareUpfront: String(plan.hardwareUpfront ?? 0), kitMonthly: String(plan.kitMonthly ?? 0) } : BLANK);
+  const [form, setForm] = useState(plan.id ? { ...BLANK, ...plan, titleBn: plan.titleBn ?? '', descriptionBn: plan.descriptionBn ?? '', featuresBn: plan.featuresBn ?? [], price: plan.price === null ? '' : String(plan.price), hardwareUpfront: String(plan.hardwareUpfront ?? 0), kitMonthly: String(plan.kitMonthly ?? 0), images: (plan.images ?? []).slice(0, 1) } : BLANK);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const set = (key) => (v) => {
@@ -165,6 +166,18 @@ function PlanModal({ plan, onClose }) {
             </Field>
           </div>
           <Select id="plan-cta" label={t('Button')} value={form.ctaType} onChange={set('ctaType')} options={[{ value: 'order', label: t('Order') }, { value: 'quote', label: t('Get a quote') }]} hint={t('“Order” opens the order page. “Get a quote” opens the support form.')} />
+          <MultiImageUploader
+            folder="plans"
+            label={t('Photo')}
+            images={form.images}
+            onChange={set('images')}
+            max={MAX_PLAN_IMAGES}
+            multiple={false}
+            maxSize={1000}
+            coverLabel={t('Photo')}
+            onError={(m) => toast({ title: t('Image not added'), description: t(m), tone: 'error' })}
+            hint={t('One photo, shown on the right side of the plan card. A square photo looks best. JPG, PNG or WebP.')}
+          />
           <Toggle label={t('Most popular')} description={t('Highlights this plan with a badge.')} checked={form.popular} onChange={set('popular')} />
           <Toggle label={t('Published')} description={form.status === 'published' ? t('Visible on the website.') : t('Hidden from the website.')} checked={form.status === 'published'} onChange={(on) => set('status')(on ? 'published' : 'draft')} />
         </div>
@@ -174,6 +187,10 @@ function PlanModal({ plan, onClose }) {
           <p className="mb-1.5 text-sm font-medium text-slate-700">{t('Preview')}{textLang === 'bn' && <span className="ml-1 font-bn">(বাংলা)</span>}</p>
           <div className="relative rounded-xl border border-line bg-card p-5 text-ink">
             {form.popular && <span className="absolute -top-3 right-4 rounded-full bg-acc px-2.5 py-0.5 text-[11px] font-bold text-accink">{t('Most popular')}</span>}
+            {form.images[0] && (
+              // eslint-disable-next-line @next/next/no-img-element -- admin preview (may be a data URL)
+              <img src={form.images[0].url} alt="" className="float-right mb-2 ml-3 h-20 w-20 rounded-lg object-cover" />
+            )}
             <p className="text-lg font-bold">{(bnView && form.titleBn) || form.title || t('Plan name')}</p>
             <p className="text-sm text-mute">{(bnView && form.descriptionBn) || form.description || t('Short description')}</p>
             <p className="mt-2 text-2xl font-bold">{priceText({ price: form.price === '' ? null : Number(form.price.replace(/[,\s]/g, '')) || 0, billingPeriod: form.billingPeriod }, t)}</p>
