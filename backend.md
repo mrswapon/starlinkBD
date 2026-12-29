@@ -3,7 +3,7 @@
 How to build the Express + MongoDB API and connect it to the website and the admin panel, step by step.
 
 > **Read with:** [plan.md](plan.md) (phases, rules, decisions). This file is the detailed "how" for Phase 4.
-> **Status:** the frontend is complete and runs on demo data in the browser. `server/` only has placeholder files, so the backend starts from zero.
+> **Status:** the frontend is complete and runs on demo data in the browser. `backend/` only has placeholder files, so the backend starts from zero.
 > Tick each `[ ]` as you finish it. **Hosting, deployment and launch:** [deploy.md](deploy.md).
 
 ---
@@ -31,9 +31,9 @@ How to build the Express + MongoDB API and connect it to the website and the adm
 
 ```mermaid
 flowchart LR
-  B[Browser<br/>website + admin] -->|pages| N[Next.js<br/>client/ :3000]
+  B[Browser<br/>website + admin] -->|pages| N[Next.js<br/>website/ :3000]
   B -->|/api/v1/* same domain| N
-  N -->|rewrite /api/v1/*| E[Express API<br/>server/ :5000]
+  N -->|rewrite /api/v1/*| E[Express API<br/>backend/ :5000]
   E --> M[(MongoDB)]
   E --> C[Cloudinary<br/>images]
   E --> R[Email provider<br/>OTP + order emails]
@@ -71,15 +71,15 @@ flowchart LR
 Build in this order. Each step ends with something you can **see working**. Don't move on until the "Done when" check passes.
 
 ### Step 0: Prepare accounts and tools
-- [ ] Create a MongoDB Atlas cluster (or `docker run -d -p 27017:27017 mongo:8 --replSet rs0` and run `rs.initiate()`)
-- [ ] Create a Cloudinary account (cloud name, API key, API secret)
+- [x] Create a MongoDB Atlas cluster (or `docker run -d -p 27017:27017 mongo:8 --replSet rs0` and run `rs.initiate()`)
+- [x] Create a Cloudinary account (cloud name, API key, API secret)
 - [ ] Create a Resend/Brevo account; for local dev run **Mailpit** (`docker run -p 8025:8025 -p 1025:1025 axllent/mailpit`) and open http://localhost:8025
 - [ ] Install an API client: **Bruno**, Postman or the Thunder Client VS Code extension
 
 **Done when:** you can connect to MongoDB with MongoDB Compass.
 
 ### Step 1: Server project setup ✅ (done)
-- [x] `server/package.json` (`"type": "module"`, Node ≥ 22); scripts: `npm run dev` (auto-restart with `node --watch` + readable logs), `npm start`, `npm test`
+- [x] `backend/package.json` (`"type": "module"`, Node ≥ 22); scripts: `npm run dev` (auto-restart with `node --watch` + readable logs), `npm start`, `npm test`
 - [x] Installed: `express@5 mongoose zod helmet cookie-parser express-rate-limit pino pino-http dotenv`; dev: `vitest supertest pino-pretty`. The rest (`argon2`, `jsonwebtoken`, `cloudinary`, email SDK) is installed in the step that needs it.
   - `express-mongo-sanitize` and `hpp` **don't work with Express 5**. They are replaced by `middlewares/sanitize.js` (rejects `$`/`.` keys), Mongoose `sanitizeFilter`, the `simple` query parser and Zod validation.
 - [x] `config/env.js` (Zod-checked env; the server won't start with a bad value), `config/db.js` (connects with a retry every 5 s; the API keeps running without a database)
@@ -95,9 +95,9 @@ Build in this order. Each step ends with something you can **see working**. Don'
 **Still placeholders from the first plan:** `middlewares/auth.js`, `authorize.js`, `utils/tokens.js`, `seed/createAdmin.js` and `modules/auth|admin|user`. They get filled or replaced in Steps 3, 5 and 7. `modules/user` is replaced by `customers` + `admins` (§2).
 
 ### Step 2: Connect Next.js to the API ✅ (done)
-- [x] `client/next.config.mjs`: `rewrites()` forwards `/api/v1/:path*` to `${API_ORIGIN}/api/v1/:path*`. `API_ORIGIN` is **server-only** (default `http://localhost:5000`).
-- [x] `client/.env.local` and `.env.example`: removed `NEXT_PUBLIC_API_URL`, added `API_ORIGIN`. The browser never learns where the API runs.
-- [x] `client/src/shared/lib/api.js` rewritten:
+- [x] `website/next.config.mjs`: `rewrites()` forwards `/api/v1/:path*` to `${API_ORIGIN}/api/v1/:path*`. `API_ORIGIN` is **server-only** (default `http://localhost:5000`).
+- [x] `website/.env.local` and `.env.example`: removed `NEXT_PUBLIC_API_URL`, added `API_ORIGIN`. The browser never learns where the API runs.
+- [x] `website/src/shared/lib/api.js` rewritten:
   - same-origin `fetch('/api/v1/…')`;
   - throws `ApiError` with `message`, `code`, `field`, `status` (status 0 / `NETWORK` when offline);
   - on 401 `TOKEN_EXPIRED`, does one shared refresh (admin and customer separately), then retries;
@@ -110,128 +110,187 @@ Build in this order. Each step ends with something you can **see working**. Don'
 
 **Production note (visitor IP):** Next.js passes `X-Forwarded-For` through but doesn't add the visitor's IP itself. In production, put Nginx (or your host's proxy) in front and make it **set** the header (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). Otherwise visitors could fake their IP and dodge the rate limits. Then set `TRUST_PROXY` to match your setup (see §11).
 
-### Step 3: Models + seed data
-- [ ] Write all Mongoose models from §5 with indexes
-- [ ] `seed/index.js`:
-  - copies the starting content (categories, products, plans, stories, settings, including all `*Bn` Bangla fields) from `client/src/shared/data/seed.js`. That file has no imports, so you can import it directly or copy it into `server/src/seed/content.js`;
+### Step 3: Models + seed data ✅ (done 2026-12-05)
+- [x] Write all Mongoose models from §5 with indexes
+- [x] `seed/index.js`:
+  - copies the starting content (categories, products, plans, stories, settings, including all `*Bn` Bangla fields) from `website/src/shared/data/seed.js`. That file has no imports, so you can import it directly or copy it into `backend/src/seed/content.js`;
   - creates the **first super admin** from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` env vars, only if no admin exists;
   - never runs in production unless you pass `--force`.
-- [ ] Don't seed the demo customers, orders and requests (`opsSeed.js`), or the 120 demo products (`demoProducts.js`). They are fake data for the demo only.
-- [ ] Seed the `pricing` defaults and empty `alertSettings` (both in `seed.js`).
+- [x] Don't seed the demo customers, orders and requests (`opsSeed.js`), or the 120 demo products (`demoProducts.js`). They are fake data for the demo only.
+- [x] Seed the `pricing` defaults and empty `alertSettings` (both in `seed.js`).
+
+**What was built (notes):**
+- 18 models in `backend/src/modules/<feature>/<name>.model.js`, all exported from `backend/src/models.js`. Shared pieces (clean JSON with `id`, money = whole taka, notes, images, `slugify`) in `backend/src/utils/schema.js`. Secrets (`passwordHash`, token/code hashes) are `select: false` and never in JSON.
+- Order numbers: `nextSeq('order')` in `orders/counter.model.js` — one atomic update, first order `SB-1001`.
+- Content copy: `npm run seed:sync` writes `backend/src/seed/content.js` from the client seed **without** the demo products (the client file now imports `demoProducts.js`, so it can't be imported directly).
+- Commands: `npm run seed` (adds only what's missing — safe to repeat), `npm run seed:reset` (re-creates content; never touches admins, customers or orders), `npm run check` (MongoDB + SMTP; `npm run check -- you@example.com` sends a test OTP email).
+- Email: `nodemailer` over SMTP (`SMTP_*` in `.env`), `utils/mailer.js` (`sendMail`, `verifyMail`), OTP template `utils/emails/otp.js` (EN + BN). Empty `SMTP_HOST` in development = emails printed in the log.
+- Tests: `tests/models.test.js`, `tests/seed.test.js`, `tests/mail.test.js` use **mongodb-memory-server** (a temporary replica set, so transactions are tested too). 23/23 pass.
 
 **Done when:** `npm run seed` fills the database and you can see the documents in Compass.
 
-### Step 4: Public read APIs, then the website reads from the database
-- [ ] `GET /categories`, `/products`, `/products/:slug`, `/plans`, `/stories`, `/settings/public` (published items only)
-- [ ] Frontend: in `contentService.js`, change the **read hooks** (`useCategories`, `useProducts`, `useProduct`, `usePlans`, `useStories`, `useSettings`) to SWR + `api()`. Keep `localize()` on the client: the API returns both English and `*Bn` fields.
-- [ ] Cart: `getPublishedProduct(slug)` is synchronous today. Change the cart to load its lines with `GET /products?slugs=a,b,c` (see §10.4).
+### Step 4: Public read APIs, then the website reads from the database ✅ (done 2026-12-05)
+- [x] `GET /categories`, `/products`, `/products/:slug`, `/plans`, `/stories`, `/settings/public` (published items only)
+- [x] Frontend: in `contentService.js`, change the **read hooks** (`useCategories`, `useProducts`, `useProduct`, `usePlans`, `useStories`, `useSettings`) to SWR + `api()`. Keep `localize()` on the client: the API returns both English and `*Bn` fields.
+- [x] Cart: `getPublishedProduct(slug)` is synchronous today. Change the cart to load its lines with `GET /products?slugs=a,b,c` (see §10.4).
 
-**Done when:** you change a product name in Compass, reload `/shop`, and see the new name in both English and Bangla.
+**Done when:** you change a product name in Compass, reload `/shop`, and see the new name in both English and Bangla. ✅ Tested (name changed in MongoDB → `/shop` showed it in EN and BN).
 
-### Step 5: Admin authentication
-- [ ] `admins` model, `sessions`, `otps`, email sender (`utils/mailer.js`), the `requireAdmin` middleware
-- [ ] Login → OTP email → session cookie; `me`; logout; forgot/verify/reset password; lockout after 5 tries for 15 min (`adminConfig.js` values)
-- [ ] My account: change name, change password (signs out other sessions), sign out all devices
-- [ ] Frontend: replace the function bodies in `admin/auth/adminAuthService.js`; remove `DEMO_ADMIN` and the demo code box
+**What was built (notes):**
+- Server: `src/routes/public.routes.js` (all six GETs, Zod-validated query: `category`, `featured`, `slugs` ≤ 50; unknown params → 400) + `modules/products/product.service.js` (`toPublicProduct` adds `categoryId`, populated `category`, `inStock`). Our own `$in` filter is wrapped in `mongoose.trusted()` because `sanitizeFilter` is on. DB down → 503 after 3 s (`bufferTimeoutMS`). Tests: `tests/public.test.js`.
+- Client: SWR. Website hooks read the API; **admin hooks (`{ all: true }`, `{ admin: true }`, `useProductById`) still read the demo store until Step 6**, so admin screens keep showing what they save. New `useProductsBySlugs()` for the cart; `addToCart(slug, qty, product)` takes the product from the page.
+- **Temporary bridges (remove in Step 6 / Step 8):**
+  - Admin edits to products/plans/stories/settings are saved in the browser demo store and **don't reach the website** until Step 6.
+  - Plan checkout sends the chosen plan's details to the demo `placeOrder()` (`plan:` param), because the demo store doesn't know MongoDB plan ids. Step 8's `POST /orders` looks the plan up in the database and ignores browser prices.
+  - Shop orders are still checked against the demo store's products (same 8 real products/slugs).
 
-**Done when:** you sign in at `/<ADMIN_PATH>/login` with the seeded super admin, get the code in Mailpit, and land on the dashboard. A wrong password 5 times locks the account.
+### Step 5: Admin authentication ✅ (done 2026-12-05)
+- [x] `admins` model, `sessions`, `otps`, email sender (`utils/mailer.js`), the `requireAdmin` middleware
+- [x] Login → OTP email → session cookie; `me`; logout; forgot/verify/reset password; lockout after 5 tries for 15 min (`adminConfig.js` values)
+- [x] My account: change name, change password (signs out other sessions), sign out all devices
+- [x] Frontend: replace the function bodies in `admin/auth/adminAuthService.js`; remove `DEMO_ADMIN` and the demo code box
 
-### Step 6: Admin content management + uploads + audit log
-- [ ] CRUD + move up/down for products, categories, plans, stories; `GET/PUT /admin/settings` (including the `bn` object, FAQs and home questions)
-- [ ] `POST /admin/uploads/sign` for signed Cloudinary uploads; delete removed images from Cloudinary
-- [ ] Write an `auditLogs` entry for every admin change
-- [ ] Frontend: replace the **write functions** in `contentService.js` (`saveProduct`, `deleteProduct`, `saveCategory`, …, `saveSettings`) and call SWR `mutate()` after each save. `ImageUploader` keeps resizing in the browser, then uploads the file to Cloudinary instead of storing a data URL.
+**Done when:** you sign in at `/<ADMIN_PATH>/login` with the seeded super admin, get the code in Mailpit, and land on the dashboard. A wrong password 5 times locks the account. ✅ Tested in the browser (code → dashboard, reload keeps the session, sign out of all devices, lockout in EN + BN).
 
-**Done when:** you create a product with 2 photos in the admin; it shows on `/shop` with Cloudinary URLs; the activity log shows "created product".
+**What was built (notes):**
+- Server: `modules/admin-auth/adminAuth.service.js` + `adminAuth.routes.js` (all §7.3 routes except invites), `middlewares/auth.js` (`requireAdmin`: JWT + admin active + session still exists), `middlewares/authorize.js`, `config/cookies.js`, `utils/tokens.js` (purpose-bound JWTs, random refresh tokens stored as SHA-256), `utils/otp.js` (HMAC-hashed 6-digit codes, 10 min, 5 tries, one per email+purpose), `utils/audit.js` (sign-ins, password changes).
+- Login token = short JWT tying step 2 to step 1; the code is used up on success. Reset token is void once the password changed (`passwordChangedAt`).
+- Refresh rotation with reuse detection (`previousTokenHash`): replaying an old refresh token ends all of that admin's sessions. Sessions end after 8 h (no extension). The access cookie lives for the session; the JWT inside expires every 15 min and is refreshed automatically.
+- Lockout: 5 wrong passwords → 15 min (account). IP+email limiter at 10 as a backstop.
+- Env: `JWT_ACCESS_SECRET`, `OTP_SECRET`, `ADMIN_LOGIN_OTP` (must be true in production).
+- Client: `adminAuthService.js` calls the API; demo login box and code boxes removed from the admin; My account has **Sign out of all devices**. A display-only copy of the admin (`sb_admin_session`) keeps names in the demo activity log until Step 9.
+- Tests: `tests/adminAuth.test.js` (11 tests). Total 41/41.
+- **Still demo until Step 9:** invites (`getInvite`/`acceptInvite`) and the Admins list — new admins can't be invited for real yet.
 
-### Step 7: Customer authentication
-- [ ] Register → verification code email → verify (signs in); login (403 `EMAIL_NOT_VERIFIED` re-sends a code); `me`; logout; forgot/verify/reset password; blocked accounts can't sign in
-- [ ] Frontend: replace the bodies in `user/auth/authService.js`
+### Step 6: Admin content management + uploads + audit log ✅ (done 2026-12-05; Cloudinary connected 2026-12-07)
+- [x] CRUD + move up/down for products, categories, plans, stories; `GET/PUT /admin/settings` (including the `bn` object, FAQs and home questions)
+- [x] `POST /admin/uploads/sign` for signed Cloudinary uploads; delete removed images from Cloudinary
+- [x] Write an `auditLogs` entry for every admin change
+- [x] Frontend: replace the **write functions** in `contentService.js` (`saveProduct`, `deleteProduct`, `saveCategory`, …, `saveSettings`) and call SWR `mutate()` after each save. `ImageUploader` keeps resizing in the browser, then uploads the file to Cloudinary instead of storing a data URL.
 
-**Done when:** you register with a real inbox (or Mailpit), verify, sign out, sign in with the password, and reset the password.
+**Done when:** you create a product with 2 photos in the admin; it shows on `/shop` with Cloudinary URLs; the activity log shows "created product". ✅ Tested in the browser without photos (create → on /shop, edit price, delete; plan + headline edits show on the website; activity log). Photos: ✅ 2026-12-07 with the real Cloudinary account — a product with 2 photos showed on /shop with `res.cloudinary.com/.../starlinkbd/products/...` URLs; deleting it removed the photos from Cloudinary.
 
-### Step 8: Orders + support form (website side)
-- [ ] `POST /orders`, a port of `placeOrder()`: server-side prices, a stock check inside a **transaction**, an atomic order-number counter, customer upsert
-- [ ] `GET /orders/mine`, `GET /orders/mine/:orderNo`
-- [ ] `POST /support-requests` (rate-limited, honeypot field)
-- [ ] `GET /pricing/quote?address=` and `POST /price-checks` (signed-in customer; same customer + address within 24 h counts once) — port of `pricingService.js`
-- [ ] Every new order, support request and price check also creates an **alert** (`alerts` collection, §8.6)
-- [ ] Frontend: `placeOrder`, `submitSupportRequest`, `useMyOrders`, `useMyOrder` in `opsService.js`; `getSetupQuote`, `recordPriceCheck` in `pricingService.js`
+**What was built (notes):**
+- Server: `routes/admin.routes.js` (everything under `/admin` behind `requireAdmin`), `modules/{products,categories,plans,stories,settings}/*.admin.js` (same rules + messages as the old demo functions), `utils/content.js` (sort order, move = renumber whole list), `utils/cloudinary.js` (signature with fixed folder `starlinkbd/<products|stories>` + `allowed_formats`; only URLs from our cloud + folder can be saved; removed images destroyed after the DB change), `GET /admin/audit-logs` (super admin).
+- Env: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (all or none). Without them `POST /admin/uploads/sign` answers 503 "Image uploads are not set up yet…".
+- Client: all content reads/writes use the API; saves refresh both admin lists and website data (SWR `mutate`). `admin/lib/imageFile.js` resizes in the browser and uploads straight to Cloudinary. `next.config.mjs` allows `res.cloudinary.com` images. "Reset demo content" removed. Activity log = API log + demo log (orders) until Step 9.
+- **Bridge until Step 8:** shop checkout sends each line's product details so products created in the admin can be ordered through the demo order store.
+- Tests: `tests/adminContent.test.js` (13 tests). Total 52/52.
 
-**Done when:** a guest is asked to sign in at checkout, places a cart order, and sees it under **My orders**; the product's stock went down; two orders can't oversell the last item.
+### Step 7: Customer authentication ✅ (done 2026-12-05)
+- [x] Register → verification code email → verify (signs in); login (403 `EMAIL_NOT_VERIFIED` re-sends a code); `me`; logout; forgot/verify/reset password; blocked accounts can't sign in
+- [x] Frontend: replace the bodies in `user/auth/authService.js`
 
-### Step 9: Admin operations
-- [ ] Orders list/detail, status change (pending → confirmed → completed, or cancelled + reason → **restock**), notes
-- [ ] Requests (support **and price checks**), customers (block/unblock), dashboard stats, sidebar counts
-- [ ] Setup pricing (`GET/PUT /admin/pricing`), alerts list + "seen" marker, alert settings (super admin)
-- [ ] Admins (super admin only): invite by email, resend, change role, deactivate; accept-invite page; audit log list
-- [ ] Frontend: the remaining `opsService.js` hooks and functions; `getInvite`/`acceptInvite` in `adminAuthService.js`
+**Done when:** you register with a real inbox (or Mailpit), verify, sign out, sign in with the password, and reset the password. ✅ Tested in the browser (codes read from the server log in a test run; EN + BN errors).
 
-**Done when:** you confirm and cancel an order in the admin and the customer sees the new status (and the cancel reason) in **My orders**.
+**What was built (notes):**
+- Server: `modules/auth/customerAuth.service.js` + `customerAuth.routes.js` (all §7.2 auth routes), `requireCustomer` / `optionalCustomer` in `middlewares/auth.js`, customer cookies `sb_at` (Path `/api/v1`) + `sb_rt` (Path `/api/v1/auth`) in `config/cookies.js`. Sessions last 7 days and renew on refresh; refresh rotation with stolen-token detection (same as admins). Customer password: 8+ chars with letters and a number.
+- Re-registering an unverified email starts over; a verified one → 409 `EMAIL_TAKEN`. Resend and forgot-password send at most one code a minute (`sentRecently`). Login: wrong email/password → same 401; blocked → 403 `BLOCKED`; not verified → 403 `EMAIL_NOT_VERIFIED` + new code. Reset: single-use token, signs out everywhere, marks the email verified.
+- Rate limits split: `otpLimiter` (sending codes, per IP+email, 8/h) and `verifyLimiter` (checking codes, 30/15 min).
+- Client: `user/auth/authService.js` calls the API; `DemoCodeNotice.jsx` deleted (no demo code boxes left anywhere).
+- **Bridge until Steps 8–9:** after sign-in the customer is copied into the demo store (`upsertCustomer`) so orders, My orders, notifications and Admin → Customers keep working.
+- Tests: `tests/customerAuth.test.js` (10 tests). Total 62/62.
+- Dev note: stop the API with Ctrl+C. Run it with `node --watch src/server.js` (or `npm run dev`); if port 5000 is "in use", an old process is still running — `lsof -iTCP:5000 -sTCP:LISTEN` shows it.
 
-### Step 10: Order emails + team alerts by email / SMS (Phase 5)
-- [ ] **Customer updates (§8.7):** email (+ optional SMS) when the order is received, confirmed, completed or cancelled (with the reason); the same events fill the website bell (`notifications`)
-- [ ] **Team alerts (§8.6):** for each new order, support request and price check, send an email and/or SMS to the recipients in **Admin → Alerts** (`alertSettings`)
-- [ ] Send **after** the database write succeeds; a failed email/SMS must never fail the order (log it on the alert instead and retry)
+### Step 8: Orders + support form (website side) ✅ (done 2026-12-05)
+- [x] `POST /orders`, a port of `placeOrder()`: server-side prices, a stock check inside a **transaction**, an atomic order-number counter, customer upsert
+- [x] `GET /orders/mine`, `GET /orders/mine/:orderNo`
+- [x] `POST /support-requests` (rate-limited, honeypot field)
+- [x] `GET /pricing/quote?address=` and `POST /price-checks` (signed-in customer; same customer + address within 24 h counts once) — port of `pricingService.js`
+- [x] Every new order, support request and price check also creates an **alert** (`alerts` collection, §8.6)
+- [x] Frontend: `placeOrder`, `submitSupportRequest`, `useMyOrders`, `useMyOrder` in `opsService.js`; `getSetupQuote`, `recordPriceCheck` in `pricingService.js`
 
-**Done when:** placing a test order sends the customer email and the team email + SMS, and the alert in Admin → Alerts shows "sent".
+**Done when:** a guest is asked to sign in at checkout, places a cart order, and sees it under **My orders**; the product's stock went down; two orders can't oversell the last item. ✅ Browser: guest → sign in (form kept) → SB-1001 → My orders; stock 24 → 23. Overselling: `tests/orders.test.js` races two customers for the last item — exactly one wins. (Test data was removed from Atlas afterwards; stock + counter restored.)
 
-### Step 11: Remove the demo layer and test everything
-- [ ] Delete the files in §14; `grep -r "demo" client/src` should only find comments you meant to keep
-- [ ] Run the full manual test list in §13 in English and Bangla, on desktop and phone
+**What was built (notes):**
+- Server: `modules/orders/order.service.js` (`placeOrder` in a MongoDB transaction: stock taken with `stockQty >= qty`, counter `SB-xxxx` inside the same transaction, prices/fees from the DB; `toCustomerOrder` hides internal notes and admin names), `modules/requests/request.service.js` (support form, setup quote, price checks with the 24 h duplicate rule), `routes/customer.routes.js`, `utils/notify.js` (`createAlert` with channels from `alertSettings`, `notifyCustomer`). Unknown body fields are dropped; only the address is accepted for price checks.
+- Honeypot: the support form has a hidden `website` field; filled in → answered 201 but not saved.
+- Client: `placeOrder`, `submitSupportRequest`, `useMyOrders`, `useMyOrder` (opsService) and `getSetupQuote`, `recordPriceCheck` (pricingService) call the API; the checkout no longer sends prices or plan details. The price page note comes from the quote.
+- **Bridge until Step 9:** after the API saves an order / support request / price check, a copy goes into the demo store (`mirrorOrder`, `mirrorSupportRequest`, `mirrorPriceCheck`) so Admin → Orders / Requests / Customers, the dashboard, the admin bell and the customer's bell keep working. Status changes made in the admin still happen in the demo store, so **My orders (API) keeps showing "Pending" until Step 9**. Setup pricing edits in the admin don't reach `/pricing/quote` until Step 9 either.
+- Tests: `tests/orders.test.js` (10 tests). Total 72/72.
 
-### Step 12: Hardening before launch (Phase 6)
-- [ ] Go through §11, run `npm audit`, set production env vars, enable backups, error monitoring (e.g. Sentry) and an uptime check
+### Step 9: Admin operations ✅ (done 2026-12-07)
+- [x] Orders list/detail, status change (pending → confirmed → completed, or cancelled + reason → **restock**), notes
+- [x] Requests (support **and price checks**), customers (block/unblock), dashboard stats, sidebar counts
+- [x] Setup pricing (`GET/PUT /admin/pricing`), alerts list + "seen" marker, alert settings (super admin)
+- [x] Admins (super admin only): invite by email, resend, change role, deactivate; accept-invite page; audit log list
+- [x] Frontend: the remaining `opsService.js` hooks and functions; `getInvite`/`acceptInvite` in `adminAuthService.js`
+
+**Done when:** you confirm and cancel an order in the admin and the customer sees the new status (and the cancel reason) in **My orders**. ✅ Browser: SB-1002 confirmed, SB-1003 cancelled with "Product out of stock" → My orders + the customer's bell showed both; the cancelled item went back in stock.
+
+**What was built (notes):**
+- Server (all under `requireAdmin` in `routes/admin.routes.js`): `orders/order.admin.js` (list, detail, status change in a transaction with restock, notes; 409 for disallowed moves), `requests/request.admin.js` (support + price checks: status, assignee, notes), `customers/customer.admin.js` (order count + spent via aggregation, detail, block = sessions deleted), `dashboard/dashboard.admin.js` (`/dashboard`, `/counts`, `/earnings` — Bangladesh time via `utils/dhaka.js`), `pricing/pricing.admin.js`, `alerts/alert.admin.js` (`/alerts` with `seenAt`, `/alerts/seen`, `/alert-settings` super admin), `admins/admin.admin.js` (super admin: list, invite by email, resend, role, deactivate = sessions deleted, cancel invite; never yourself; always one active super admin). Invites: `GET /admin/auth/invites/:token` + `POST …/accept` (token stored hashed, 72 h, single use); email template `utils/emails/invite.js`; `ADMIN_PATH` now in `backend/.env` for the link.
+- Customer bell: `GET /notifications`, `POST /notifications/read` (created on order + every status change).
+- Client: `opsService.js`, `alertService.js`, `notificationService.js`, `pricingService.js` and invites in `adminAuthService.js` all call the API. The demo copies (`mirror*`, `upsertCustomer`, `useDb`) are gone — **no screen reads the demo store any more**; `demoDb.js` and friends are unused and get deleted in Step 11. The Admins page says "Invite sent" (the link is only in the email). Bangla item names come from the API catalog.
+- Tests: `tests/adminOps.test.js` (9 tests). Total 81/81.
+
+### Step 10: Order emails + team alerts by email / SMS (Phase 5) ✅ (done 2026-12-07 — email live; SMS waits for a provider)
+- [x] **Customer updates (§8.7):** email (+ optional SMS) when the order is received, confirmed, completed or cancelled (with the reason); the same events fill the website bell (`notifications`)
+- [x] **Team alerts (§8.6):** for each new order, support request and price check, send an email and/or SMS to the recipients in **Admin → Alerts** (`alertSettings`)
+- [x] Send **after** the database write succeeds; a failed email/SMS must never fail the order (log it on the alert instead and retry)
+
+**Done when:** placing a test order sends the customer email and the team email + SMS, and the alert in Admin → Alerts shows "sent". ✅ Covered by `tests/delivery.test.js` (fake BulkSMSBD gateway + fake mailer): order → customer email + team email + SMS, deliveries "sent"; failures retried and recorded as "failed" without touching the order. Live: email goes through the Gmail SMTP already in `.env`; SMS needs a provider (below).
+
+**What was built (notes):**
+- `utils/delivery.js`: in-process queue — runs after the response, 3 tries (0 s / 5 s / 30 s), writes `deliveries[]` (`queued` → `sent` | `failed` + error) on the Alert / Notification; graceful shutdown waits up to 8 s for it.
+- `utils/notify.js`: `createAlert` emails/texts the recipients from `alertSettings` (SMS only when `SMS_PROVIDER` is set); `notifyCustomer` emails the customer on received / confirmed / completed / cancelled, and texts confirmed / cancelled when `CUSTOMER_SMS=true`.
+- Templates (EN + BN): `utils/emails/order.js` (items, delivery, total, monthly fees, cancel reason, link to the customer's order page, support phone) and `utils/emails/alert.js` (team email links into the admin panel; SMS without links).
+- `utils/sms.js`: `SMS_PROVIDER` = '' (off) | `log` | `bulksmsbd` | `sslwireless`, plus `SMS_API_KEY`, `SMS_SENDER_ID`, `CUSTOMER_SMS`. Numbers normalised to `8801XXXXXXXXX`. Check the provider's current API docs when the account is opened.
+- Admin → Alerts shows per alert "Email · Sent / Failed / Sending…" and warns when SMTP or SMS isn't set up.
+- Tests: `tests/delivery.test.js` (4 tests). Total 85/85.
+
+### Step 11: Remove the demo layer and test everything ✅ (done 2026-12-07)
+- [x] Delete the files in §14; `grep -r "demo" website/src` should only find comments you meant to keep
+- [x] Run the full manual test list in §13 in English and Bangla, on desktop and phone
+
+**What was done (notes):**
+- Deleted `demoDb.js`, `opsSeed.js`, `demoProducts.js`, `demoOtp.js` (constants moved to `website/src/shared/config/auth.js`), the admin display cache, 21 dead "demo" translations. `website/src/shared/data/seed.js` now holds only the starting content (copied to the server by `npm run seed:sync`, used by the website as loading fallbacks). `grep -ri demo website/src` → only `LegacyStorageCleanup.jsx`, which removes the old `sb_demo_*` browser keys once.
+- Shop + product pages get titles from the API (`website/src/shared/lib/serverApi.js`, `use cache` + `cacheLife('minutes')`); product pages are prebuilt from the database. Placeholder params where Cache Components needs at least one.
+- Page sweep: 26 pages (website + admin) × English/Bangla × desktop/phone — no errors, no sideways scroll, every page has an `h1` (shop + cart got one: `Section level={1}`).
+- Flows (19 steps, all pass): register → code, forgot/reset, plan checkout, cart checkout, support form, My orders; admin login + code, products with 2 Cloudinary photos (edit, delete), categories, plans, stories with photo, settings in both language tabs, confirm/cancel orders → customer sees it, requests, block/unblock (customer signed out), invite → accept, My account, sign out; customer emails queued.
+- Found + fixed: the general API limit (300 / 15 min per IP) was too low — a normal admin session and carrier NAT in Bangladesh hit it → now 3000; the sensitive routes keep their strict limits.
+- ⚠ Lesson: the browser tests ran against the live Atlas database and one test click deleted the real **Standard Kit** product; it was restored with its original id, price and stock (the activity log keeps the entries). **From Step 12 on, run browser tests against a separate test database** (see Step 12).
+
+### Step 12: Hardening before launch (Phase 6) ✅ (code done 2026-12-07 — the hosting parts are in deploy.md Phases C–G)
+- [x] Separate databases: `starlinkbd` (live) and `starlinkbd_test` (browser tests). `MONGO_DB` overrides the name in `MONGO_URI`.
+  - `npm run seed:test`: fills the test database (content + the first admin from `SEED_ADMIN_*`).
+  - `npm run dev:test`: the API on the test database, with emails printed in the log (`SMTP_HOST=`), SMS off and uploads in `starlinkbd-test/`.
+  - `npm run db:copy-to-test`: copies live → test when you need real-looking data (sign-in sessions and codes are left out).
+  - A server only deletes Cloudinary photos inside its own `CLOUDINARY_FOLDER`, so a test server can't remove live photos. A `*_test` database is refused in production.
+  - The test database has its own admin, `test-admin@starlinkbd.test`. Its password is the one used when it was seeded; the code arrives in the log.
+- [x] §11 checked line by line (below). `npm audit`: 0 vulnerabilities in server and client.
+- [x] Production env: the server refuses to start without https `APP_URL`, `ADMIN_PATH`, SMTP and `ADMIN_LOGIN_OTP=true`. `HOST=127.0.0.1` keeps the API behind Nginx. Indexes are built on boot (`autoIndex`), also in production.
+- [x] Backups: `npm run db:backup` saves every collection as Extended JSON in `backend/backups/` (git-ignored). `npm run db:restore -- <folder> --to <db>_test` restores it, and a target without `_test` needs `--live`. A restore was tested: all counts matched and IDs and dates kept their types. In production, also use Atlas backups and the nightly `mongodump` (deploy.md Phase F).
+- [x] Monitoring:
+  - `GET /api/v1/health` answers 503 when MongoDB is down, so uptime monitors alert.
+  - Unexpected 500s, crashes and unhandled promises go to Sentry when `SENTRY_DSN` is set (no cookies, bodies or IPs are sent).
+- [x] Website security headers (`website/next.config.mjs`): nosniff, `X-Frame-Options: DENY` + `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy, COOP, HSTS in production; the admin path also gets `X-Robots-Tag: noindex` and `no-store`. `X-Powered-By` is off.
+  - No full CSP: Next.js inline scripts would need per-request nonces, which disables the prerendered pages.
+- [ ] At deploy time (deploy.md): create the Sentry project and set `SENTRY_DSN`; add the UptimeRobot checks; use Atlas Flex backups; set Cloudflare rate limits. Optional: Sentry for the Next.js app (`@sentry/nextjs`).
 
 ---
 
-## 4. Server folder structure
+## 4. Backend folder structure
 
-The current placeholder files already follow this layout; fill them in and add the missing modules.
+All backend code is in `backend/`. The full guide (what each folder and file is for) is in [backend/README.md](backend/README.md).
 
 ```
-server/
-├── package.json  .env  .env.example
-└── src/
-    ├── server.js                 connect DB, start HTTP, graceful shutdown
-    ├── app.js                    express(): helmet, json limit 100kb, cookieParser,
-    │                             mongoSanitize, hpp, pino-http, routes, notFound, errorHandler
-    ├── config/
-    │   ├── env.js                Zod-validated env → config object (crash on missing vars)
-    │   ├── db.js                 mongoose.connect + events
-    │   └── cookies.js            cookie names + options (user vs admin)
-    ├── middlewares/
-    │   ├── auth.js               requireCustomer / optionalCustomer / requireAdmin
-    │   ├── authorize.js          authorize('super_admin')
-    │   ├── validate.js           validate({ body, query, params }) with Zod
-    │   ├── rateLimiter.js        loginLimiter, otpLimiter, formLimiter, apiLimiter
-    │   ├── errorHandler.js       ApiError → { success:false, message, code, field }
-    │   └── notFound.js
-    ├── utils/
-    │   ├── ApiError.js  ApiResponse.js  catchAsync.js
-    │   ├── tokens.js             sign/verify JWT, random tokens, sha256
-    │   ├── otp.js                create/verify hashed 6-digit codes
-    │   ├── mailer.js             sendMail() via Resend/Brevo (Mailpit in dev)
-    │   ├── emails/               templates: otp, invite, orderPlaced, orderStatus (EN + BN)
-    │   ├── audit.js              audit(req, action, entity, entityId, changes)
-    │   └── slugify.js
-    ├── modules/                  one folder per feature: *.model.js *.routes.js
-    │   │                         *.controller.js *.service.js *.validation.js
-    │   ├── auth/                 customer auth
-    │   ├── admin-auth/           admin login, OTP, invite accept, account
-    │   ├── customers/            admin: list, detail, block
-    │   ├── admins/               super admin: invite, roles, deactivate
-    │   ├── categories/  products/  plans/  stories/  settings/
-    │   ├── orders/               public create + mine; admin list/status/notes
-    │   ├── requests/             public support form; admin list/update/notes
-    │   ├── dashboard/            stats + sidebar counts
-    │   ├── uploads/              Cloudinary signature
-    │   └── audit/                audit log list
-    ├── routes/index.js           mounts public routes and /admin routes
-    └── seed/                     index.js (content + first super admin), content.js
+backend/src/
+├── server.js  app.js          start the API / the Express app
+├── routes/index.js            every URL → module;  routes/admin.routes.js: every /admin URL
+├── modules/<feature>/         <name>.routes.js  <name>.admin.routes.js  <name>.validation.js
+│                              <name>.controller.js  <name>.service.js  <name>.model.js
+│   auth/ admin-auth/ admins/ customers/ categories/ products/ plans/ stories/ settings/
+│   pricing/ orders/ requests/ notifications/ alerts/ dashboard/ audit/ uploads/ health/
+├── models/index.js            every model in one import
+├── middlewares/               auth, authorize, validate, rate limits, sanitize, errors
+├── services/                  mailer + emails/, sms, cloudinary, notify, delivery queue, monitor
+├── utils/                     ApiError, ApiResponse, catchAsync, logger, tokens, dhaka, schema, content
+├── config/                    env.js, db.js, cookies.js
+├── seed/  scripts/            starting content + first admin; .env check, backup / restore
 ```
 
-**Pattern per request:** `route → rateLimiter → validate(zod) → auth → controller (thin) → service (business rules) → model`. Controllers never contain business rules; services never touch `req`/`res`.
+**Pattern per request:** `route → rateLimiter → auth → validate(zod) → controller (thin) → service (business rules) → model`. Controllers never contain business rules; services never touch `req`/`res`.
 
 ---
 
@@ -420,6 +479,7 @@ Base URL is `/api/v1`. "Frontend" is the function whose **body** you replace. **
 |---|---|---|
 | GET `/admin/dashboard` | A | `useDashboard` (KPIs, 14-day sales, low stock, recent orders, open requests) |
 | GET `/admin/counts` | A | `useOpsCounts` (sidebar badges) |
+| GET `/admin/earnings?view=day\|month\|year&year=&month=&kind=all\|plan\|shop&basis=live\|completed` | A | `useEarnings` (Admin → Earnings: rows per day/month/year, totals, previous-period comparison). Use a MongoDB aggregation (`$match` + `$group` by `$dateTrunc` in the `Asia/Dhaka` timezone) |
 | GET `/admin/orders?status=&q=&page=&limit=` | A | `useOrders` |
 | GET `/admin/orders/:id` | A | `useOrder` |
 | PATCH `/admin/orders/:id/status` `{ status, reason? }` | A | `updateOrderStatus` (§8.2) |
@@ -582,7 +642,7 @@ The frontend forms already read `err.field` (to highlight and focus the input), 
 
 ## 10. Connecting the frontend
 
-### 10.1 `client/src/shared/lib/api.js` (replace)
+### 10.1 `website/src/shared/lib/api.js` (replace)
 
 ```js
 // Same-origin API client. Cookies are httpOnly and sent automatically.
@@ -670,70 +730,80 @@ export async function saveProduct(input) {
 ## 11. Security checklist
 
 **Transport and headers**
-- [ ] HTTPS only in production; `Secure` cookies; HSTS (helmet)
-- [ ] The front proxy (Nginx/host) **sets** `X-Forwarded-For`; `TRUST_PROXY` matches the hops (Step 2 note), so rate limits see the real visitor IP
-- [ ] helmet defaults; `x-powered-by` off; JSON body limit 100 kb
-- [ ] CORS: not needed with the same-domain rewrite. If you ever expose the API on another origin, allow only `CLIENT_URL` with `credentials: true`.
+- [x] HTTPS only in production; `Secure` cookies (`secure: isProd`); HSTS from helmet (API) and next.config (pages); https `APP_URL` is required in production
+- [ ] The front proxy (Nginx/host) **sets** `X-Forwarded-For`; `TRUST_PROXY` matches the hops (Step 2 note), so rate limits see the real visitor IP. *(deploy time: the Nginx config in deploy.md D4 overwrites it with `$remote_addr`; keep `TRUST_PROXY=loopback`)*
+- [x] helmet defaults; `x-powered-by` off (Express and Next.js); JSON body limit 100 kb
+- [x] CORS: not needed with the same-domain rewrite. If you ever expose the API on another origin, allow only `CLIENT_URL` with `credentials: true`.
 
 **Auth**
-- [ ] Passwords hashed with argon2/bcrypt; never logged; never returned
-- [ ] OTPs and tokens are stored **hashed** (sha256) and expire (OTP 10 min, reset 15 min, invite 72 h)
-- [ ] Rate limits:
-  - login 5 per 15 min per IP + email;
-  - OTP resend once per 60 s;
-  - forms 5 per hour per IP;
-  - global API 300 per 15 min per IP.
-- [ ] Admin lockout: 5 failures → 15 min (`MAX_LOGIN_ATTEMPTS`, `LOCK_MINUTES`)
-- [ ] Generic errors for login and forgot password (no account enumeration)
-- [ ] Refresh token rotation + reuse detection; "sign out all devices"; password change/reset deletes other sessions
-- [ ] Blocked customers and disabled admins are rejected on **every** request
+- [x] Passwords hashed with argon2id; never logged; never returned
+- [x] OTPs (HMAC with `OTP_SECRET`) and refresh/invite tokens (sha256) are stored **hashed** and expire (OTP 10 min, reset 15 min, invite 72 h)
+- [x] Rate limits (as built, `middlewares/rateLimiter.js`):
+  - login: 10 failed tries per 15 min per IP + email (the account itself locks after 5);
+  - code emails: 8 per hour per IP + email, and one per 60 s per email;
+  - code checks: 30 per 15 min; each code locks after 5 wrong tries;
+  - forms and orders: 10 per hour per IP;
+  - global API: 3000 per 15 min per IP (300 blocked normal admin use and visitors sharing a mobile carrier IP).
+  - In-memory store: fine for one API process. With several, use a shared store (Redis / Mongo).
+- [x] Admin lockout: 5 failures → 15 min (`MAX_LOGIN_ATTEMPTS`, `LOCK_MINUTES`)
+- [x] Generic errors for login and forgot password (no account enumeration)
+- [x] Refresh token rotation + reuse detection; "sign out all devices"; password change/reset deletes other sessions
+- [x] Blocked customers and disabled admins are rejected on **every** request
 
 **Authorization**
-- [ ] Every `/admin/*` route uses `requireAdmin`; super-admin routes also use `authorize('super_admin')`
-- [ ] Customer routes only ever query `{ customer: req.user.id }` (no IDOR: other people's orders return 404)
-- [ ] Mass assignment: build documents from **whitelisted** fields only (Zod `.strict()` schemas). Never `Model.create(req.body)`.
+- [x] Every `/admin/*` route uses `requireAdmin`; super-admin routes also use `authorize('super_admin')`
+- [x] Customer routes only ever query `{ customer: req.user.id }` (no IDOR: other people's orders return 404)
+- [x] Mass assignment: build documents from **whitelisted** fields only (Zod `.strict()` schemas). Never `Model.create(req.body)`.
 
 **Input and data**
-- [ ] Zod on every body, query and params; the same limits as the frontend (name 80, message 1000, …)
-- [ ] `express-mongo-sanitize` + `hpp`; reject keys starting with `$`
-- [ ] Content is plain text. The frontend renders it with React (escaped). Never store HTML from admins.
-- [ ] Story/product links: only `/…` or `https://…` (already checked in `saveStory`)
-- [ ] Upload signatures limited to folder, formats and size; only accept image URLs from your own Cloudinary cloud
+- [x] Zod on every body, query and params; the same limits as the frontend (name 80, message 1000, …)
+- [x] Own `sanitize` middleware (express-mongo-sanitize doesn't support Express 5) rejects keys with `$` or `.`; Mongoose `sanitizeFilter`; `query parser: simple` instead of `hpp`
+- [x] Content is plain text. The frontend renders it with React (escaped). Never store HTML from admins.
+- [x] Story/product links: only `/…` or `https://…` (already checked in `saveStory`)
+- [x] Upload signatures limited to folder and formats (size: the Cloudinary upload preset, deploy.md Phase F); only image URLs from your own Cloudinary cloud are accepted; deletes only inside the server's own folder
 
 **Secrets and operations**
-- [ ] `.env` is never committed (`.gitignore`); production secrets live in the host's secret manager
-- [ ] `ADMIN_PATH` stays server-only (never `NEXT_PUBLIC_`); invite emails go only to trusted people
-- [ ] Logs (pino) without passwords, codes, tokens or full cookies
-- [ ] `npm audit` clean; automated MongoDB backups; error monitoring
+- [x] `.env` is never committed (`.gitignore`); production secrets live in the host's secret manager
+- [x] `ADMIN_PATH` stays server-only (never `NEXT_PUBLIC_`); invite emails go only to trusted people
+- [x] Logs (pino) without passwords, codes, tokens or full cookies (codes appear only when `SMTP_HOST` is empty, which production refuses)
+- [x] `npm audit` clean (0 / 0); backup + restore scripts; Sentry hook. *(deploy time: Atlas backups, nightly mongodump, the Sentry DSN)*
 
 ---
 
 ## 12. Environment variables
 
-**`server/.env`** (update `.env.example` with the same keys and fake values)
+**`backend/.env`** (update `.env.example` with the same keys and fake values)
 
 ```bash
 NODE_ENV=development
 PORT=5000
+HOST=                                  # production behind Nginx: 127.0.0.1
 MONGO_URI=mongodb://127.0.0.1:27017/starlinkbd?replicaSet=rs0
-APP_URL=http://localhost:3000          # used in email links
-ADMIN_PATH=<same value as client/.env.local>  # for invite links; never public
+MONGO_DB=                              # optional override, e.g. starlinkbd_test (npm run dev:test sets it)
+APP_URL=http://localhost:3000          # used in email links; https:// required in production
+ADMIN_PATH=<same value as website/.env.local>  # for invite links; never public; required in production
 
-JWT_ACCESS_SECRET=<64+ random chars>
-JWT_REFRESH_SECRET=<64+ random chars, different>
+JWT_ACCESS_SECRET=<64+ random chars>   # refresh tokens are random values, no second secret needed
 OTP_SECRET=<32+ random chars>          # pepper for hashing codes
 ADMIN_LOGIN_OTP=true
 
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
+CLOUDINARY_FOLDER=starlinkbd           # tests: starlinkbd-test (a server deletes only inside its own folder)
+SENTRY_DSN=                            # error monitoring; empty = off
 
+SMTP_HOST=smtp.gmail.com               # empty in dev = emails printed in the log
+SMTP_PORT=465                          # 465 → SMTP_SECURE=true · 587 → SMTP_SECURE=false
+SMTP_SECURE=true
+SMTP_USER=you@yourdomain.com
+SMTP_PASS=<app password / SMTP key>
 MAIL_FROM="StarlinkBD <no-reply@yourdomain.com>"
-RESEND_API_KEY=                        # or BREVO_API_KEY
-SMTP_URL=smtp://localhost:1025         # dev: Mailpit
+MAIL_REPLY_TO=support@yourdomain.com
 
+SEED_ADMIN_NAME=Super Admin
 SEED_ADMIN_EMAIL=
-SEED_ADMIN_PASSWORD=
+SEED_ADMIN_PASSWORD=                    # 10+ chars, letters and numbers; remove after seeding
 
 SMS_PROVIDER=                          # e.g. sslwireless | bulksmsbd (Step 10)
 SMS_API_KEY=
@@ -742,7 +812,7 @@ SMS_SENDER_ID=                         # registered sender ID / masking name
 
 To generate secrets, run `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
 
-**`client/.env.local`**: keep `ADMIN_PATH`, and add `API_ORIGIN=http://localhost:5000` (server-only, used by the rewrite).
+**`website/.env.local`**: keep `ADMIN_PATH`, and add `API_ORIGIN=http://localhost:5000` (server-only, used by the rewrite).
 
 ---
 
@@ -750,34 +820,35 @@ To generate secrets, run `node -e "console.log(require('crypto').randomBytes(48)
 
 **Automated (server):** `vitest` + `supertest` + `mongodb-memory-server` (replica set mode, for transactions). Write tests for the parts that must never break:
 
-- [ ] Register → verify → login → me → logout; a wrong code 5 times locks the code
-- [ ] Admin login + OTP; lockout after 5 wrong passwords; a disabled admin is rejected
-- [ ] A customer can't call any `/admin/*` route (401/403); an admin cookie doesn't work on customer routes
-- [ ] `POST /orders`: prices come from the database even if the body sends prices; out of stock → 409; two parallel orders for the last item → only one succeeds
-- [ ] Status flow: illegal transitions → 409; cancel restocks items
-- [ ] A customer can't read another customer's order (404)
+- [x] Register → verify → login → me → logout; a wrong code 5 times locks the code
+- [x] Admin login + OTP; lockout after 5 wrong passwords; a disabled admin is rejected
+- [x] A customer can't call any `/admin/*` route (401/403); an admin cookie doesn't work on customer routes
+- [x] `POST /orders`: prices come from the database even if the body sends prices; out of stock → 409; two parallel orders for the last item → only one succeeds
+- [x] Status flow: illegal transitions → 409; cancel restocks items
+- [x] A customer can't read another customer's order (404)
+- [x] Step 12: production env refuses http `APP_URL`, a missing `ADMIN_PATH` and `*_test` databases; health is 503 without MongoDB; a test server can't delete live photos; restore refuses non-test targets (`tests/hardening.test.js`)
 
 **Manual (after each step), in English and Bangla, desktop and phone:**
-- [ ] Website: home, shop, product, cart, start → checkout → submit, my orders, support form, register/verify/sign in/forgot
-- [ ] Admin: login + code, dashboard numbers, products CRUD with images, categories, plans, stories, settings (both language tabs), orders confirm/cancel, requests, customers block, admins invite → accept, my account, sign out
+- [x] Website: home, shop, product, cart, start → checkout → submit, my orders, support form, register/verify/sign in/forgot
+- [x] Admin: login + code, dashboard numbers, products CRUD with images, categories, plans, stories, settings (both language tabs), orders confirm/cancel, requests, customers block, admins invite → accept, my account, sign out
 
 ---
 
-## 14. Demo code to delete at the end
+## 14. Demo code to delete at the end ✅ (deleted 2026-12-07)
 
 After every service calls the API (Step 11):
 
 | File | What it is |
 |---|---|
-| `client/src/shared/services/demoDb.js` | browser database |
-| `client/src/shared/data/opsSeed.js` | fake customers/orders |
-| `client/src/shared/data/demoProducts.js` + its uses in `seed.js` / `demoDb.js` | the 120 demo shop products |
+| `website/src/shared/services/demoDb.js` | browser database |
+| `website/src/shared/data/opsSeed.js` | fake customers/orders |
+| `website/src/shared/data/demoProducts.js` + its uses in `seed.js` / `demoDb.js` | the 120 demo shop products |
 | `useAlertsSeen` / `markAlertsSeen` localStorage marker in `alertService.js` | replaced by `alertsSeenAt` on the admin |
-| `client/src/shared/lib/demoOtp.js` | fake codes (move `OTP_LENGTH`/`RESEND_SECONDS` to a small constants file first) |
-| `client/src/shared/components/DemoCodeNotice.jsx` | the yellow "Demo mode" code box, plus every place that renders it |
+| `website/src/shared/lib/demoOtp.js` | fake codes (move `OTP_LENGTH`/`RESEND_SECONDS` to a small constants file first) |
+| `website/src/shared/components/DemoCodeNotice.jsx` | the yellow "Demo mode" code box, plus every place that renders it |
 | `DEMO_ADMIN` + "Fill in demo login" in `adminAuthService.js` / `LoginForm.jsx` | demo login button |
 | "Reset demo content" card in `SettingsForm.jsx` + `resetContent()` | demo reset |
-| `client/src/shared/data/seed.js` | keep only if the server seed imports it; otherwise move it to `server/src/seed/content.js` |
+| `website/src/shared/data/seed.js` | keep only if the server seed imports it; otherwise move it to `backend/src/seed/content.js` |
 | `localStorage` keys `sb_demo_*` | add a one-time cleanup (`localStorage.removeItem`) on app start |
 
 Keep: `sb_lang`, `sb_admin_lang` (language choice) and the cart (`localStorage`).

@@ -3,7 +3,7 @@
 The complete path from "domain only" to a live client website: what to buy, who owns which account, the order of work, the server setup, deployment, launch and handover.
 
 > **Read with:** [backend.md](backend.md) (how to build the API, Steps 3–12) and [plan.md](plan.md) (phases and decisions).
-> **Today:** the frontend is done (website + admin, English/বাংলা). The backend has Steps 1–2 done (Express server, Next.js → API forwarding), and the rest is paused until "start step 3". Nothing is hosted yet; the client has a domain only.
+> **Today (2026-12-07):** the website, admin and API are finished and tested (backend.md Steps 1–12): MongoDB Atlas, Gmail SMTP and Cloudinary are connected; SMS waits for a provider. Nothing is hosted yet; the client has a domain only. **Next: Phase C** (buy and secure the server).
 
 ---
 
@@ -125,7 +125,7 @@ Phase B is the biggest piece of work. Phases C–G take about 1–2 days once B 
    - Create organization "Client name" → project "StarlinkBD" → **free M0 cluster**, provider AWS, region **Singapore (ap-southeast-1)**.
    - Database Access: user `starlinkbd_dev`, a strong password, role **readWrite** on the database `starlinkbd_dev`.
    - Network Access: add **your current IP**. Don't use `0.0.0.0/0`.
-   - Connect → Drivers: copy the connection string into `server/.env` as `MONGO_URI=mongodb+srv://starlinkbd_dev:<password>@<cluster>.mongodb.net/starlinkbd_dev`.
+   - Connect → Drivers: copy the connection string into `backend/.env` as `MONGO_URI=mongodb+srv://starlinkbd_dev:<password>@<cluster>.mongodb.net/starlinkbd_dev`.
 3. **Cloudinary:** create the account; note the cloud name, API key and API secret (needed in Step 6). Create the folders `starlinkbd/products` and `starlinkbd/stories`.
 4. **Email:** create a Brevo or Resend account (needed in Step 5). For local testing you can use **Mailpit** instead and not send real emails.
 5. **GitHub:** put the code in a **private** repository owned by the client's organization (or yours for now).
@@ -151,8 +151,8 @@ Follow [backend.md](backend.md) Steps 3–11. Each step builds one part of the A
 | 11 | Delete the demo code, full test in English + বাংলা | — |
 
 **Extra items to add during Phase B, needed for deployment:**
-- [ ] `server/.env`: add `HOST` (default `127.0.0.1`) and make `server.js` listen on it, so the API is never reachable from outside the server.
-- [ ] `client/next.config.mjs`: `images.remotePatterns` for `res.cloudinary.com/<cloud-name>/**`, so `next/image` can show uploaded photos.
+- [ ] `backend/.env`: add `HOST` (default `127.0.0.1`) and make `server.js` listen on it, so the API is never reachable from outside the server.
+- [ ] `website/next.config.mjs`: `images.remotePatterns` for `res.cloudinary.com/<cloud-name>/**`, so `next/image` can show uploaded photos.
 - [ ] Health checks: keep `GET /api/v1/health` (uptime monitoring uses it).
 
 ---
@@ -232,7 +232,7 @@ git clone git@github.com:CLIENT_ORG/starlinkbd.git staging   # add the server's 
 cd staging
 ```
 
-`server/.env` (staging):
+`backend/.env` (staging):
 ```bash
 NODE_ENV=production
 HOST=127.0.0.1
@@ -241,17 +241,26 @@ MONGO_URI=mongodb+srv://...@.../starlinkbd_staging
 APP_URL=https://staging.clientdomain.com
 TRUST_PROXY=loopback
 ADMIN_PATH=<a NEW random value for staging>      # openssl rand -hex 16
-JWT_ACCESS_SECRET=<new>  JWT_REFRESH_SECRET=<new>  OTP_SECRET=<new>
-# + Cloudinary + email keys
+JWT_ACCESS_SECRET=<new>  OTP_SECRET=<new>
+CLOUDINARY_FOLDER=starlinkbd-staging             # production keeps the default: starlinkbd
+SENTRY_DSN=<from sentry.io>                      # same project; errors are tagged staging/production by NODE_ENV
+# + Cloudinary + email keys (see backend/.env.example for every key)
+# The server refuses to start in production with an http APP_URL, no ADMIN_PATH, no SMTP or a *_test database.
 ```
-`client/.env.local` (staging):
+`website/.env.local` (staging):
 ```bash
-ADMIN_PATH=<same value as server/.env>
+ADMIN_PATH=<same value as backend/.env>
+API_ORIGIN=http://127.0.0.1:5001
+ADMIN_ORIGIN=http://127.0.0.1:3003               # the admin app (production: 3002)
+```
+`admin/.env.local` (staging):
+```bash
+ADMIN_PATH=<same value as backend/.env>          # baked in at build time: rebuild the admin after changing it
 API_ORIGIN=http://127.0.0.1:5001
 ```
 - **Every environment gets its own secrets** (dev ≠ staging ≠ production), including a different `ADMIN_PATH`.
 - Keep env files **only on the server**, with `chmod 600`.
-- Staging uses ports **3001 / 5001**; production uses **3000 / 5000**. Both can run on the same VPS.
+- Ports — production: website **3000**, admin **3002**, API **5000**; staging: website **3001**, admin **3003**, API **5001**. All can run on the same VPS. Nginx only talks to the website (it forwards `/<ADMIN_PATH>` and `/api/v1` itself); the admin and API ports stay on 127.0.0.1.
 
 ### D3. Build and start with PM2
 `ecosystem.config.cjs` (repo root):
@@ -259,19 +268,22 @@ API_ORIGIN=http://127.0.0.1:5001
 // PM2 apps. Usage: pm2 start ecosystem.config.cjs --only "staging-*"
 module.exports = {
   apps: [
-    { name: 'prod-api', cwd: '/var/www/production/server', script: 'src/server.js', instances: 1, max_memory_restart: '400M' },
-    { name: 'prod-web', cwd: '/var/www/production/client', script: 'node_modules/next/dist/bin/next', args: 'start -p 3000 -H 127.0.0.1', max_memory_restart: '700M' },
-    { name: 'staging-api', cwd: '/var/www/staging/server', script: 'src/server.js', max_memory_restart: '300M' },
-    { name: 'staging-web', cwd: '/var/www/staging/client', script: 'node_modules/next/dist/bin/next', args: 'start -p 3001 -H 127.0.0.1', max_memory_restart: '500M' },
+    { name: 'prod-api', cwd: '/var/www/production/backend', script: 'src/server.js', instances: 1, max_memory_restart: '400M' },
+    { name: 'prod-web', cwd: '/var/www/production/website', script: 'node_modules/next/dist/bin/next', args: 'start -p 3000 -H 127.0.0.1', max_memory_restart: '700M' },
+    { name: 'prod-admin', cwd: '/var/www/production/admin', script: 'node_modules/next/dist/bin/next', args: 'start -p 3002 -H 127.0.0.1', max_memory_restart: '500M' },
+    { name: 'staging-api', cwd: '/var/www/staging/backend', script: 'src/server.js', max_memory_restart: '300M' },
+    { name: 'staging-web', cwd: '/var/www/staging/website', script: 'node_modules/next/dist/bin/next', args: 'start -p 3001 -H 127.0.0.1', max_memory_restart: '500M' },
+    { name: 'staging-admin', cwd: '/var/www/staging/admin', script: 'node_modules/next/dist/bin/next', args: 'start -p 3003 -H 127.0.0.1', max_memory_restart: '400M' },
   ],
 };
 ```
 ```bash
 cd /var/www/staging
-npm ci --prefix server --omit=dev
-npm ci --prefix client && npm run build --prefix client
-npm run seed --prefix server          # first time only: content + first super admin
-pm2 start ecosystem.config.cjs --only "staging-api,staging-web"
+npm ci --prefix backend --omit=dev
+npm ci --prefix website && npm run build --prefix website
+npm ci --prefix admin && npm run build --prefix admin
+npm run seed --prefix backend         # first time only: content + first super admin
+pm2 start ecosystem.config.cjs --only "staging-api,staging-web,staging-admin"
 pm2 save
 curl http://127.0.0.1:5001/api/v1/health
 ```
@@ -373,10 +385,10 @@ BRANCH=$([ "$ENV" = production ] && echo main || echo develop)
 PREFIX=$([ "$ENV" = production ] && echo prod || echo staging)
 cd "$DIR"
 git fetch --quiet origin "$BRANCH" && git reset --hard "origin/$BRANCH"
-npm ci --prefix server --omit=dev
-npm ci --prefix client
-npm run build --prefix client                         # old version keeps serving during the build
-pm2 reload "$PREFIX-api" "$PREFIX-web" --update-env  # zero-downtime restart
+npm ci --prefix backend --omit=dev
+npm ci --prefix website && npm ci --prefix admin
+npm run build --prefix website && npm run build --prefix admin   # old version keeps serving during the build
+pm2 reload "$PREFIX-api" "$PREFIX-web" "$PREFIX-admin" --update-env  # zero-downtime restart
 sleep 3
 curl -fsS "http://127.0.0.1:$([ "$ENV" = production ] && echo 5000 || echo 5001)/api/v1/health" > /dev/null && echo "✅ $ENV deployed"
 ```
@@ -395,8 +407,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm ci --prefix server && npm test --prefix server
-      - run: npm ci --prefix client && npm run lint --prefix client && npm run build --prefix client
+      - run: npm ci --prefix backend && npm test --prefix backend
+      - run: npm ci --prefix website && npm run lint --prefix website && npm run build --prefix website
+        env: { ADMIN_PATH: ci-placeholder, API_ORIGIN: http://127.0.0.1:5000 }
+      - run: npm ci --prefix admin && npm run lint --prefix admin && npm run build --prefix admin
         env: { ADMIN_PATH: ci-placeholder, API_ORIGIN: http://127.0.0.1:5000 }
 
   deploy:
@@ -434,7 +448,7 @@ GitHub repo → Settings:
   ```
   **Test a restore once** (into a test database) — a backup you never restored is not a backup.
 - [ ] **Email domain** (Brevo/Resend → add domain): add the SPF, DKIM and DMARC records they show in Cloudflare DNS (DNS only, grey cloud). Send from `no-reply@clientdomain.com`. Send a test to Gmail and check that it doesn't land in spam.
-- [ ] **Cloudinary:** a production upload folder (`starlinkbd-prod/…`); an upload preset limited to images up to 8 MB.
+- [ ] **Cloudinary:** production uploads stay in `starlinkbd/…` (where the live photos already are); staging uses `CLOUDINARY_FOLDER=starlinkbd-staging` and tests use `starlinkbd-test`. Each server deletes photos only inside its own folder. Limit uploads to 8 MB in Cloudinary → Settings → Upload → upload limits.
 - [ ] **Monitoring:**
   - UptimeRobot checks `https://clientdomain.com/api/v1/health` and the home page every 5 min, and alerts you and the client by email;
   - Sentry (free) for errors in the API and the Next.js app;
@@ -454,7 +468,7 @@ GitHub repo → Settings:
 - [ ] Nginx site for `clientdomain.com` + `www` (redirect `www` → bare domain or the reverse), **without** basic auth or `noindex`
 - [ ] Cloudflare DNS: `A @` and `A www` → VPS IP (proxied)
 - [ ] `npm run seed` on the production database: content + the client's super-admin email
-- [ ] `pm2 start ecosystem.config.cjs --only "prod-api,prod-web" && pm2 save`
+- [ ] `pm2 start ecosystem.config.cjs --only "prod-api,prod-web,prod-admin" && pm2 save`
 
 **Test on the live domain (English + বাংলা, phone + desktop):**
 - [ ] Register with a real email → code arrives → verify → sign in → forgot password
@@ -509,4 +523,4 @@ GitHub repo → Settings:
 | Emails in spam | SPF/DKIM/DMARC records verified in Brevo/Resend? Sending from your own domain? |
 | Images don't show | `images.remotePatterns` in `next.config.mjs`; Cloudinary URL from the right cloud |
 | `next build` killed | Out of memory: check the swap (`free -h`), or build in GitHub Actions and copy the `.next` folder |
-| Admin page 404 at the secret path | `ADMIN_PATH` in `client/.env.local` on the server matches what you type; run `pm2 reload prod-web --update-env` after changing it |
+| Admin page 404 at the secret path | `ADMIN_PATH` is the same in `website/.env.local`, `admin/.env.local` and `backend/.env`, the admin app is running (`ADMIN_ORIGIN` in `website/.env.local` points at it), and both apps were rebuilt + reloaded after changing it (the admin bakes the path in at build time) |

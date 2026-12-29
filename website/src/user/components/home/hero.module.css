@@ -1,0 +1,417 @@
+/* Home page first screen — twilight sky with glass building edges (HeroSky.jsx).
+   Left: eyebrow, headline (site sans font, semi-bold), gold ornament.
+   Right: framed Home + Wherever you are cards. */
+
+.hero {
+  --gold: #e9c27a;
+  --gold-soft: rgba(233, 194, 122, 0.55);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  /* twilight sky: deep night at the top, warm sunset glow at the bottom */
+  background:
+    radial-gradient(ellipse 55% 45% at 100% 0%, rgba(110, 160, 220, 0.35) 0%, transparent 70%),
+    linear-gradient(180deg, #03050d 0%, #0a1024 30%, #1b2342 55%, #4b4c62 74%, #b0764a 90%, #d9863f 100%);
+  padding: calc(72px + env(safe-area-inset-top, 0px) + 32px) 0 clamp(28px, 5vh, 56px);
+  /* same side edge as the navbar and the sections below (globals.css --page-x) */
+  padding-inline: max(var(--gutter), calc((100% - var(--page-max)) / 2));
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+.grid {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 4.5vw, 72px);
+  align-items: center;
+}
+
+/* ── Left column ────────────────────────────────────────────────────────── */
+.intro {
+  position: relative;
+  min-width: 0;
+}
+
+/* headline words: white, last word gold (static) */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.word > span {
+  display: inline-block;
+  background: linear-gradient(105deg, #ffffff 0%, #ffffff 42%, #f6d491 50%, #ffffff 58%, #e4eaf4 100%);
+  background-size: 300% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* last word of the headline in gold */
+.accent > span {
+  background-image: linear-gradient(100deg, #f8dfa6 0%, #f6d491 30%, #fff3d6 48%, #e9b65a 62%, #f6d491 100%);
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 26px;
+  font-size: clamp(0.8rem, 0.9vw, 0.95rem);
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.eyebrow::before {
+  content: "";
+  width: 42px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.headline {
+  margin: 0;
+  font-size: clamp(3.2rem, 6.6vw, 7rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #fff;
+  filter: drop-shadow(0 6px 30px rgba(0, 0, 0, 0.45));
+}
+:global(html[lang="bn"]) .headline {
+  line-height: 1.28;
+  letter-spacing: 0;
+}
+/* Bangla letters join together: no wide letter spacing or uppercase */
+:global(html[lang="bn"]) .eyebrow,
+:global(html[lang="bn"]) .label,
+:global(html[lang="bn"]) .prompt {
+  letter-spacing: 0.02em;
+}
+:global(html[lang="bn"]) .eyebrow {
+  font-size: 0.95rem;
+}
+:global(html[lang="bn"]) .label {
+  font-size: 0.85rem;
+}
+
+/* gold ornament under the headline: line — diamond — line */
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 36px;
+  width: min(260px, 60%);
+  color: var(--gold);
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--gold-soft);
+}
+.ornament::before {
+  background: linear-gradient(90deg, var(--gold-soft), var(--gold));
+}
+.ornament::after {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+/* ── Right column: cards ─────────────────────────────────────────────────── */
+.cards {
+  display: grid;
+  gap: 18px;
+}
+
+.card,
+.small {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.card > :not(.day),
+.small > :not(.smallArt) {
+  position: relative;
+  z-index: 3;
+}
+
+/* Top card: still photo of an apartment building at dusk (no animation) */
+.card {
+  min-height: clamp(330px, 46svh, 440px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(24px, 2.8vw, 40px);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.6),
+    0 0 70px -12px rgba(170, 140, 255, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.day {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: #2b2a5c; /* shown while the photo loads */
+}
+.dayImg {
+  object-fit: cover;
+  object-position: 65% center; /* keeps the building in view on narrow cards */
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* darkens the sky behind the title and the bottom behind the address form */
+  background:
+    linear-gradient(90deg, rgba(20, 16, 48, 0.55) 0%, rgba(20, 16, 48, 0.15) 55%, transparent 80%),
+    linear-gradient(180deg, transparent 0%, transparent 45%, rgba(14, 12, 36, 0.55) 72%, rgba(10, 8, 28, 0.85) 100%);
+}
+@media (max-width: 600px) {
+  .card::after {
+    background: linear-gradient(180deg, rgba(14, 12, 36, 0.35) 0%, rgba(14, 12, 36, 0.25) 35%, rgba(14, 12, 36, 0.65) 60%, rgba(10, 8, 28, 0.9) 100%);
+  }
+}
+.card .title {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+}
+.card .sub {
+  font-weight: 500;
+  opacity: 1;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+}
+
+.label {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.title {
+  margin: 0 0 8px;
+  font-size: clamp(2.3rem, 3.8vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.12;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+.sub {
+  margin: 0;
+  font-size: clamp(1.02rem, 1.2vw, 1.2rem);
+  opacity: 0.92;
+}
+.prompt {
+  margin: 0 0 16px;
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* Address -> plan screen (Home card) */
+.addressForm {
+  width: 100%;
+}
+.addressForm .prompt {
+  display: block;
+}
+.addressRow {
+  display: flex;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.addressRow:focus-within {
+  border-color: rgba(233, 194, 122, 0.75);
+  box-shadow: 0 0 0 4px rgba(233, 194, 122, 0.18);
+}
+.addressField {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  color: var(--gold);
+}
+.addressField svg {
+  flex-shrink: 0;
+}
+.addressInput {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1.02rem;
+}
+.addressInput::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+.addressRow .primary {
+  flex-shrink: 0;
+  padding: 0 30px;
+  white-space: nowrap;
+}
+.addressError {
+  margin: 10px 0 0 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffb4a8;
+}
+
+/* Buttons */
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+  border-radius: 999px;
+  transition: transform 0.2s, box-shadow 0.25s, background-color 0.25s, color 0.25s;
+}
+.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 16px 42px;
+  font-size: 1.05rem;
+  color: #1a1204;
+  background: linear-gradient(180deg, #f6d491 0%, #e9b65a 100%);
+  box-shadow: 0 10px 30px -8px rgba(233, 182, 90, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 36px -8px rgba(233, 182, 90, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.secondary {
+  flex-shrink: 0;
+  padding: 11px 24px;
+  color: #000;
+  border: 1px solid #fff;
+  background: #fff;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5);
+}
+.secondary:hover {
+  background: #ececec;
+  color: #000;
+}
+.primary svg,
+.secondary svg {
+  transition: transform 0.2s;
+}
+.primary:hover svg,
+.secondary:hover svg {
+  transform: translateX(3px);
+}
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Bottom card: "Wherever you are" — still photo of green hills (no animation) */
+.small {
+  min-height: clamp(190px, 24svh, 250px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(24px, 2.8vw, 36px);
+  background: #2c5f4a; /* shown while the photo loads */
+}
+.small::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* the photo is bright: darken the left (text) side and the bottom so white text stays readable */
+  background:
+    linear-gradient(90deg, rgba(6, 22, 30, 0.72) 0%, rgba(6, 22, 30, 0.4) 50%, rgba(6, 22, 30, 0.1) 100%),
+    linear-gradient(180deg, transparent 40%, rgba(6, 26, 20, 0.45) 100%);
+}
+.smallTitle {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+}
+.smallArt {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.smallImg {
+  object-fit: cover;
+  object-position: 60% center;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+/* Desktop: the two cards fill the screen height under the navbar */
+@media (min-width: 961px) {
+  .cards {
+    height: clamp(560px, calc(100svh - 104px - env(safe-area-inset-top, 0px) - clamp(28px, 5vh, 56px)), 860px);
+    grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+  .card,
+  .small {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+  .ornament {
+    display: none;
+  }
+  .eyebrow {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* stack the address field and the button */
+  .addressRow {
+    flex-direction: column;
+    border-radius: 18px;
+  }
+  .addressRow .primary {
+    padding: 15px 24px;
+  }
+}
+
