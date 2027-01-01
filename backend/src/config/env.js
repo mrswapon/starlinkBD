@@ -42,6 +42,9 @@ const schema = z.object({
   ADMIN_LOGIN_OTP: bool.default('true'),
   // secret admin path (same as website/.env.local and admin/.env.local) — for invite links in emails
   ADMIN_PATH: z.string().trim().regex(/^[A-Za-z0-9_-]{6,64}$/, 'letters, numbers, - or _ (6–64), same as website/.env.local').optional(),
+  // Admin on its own domain (https://admin.yourdomain.com): links in emails use this address.
+  // Empty = the admin is at APP_URL/<ADMIN_PATH>.
+  ADMIN_URL: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).default(''),
 
   // ── Image uploads (Step 6) — Cloudinary → Settings → API Keys ───────────
   // Empty = image uploads are switched off (everything else works).
@@ -72,7 +75,8 @@ const schema = z.object({
   if (env.NODE_ENV === 'production') {
     if (!env.ADMIN_LOGIN_OTP) need('ADMIN_LOGIN_OTP', 'must be true in production');
     if (!env.APP_URL.startsWith('https://')) need('APP_URL', 'must be https://… in production (links in emails)');
-    if (!env.ADMIN_PATH) need('ADMIN_PATH', 'required in production (admin invite links)');
+    if (!env.ADMIN_PATH && !env.ADMIN_URL) need('ADMIN_PATH', 'required in production (admin invite links), unless ADMIN_URL is set');
+    if (env.ADMIN_URL && !env.ADMIN_URL.startsWith('https://')) need('ADMIN_URL', 'must be https://… in production (links in emails)');
     if (/_test$/.test(dbName(env))) need('MONGO_DB', 'a *_test database can not be used in production');
   }
   if (['bulksmsbd', 'sslwireless'].includes(env.SMS_PROVIDER) && (!env.SMS_API_KEY || !env.SMS_SENDER_ID)) {
@@ -96,6 +100,7 @@ if (!parsed.success) {
 }
 
 const env = parsed.data;
+const noSlash = (url) => url.replace(/\/+$/, '');
 
 export const config = Object.freeze({
   env: env.NODE_ENV,
@@ -115,7 +120,8 @@ export const config = Object.freeze({
     accessSecret: env.JWT_ACCESS_SECRET,
     otpSecret: env.OTP_SECRET,
     adminLoginOtp: env.ADMIN_LOGIN_OTP,
-    adminPath: env.ADMIN_PATH ?? '',
+    // base address of the admin dashboard, for links in emails ('' = not configured)
+    adminUrl: noSlash(env.ADMIN_URL) || (env.ADMIN_PATH ? `${noSlash(env.APP_URL)}/${env.ADMIN_PATH}` : ''),
   }),
   cloudinary: Object.freeze({
     enabled: Boolean(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET),
