@@ -8,24 +8,30 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 
 const run = promisify(execFile);
 const PROD_OK = {
-  NODE_ENV: 'production', MONGO_URI: 'mongodb://127.0.0.1:1/starlinkbd', APP_URL: 'https://starlinkbd.example', ADMIN_PATH: 'test-admin-path',
+  NODE_ENV: 'production', MONGO_URI: 'mongodb://127.0.0.1:1/starlinkbd', APP_URL: 'https://starlinkbd.example', ADMIN_PATH: 'test-admin-path', ADMIN_URL: '',
   SMTP_HOST: 'smtp.x.com', SMTP_USER: 'u', SMTP_PASS: 'p', MAIL_FROM: 'a@b.com', MONGO_DB: '', CLOUDINARY_CLOUD_NAME: '', CLOUDINARY_API_KEY: '', CLOUDINARY_API_SECRET: '',
 };
 // loads only config/env.js in a child process; resolves with its output, rejects when it exits with 1
 const loadEnv = (env) =>
-  run(process.execPath, ['--input-type=module', '-e', "const { config } = await import('./src/config/env.js'); console.log(JSON.stringify({ db: config.dbName, opts: config.mongoOptions, folder: config.cloudinary.folder }))"], {
+  run(process.execPath, ['--input-type=module', '-e', "const { config } = await import('./src/config/env.js'); console.log(JSON.stringify({ db: config.dbName, opts: config.mongoOptions, folder: config.cloudinary.folder, adminUrl: config.auth.adminUrl }))"], {
     env: { ...process.env, ...PROD_OK, ...env },
   });
 
 describe('Step 12 — production settings are checked on start', () => {
   it('a correct production env starts', async () => {
     const { stdout } = await loadEnv({});
-    expect(JSON.parse(stdout)).toEqual({ db: 'starlinkbd', opts: {}, folder: 'starlinkbd' });
+    expect(JSON.parse(stdout)).toEqual({ db: 'starlinkbd', opts: {}, folder: 'starlinkbd', adminUrl: 'https://starlinkbd.example/test-admin-path' });
+  }, 30_000);
+
+  it('ADMIN_URL: admin links use the admin domain', async () => {
+    const { stdout } = await loadEnv({ ADMIN_URL: 'https://admin.starlinkbd.example/' });
+    expect(JSON.parse(stdout).adminUrl).toBe('https://admin.starlinkbd.example');
   }, 30_000);
 
   it.each([
     [{ APP_URL: 'http://starlinkbd.example' }, 'APP_URL: must be https'],
     [{ ADMIN_PATH: '' }, 'ADMIN_PATH'],
+    [{ ADMIN_URL: 'http://admin.starlinkbd.example' }, 'ADMIN_URL: must be https'],
     [{ MONGO_DB: 'starlinkbd_test' }, 'a *_test database can not be used in production'],
     [{ MONGO_URI: 'mongodb://127.0.0.1:1/starlinkbd_test' }, 'a *_test database can not be used in production'],
     [{ ADMIN_LOGIN_OTP: 'false' }, 'ADMIN_LOGIN_OTP: must be true'],
@@ -35,7 +41,7 @@ describe('Step 12 — production settings are checked on start', () => {
 
   it('MONGO_DB switches the database for development / tests', async () => {
     const { stdout } = await loadEnv({ NODE_ENV: 'development', MONGO_DB: 'starlinkbd_test', CLOUDINARY_FOLDER: 'starlinkbd-test' });
-    expect(JSON.parse(stdout)).toEqual({ db: 'starlinkbd_test', opts: { dbName: 'starlinkbd_test' }, folder: 'starlinkbd-test' });
+    expect(JSON.parse(stdout)).toMatchObject({ db: 'starlinkbd_test', opts: { dbName: 'starlinkbd_test' }, folder: 'starlinkbd-test' });
   }, 30_000);
 });
 

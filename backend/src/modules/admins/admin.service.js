@@ -21,12 +21,12 @@ const activeSuperAdmins = () => Admin.countDocuments({ role: 'super_admin', stat
 
 // New token (only its hash is stored) + the email with the link
 async function sendInvite(admin, inviterName) {
-  if (!config.auth.adminPath) throw new ApiError(503, 'Invites need ADMIN_PATH in backend/.env.', { code: 'NO_ADMIN_PATH' });
+  if (!config.auth.adminUrl) throw new ApiError(503, 'Invites need ADMIN_URL or ADMIN_PATH in backend/.env.', { code: 'NO_ADMIN_PATH' });
   const token = randomToken(32);
   admin.inviteTokenHash = sha256(token);
   admin.inviteExpiresAt = new Date(Date.now() + INVITE_HOURS * 3600 * 1000);
   await admin.save();
-  const url = `${config.appUrl.replace(/\/$/, '')}/${config.auth.adminPath}/invite/${token}`;
+  const url = `${config.auth.adminUrl}/invite/${token}`;
   try {
     await sendMail({ to: admin.email, ...inviteEmail({ name: admin.name, inviterName, url, hours: INVITE_HOURS, role: admin.role }) });
   } catch (err) {

@@ -15,7 +15,7 @@ import { alertEmail, alertSms } from './emails/alert.email.js';
 import { orderEmail, orderSms } from './emails/order.email.js';
 import { logger } from '../utils/logger.js';
 
-const adminUrl = (href) => (config.auth.adminPath ? `${config.appUrl.replace(/\/$/, '')}/${config.auth.adminPath}${href}` : '');
+const adminUrl = (href) => (config.auth.adminUrl ? `${config.auth.adminUrl}${href}` : '');
 
 // type: 'order' | 'request'; href is relative to the secret admin base
 export async function createAlert({ type, title, detail, href, entityId }) {
